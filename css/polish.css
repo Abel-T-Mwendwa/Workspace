@@ -65,11 +65,6 @@ a:focus-visible {
   gap: 3px;
 }
 
-.users-table .table-actions button {
-  padding: 5px 6px;
-  font-size: 10px;
-}
-
 .eyebrow,
 .page-heading h1 {
   color: #6843dc;
@@ -785,8 +780,8 @@ textarea:focus {
   place-items: center;
   width: 14px;
   height: 14px;
-  min-height: 0 !important;
-  padding: 0 !important;
+  min-height: 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -800,13 +795,23 @@ textarea:focus {
   place-items: center;
   width: 18px;
   height: 18px;
-  min-height: 0 !important;
-  padding: 0 !important;
+  min-height: 0;
+  padding: 0;
   border-radius: 50%;
   background: #f0edf8;
   color: #36445c;
   font-size: 13px;
   line-height: 1;
+}
+
+button.branding-picker-chip-remove {
+  min-height: 0;
+  padding: 0;
+}
+
+button.branding-picker-clear {
+  min-height: 0;
+  padding: 0;
 }
 
 .branding-picker-chevron {
@@ -1016,11 +1021,6 @@ textarea:focus {
 #route-admin-table th:nth-child(11),
 #route-admin-table td:nth-child(11) { width: 240px !important; min-width: 240px; }
 
-#route-admin-table td button {
-  height: 40px;
-  min-height: 40px;
-}
-
 #route-admin-table .rider-assignment-control {
   min-width: 300px;
 }
@@ -1036,20 +1036,9 @@ textarea:focus {
 #route-admin-table td .route-row-actions > button {
   display: inline-flex;
   flex: 0 0 90px;
-  width: 90px !important;
+  width: 90px;
   min-width: 90px;
   max-width: 90px;
-}
-
-#route-admin-table td button[data-rider-decline],
-#route-admin-table td button[data-rider-delete] {
-  min-height: 32px;
-  padding: 6px 12px;
-  border: 1px solid var(--danger);
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
 }
 
 .rider-assignment-control {
@@ -1059,8 +1048,7 @@ textarea:focus {
   gap: 3px;
 }
 
-.rider-assignment-control select,
-.rider-assignment-control button {
+.rider-assignment-control select {
   min-width: 0;
   min-height: 32px;
   padding: 4px;
@@ -1620,7 +1608,6 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
-#deliveries-table.delivery-salesperson-table .delivery-table-actions button,
 #deliveries-table.delivery-salesperson-table .delivery-table-actions select {
   min-width: 0;
   height: auto;
@@ -1642,7 +1629,6 @@ textarea:focus {
   min-width: 0;
 }
 
-.delivery-table-actions button,
 .delivery-table-actions select {
   min-width: 84px;
   height: 40px;
@@ -1650,14 +1636,6 @@ textarea:focus {
   border-radius: 8px;
   font-size: 12px;
   font-weight: 650;
-  transition: none;
-}
-
-.delivery-table-actions button[data-delivery-delete] {
-  min-width: 0;
-  height: auto;
-  padding: 5px 6px;
-  font-size: 10px;
 }
 
 .delivery-table-actions .dispatch-controls {
@@ -1720,8 +1698,7 @@ textarea:focus {
   gap: 6px;
 }
 
-.rider-assignment-control select,
-.rider-assignment-control button {
+.rider-assignment-control select {
   min-height: 40px;
 }
 
@@ -2112,10 +2089,6 @@ dialog {
     min-height: 44px;
   }
 
-  .table-actions button {
-    min-height: 44px;
-  }
-
   .toolbar,
   .inline-form {
     flex-direction: column;
@@ -2439,8 +2412,8 @@ dialog {
 button {
   min-height: 44px;
   padding: 10px 16px;
-  border: 2px solid #5d35c9;
-  border-radius: 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -2450,63 +2423,20 @@ button {
     border-color .16s ease, box-shadow .16s ease;
 }
 
-#admin-delete {
-  background: #fff;
-  border-color: var(--danger);
-  color: #a12732;
-}
-
-#admin-delete:hover:not(:disabled) {
-  background: var(--danger);
-  color: #fff;
-}
-
-#new-request,
-#export-csv,
-#change-bell,
-button[data-change],
-button[data-start] {
-  background: var(--info);
-  border-color: var(--info-deep);
-  color: #fff;
-}
-
-button[data-done] {
-  background: var(--primary-hover);
-  border-color: var(--purple-strong);
-  color: #fff;
-}
-
-button[data-edit],
-button[data-admin-edit],
-button[data-history],
-button[data-close-dialog],
-button[data-line-close] {
-  background: #fff;
-  border-color: #818a98;
-  color: #3e4754;
-}
-
 button[data-line-field] {
   justify-content: flex-start;
   border-width: 1px;
 }
 
-button[data-close-dialog] {
-  background: #fff;
-  border-color: #8e96a3;
-  color: #4c5562;
-}
-
-.top-actions button,
-.mobile-menu-button {
+.topbar button.btn-ghost,
+.topbar .mobile-menu-button {
   background: transparent;
   border-color: #ffffffa8;
   color: #fff;
 }
 
-.top-actions button:hover:not(:disabled),
-.mobile-menu-button:hover:not(:disabled) {
+.topbar button.btn-ghost:hover:not(:disabled),
+.topbar .mobile-menu-button:hover:not(:disabled) {
   background: #ffffff26;
   border-color: #fff;
 }
@@ -2520,9 +2450,6 @@ button[data-close-dialog] {
 .table-actions button {
   flex: 1 1 0;
   min-width: 76px;
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 12px;
 }
 
 .form-actions,
@@ -2618,29 +2545,6 @@ button[data-close-dialog] {
   }
 }
 
-#new-request:hover:not(:disabled),
-#export-csv:hover:not(:disabled),
-#change-bell:hover:not(:disabled),
-button[data-change]:hover:not(:disabled),
-button[data-start]:hover:not(:disabled) {
-  background: var(--info-deep);
-  border-color: #10366f;
-}
-
-button[data-done]:hover:not(:disabled) {
-  background: var(--purple-strong);
-  border-color: #3f238e;
-}
-
-button[data-edit]:hover:not(:disabled),
-button[data-admin-edit]:hover:not(:disabled),
-button[data-history]:hover:not(:disabled),
-button[data-close-dialog]:hover:not(:disabled),
-button[data-line-close]:hover:not(:disabled) {
-  background: #edf0f4;
-  border-color: #636d7a;
-}
-
 .topbar {
   position: relative;
   display: grid;
@@ -2727,7 +2631,7 @@ button[data-line-close]:hover:not(:disabled) {
   }
 
   .topbar .top-actions button {
-    flex: 0 0 auto !important;
+    flex: 0 0 auto;
   }
 }
 
@@ -2784,7 +2688,7 @@ button[data-line-close]:hover:not(:disabled) {
   }
 
   .topbar .top-actions button {
-    flex: 0 0 auto !important;
+    flex: 0 0 auto;
     min-width: 24px;
     padding: 6px 4px;
   }
@@ -4626,8 +4530,6 @@ tbody tr.delivery-address-urgent-row:hover {
 
 #deliveries-table.delivery-page-table .delivery-table-actions button {
   min-width: 0;
-  padding: 6px 10px;
-  font-size: 0.8rem;
 }
 
 #deliveries-table.delivery-page-table .delivery-table-actions .dispatch-controls {
@@ -4963,9 +4865,6 @@ body:has(.deliveries-page) .topbar .top-actions {
     flex: 0 1 auto;
     width: auto;
     min-width: 88px;
-    min-height: 0;
-    height: auto;
-    padding: 8px 14px;
     white-space: nowrap;
   }
 
@@ -6010,11 +5909,11 @@ body.status-board-page {
 }
 
 :where(body:not(.status-board-page) button).btn,
-:where(body:not(.status-board-page) button).primary,
-:where(body:not(.status-board-page) button).secondary,
-:where(body:not(.status-board-page) button).quiet,
-:where(body:not(.status-board-page) button).danger,
-:where(body:not(.status-board-page) button).icon-button {
+:where(body:not(.status-board-page) button).btn-primary,
+:where(body:not(.status-board-page) button).btn-secondary,
+:where(body:not(.status-board-page) button).btn-outline,
+:where(body:not(.status-board-page) button).btn-ghost,
+:where(body:not(.status-board-page) button).btn-danger {
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid var(--border);
@@ -6032,31 +5931,40 @@ body.status-board-page {
     box-shadow .16s ease, color .16s ease;
 }
 
-:where(body:not(.status-board-page) button).primary {
-  background: var(--success);
-  border-color: var(--success);
-  color: #fff;
+:where(body.status-board-page) button {
+  border: 2px solid #5d35c9;
+  border-radius: 11px;
 }
 
-:where(body:not(.status-board-page) button).secondary {
-  background: var(--muted-bg);
-  border-color: var(--border);
-  color: var(--foreground);
+:where(body.status-board-page button).primary {
+  background: var(--blue);
+  color: white;
 }
 
-:where(body:not(.status-board-page) button).quiet {
+:where(body.status-board-page button).secondary {
+  background: #eaf1fd;
+  color: #2154a3;
+}
+
+:where(body.status-board-page button).quiet {
+  padding: 8px;
   background: transparent;
-  border-color: transparent;
-  color: var(--foreground);
+  color: var(--navy);
 }
 
-:where(body:not(.status-board-page) button).danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--primary-foreground);
+:where(body.status-board-page button).danger {
+  background: #fff0f1;
+  color: var(--red);
 }
 
-:where(body:not(.status-board-page) button).icon-button {
+:where(body.status-board-page button).icon-button {
+  background: transparent;
+  font-size: 24px;
+  padding: 0 8px;
+  color: #64728a;
+}
+
+:where(body:not(.status-board-page) button).btn-ghost.icon-button {
   width: 40px;
   height: 40px;
   padding: 0;
@@ -6093,14 +6001,12 @@ body.status-board-page {
   color: var(--primary-foreground);
 }
 
-:where(body:not(.status-board-page) button).btn-primary:hover:not(:disabled),
-:where(body:not(.status-board-page) button).primary:hover:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-primary:hover:not(:disabled) {
   background: var(--success-strong);
   border-color: var(--success-strong);
 }
 
-:where(body:not(.status-board-page) button).btn-secondary:hover:not(:disabled),
-:where(body:not(.status-board-page) button).secondary:hover:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-secondary:hover:not(:disabled) {
   background: var(--border);
   border-color: var(--muted-foreground);
 }
@@ -6110,37 +6016,29 @@ body.status-board-page {
   border-color: var(--muted-foreground);
 }
 
-:where(body:not(.status-board-page) button).btn-ghost:hover:not(:disabled),
-:where(body:not(.status-board-page) button).quiet:hover:not(:disabled),
-:where(body:not(.status-board-page) button).icon-button:hover:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-ghost:hover:not(:disabled) {
   background: var(--muted-bg);
   border-color: transparent;
 }
 
-:where(body:not(.status-board-page) button).btn-danger:hover:not(:disabled),
-:where(body:not(.status-board-page) button).danger:hover:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-danger:hover:not(:disabled) {
   background: var(--danger-strong);
   border-color: var(--danger-strong);
 }
 
-:where(body:not(.status-board-page) button).btn-primary:active:not(:disabled),
-:where(body:not(.status-board-page) button).primary:active:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-primary:active:not(:disabled) {
   background: var(--success-strong);
   border-color: var(--success-strong);
 }
 
 :where(body:not(.status-board-page) button).btn-secondary:active:not(:disabled),
-:where(body:not(.status-board-page) button).secondary:active:not(:disabled),
 :where(body:not(.status-board-page) button).btn-outline:active:not(:disabled),
-:where(body:not(.status-board-page) button).btn-ghost:active:not(:disabled),
-:where(body:not(.status-board-page) button).quiet:active:not(:disabled),
-:where(body:not(.status-board-page) button).icon-button:active:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-ghost:active:not(:disabled) {
   background: var(--border);
   border-color: var(--muted-foreground);
 }
 
-:where(body:not(.status-board-page) button).btn-danger:active:not(:disabled),
-:where(body:not(.status-board-page) button).danger:active:not(:disabled) {
+:where(body:not(.status-board-page) button).btn-danger:active:not(:disabled) {
   background: var(--danger-strong);
   border-color: var(--danger-strong);
 }
@@ -6162,15 +6060,15 @@ button:disabled {
 
 @media (max-width: 639px) {
   :where(body:not(.status-board-page) button).btn,
-  :where(body:not(.status-board-page) button).primary,
-  :where(body:not(.status-board-page) button).secondary,
-  :where(body:not(.status-board-page) button).quiet,
-  :where(body:not(.status-board-page) button).danger,
-  :where(body:not(.status-board-page) button).icon-button {
+  :where(body:not(.status-board-page) button).btn-primary,
+  :where(body:not(.status-board-page) button).btn-secondary,
+  :where(body:not(.status-board-page) button).btn-outline,
+  :where(body:not(.status-board-page) button).btn-ghost,
+  :where(body:not(.status-board-page) button).btn-danger {
     min-height: 44px;
   }
 
-  :where(body:not(.status-board-page) button).icon-button {
+  :where(body:not(.status-board-page) button).btn-ghost.icon-button {
     width: 44px;
     height: 44px;
   }
