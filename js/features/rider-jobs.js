@@ -412,7 +412,7 @@ function renderRouteActivityRows(rows) {
     const salesperson = requesterNames.get(row.created_by) || "Salesperson";
     const riderTime = `${escapeHtml(riderSlotText(row))}${multiDay && row.scheduled_date
       ? `<br><small>${escapeHtml(row.scheduled_date)}</small>` : ""}`;
-    return `<tr><td>${riderTime}</td><td>${escapeHtml(salesperson)}</td><td>${escapeHtml(row.client_name || "—")}<br><small>${escapeHtml(row.contact_name || "—")} · ${escapeHtml(row.contact_number || "—")}</small></td><td>${escapeHtml(row.address || "—")}<br><small>${escapeHtml(row.details || "")}</small></td><td>${escapeHtml(riderName(row))}</td><td>${escapeHtml(row.status)}</td></tr>`;
+    return `<tr><td class="col-time">${riderTime}</td><td class="col-salesperson">${escapeHtml(salesperson)}</td><td class="col-client">${escapeHtml(row.client_name || "—")}<br><small>${escapeHtml(row.contact_name || "—")} · ${escapeHtml(row.contact_number || "—")}</small></td><td class="col-address">${escapeHtml(row.address || "—")}<br><small>${escapeHtml(row.details || "")}</small></td><td class="col-rider">${escapeHtml(riderName(row))}</td><td class="col-status">${escapeHtml(row.status)}</td></tr>`;
   }).join("");
 }
 
@@ -473,16 +473,16 @@ function renderRiderJobs() {
   const markup = (rows, canAssign) => rows.map((row) => {
     const editing = canAssign && routeEditingJobId === row.id;
     return `<tr data-entry-id="${escapeHtml(row.id)}">${canAssign
-    ? `<td class="col-sr-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`
-    : `<td><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`}
-    ${canAssign ? `<td>${escapeHtml(requesterNames.get(row.created_by) || "Salesperson")}</td>` : ""}
-    <td>${escapeHtml(row.client_name)}<br><small>${escapeHtml(row.contact_name)} · ${escapeHtml(row.contact_number)}</small></td>
-    <td>${escapeHtml(row.address)}<br><small>${escapeHtml(row.details)}</small></td><td>${escapeHtml(row.job_type)}</td>
-    <td>${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</td>
-    ${canAssign ? `<td>${escapeHtml(localDateTime(row.created_at))}</td>` : ""}
-    <td>${canAssign ? riderAssignmentControls(row) : escapeHtml(row.assigned_rider ? riderUsers.find((user) => user.id === row.assigned_rider)?.full_name || "Assigned rider" : "Not assigned yet")}</td><td>${escapeHtml(riderSlotText(row))}</td>
-    <td>${escapeHtml(row.status)}${row.decline_reason ? `<br><small>${escapeHtml(localDateTime(row.declined_at))} · ${escapeHtml(row.decline_reason)}</small>` : ""}${row.started_at ? `<br><small>Started ${escapeHtml(localDateTime(row.started_at))}</small>` : ""}${row.finished_at ? `<br><small>Finished ${escapeHtml(localDateTime(row.finished_at))}</small>` : ""}</td>
-    ${canAssign ? `<td>${editing
+    ? `<td class="col-ref col-sr-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`
+    : `<td class="col-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`}
+    ${canAssign ? `<td class="col-salesperson">${escapeHtml(requesterNames.get(row.created_by) || "Salesperson")}</td>` : ""}
+    <td class="col-client">${escapeHtml(row.client_name)}<br><small>${escapeHtml(row.contact_name)} · ${escapeHtml(row.contact_number)}</small></td>
+    <td class="col-address">${escapeHtml(row.address)}<br><small>${escapeHtml(row.details)}</small></td><td class="col-type">${escapeHtml(row.job_type)}</td>
+    <td class="col-expected">${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</td>
+    ${canAssign ? `<td class="col-requested">${escapeHtml(localDateTime(row.created_at))}</td>` : ""}
+    <td class="col-rider">${canAssign ? riderAssignmentControls(row) : escapeHtml(row.assigned_rider ? riderUsers.find((user) => user.id === row.assigned_rider)?.full_name || "Assigned rider" : "Not assigned yet")}</td><td class="col-time">${escapeHtml(riderSlotText(row))}</td>
+    <td class="col-status">${escapeHtml(row.status)}${row.decline_reason ? `<br><small>${escapeHtml(localDateTime(row.declined_at))} · ${escapeHtml(row.decline_reason)}</small>` : ""}${row.started_at ? `<br><small>Started ${escapeHtml(localDateTime(row.started_at))}</small>` : ""}${row.finished_at ? `<br><small>Finished ${escapeHtml(localDateTime(row.finished_at))}</small>` : ""}</td>
+    ${canAssign ? `<td class="col-actions">${editing
       ? `<div class="route-row-actions"><button type="button" class="quiet btn-outline btn-sm" data-rider-edit-cancel="${escapeHtml(row.id)}">Cancel</button></div><small data-rider-edit-error="${escapeHtml(row.id)}" role="alert">${escapeHtml(routeEditError)}</small>`
       : !row.assigned_rider && row.status === "Not started"
       ? `<div class="route-row-actions"><button type="button" class="danger btn-danger btn-sm" data-rider-decline="${escapeHtml(row.id)}">Decline</button></div>`

@@ -10,7 +10,7 @@
     <section class="panel"><div class="section-heading"><h2>Artwork queue</h2><select id="designer-filter"><option value="">All jobs</option><option value="today">Needed today</option><option value="tomorrow">Needed tomorrow</option><option value="pending">Pending</option><option value="done">Done</option><option value="changes">Change requests</option><option value="changes-done">Change done</option><option value="assignments">New assignments</option></select></div>
       <div id="assignment-banner" class="notice assignment-notice hidden"></div>
       <div id="change-banner" class="notice hidden"></div>
-      <div class="table-wrap"><table class="designer-queue-table"><thead><tr><th data-sort="ref_no">Ref / client</th><th>Reference</th><th data-sort="date_needed">Needed</th><th>Salesperson</th><th>Request details</th><th>Status</th><th>Change requested</th><th>Work notes / final file</th><th>Designer preferred</th><th>Actions</th></tr></thead><tbody id="designer-rows"></tbody></table></div>
+      <div class="table-wrap"><table class="designer-queue-table"><thead><tr><th class="col-ref" data-sort="ref_no">Ref / client</th><th class="col-reference">Reference</th><th class="col-date" data-sort="date_needed">Needed</th><th class="col-salesperson">Salesperson</th><th class="col-details">Request details</th><th class="col-status">Status</th><th class="col-change-request">Change requested</th><th class="col-notes">Work notes / final file</th><th class="col-designer">Designer preferred</th><th class="col-actions">Actions</th></tr></thead><tbody id="designer-rows"></tbody></table></div>
       <p id="designer-empty" class="empty-state hidden">No jobs match this filter.</p>
     </section>
   </main>

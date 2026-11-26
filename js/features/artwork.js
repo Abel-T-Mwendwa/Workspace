@@ -696,17 +696,17 @@ export async function renderDesigner() {
       const claimed = row.assigned_designer === profile.id && row.status === "In progress";
       const canStart = row.status !== "Done" && row.status !== "In progress"
         && (row.assigned_designer === null || row.assigned_designer === profile.id);
-      return `<tr data-entry-id="${escapeHtml(row.id)}"><td><strong>${escapeHtml(row.ref_no)}</strong><br>${escapeHtml(row.client_name)}</td>
-        <td>${escapeHtml(artworkReferenceLabel(row))}</td><td>${localDate(row.date_needed)}</td><td>${escapeHtml(profileName(row.created_by))}</td>
-        <td><div class="designer-line-fields">${lineFieldMarkup("product", row.product, { mode: "view" })}${brandingFieldMarkup(row.branding_details, { mode: "view" })}</div>
+      return `<tr data-entry-id="${escapeHtml(row.id)}"><td class="col-ref"><strong>${escapeHtml(row.ref_no)}</strong><br>${escapeHtml(row.client_name)}</td>
+        <td class="col-reference">${escapeHtml(artworkReferenceLabel(row))}</td><td class="col-date">${localDate(row.date_needed)}</td><td class="col-salesperson">${escapeHtml(profileName(row.created_by))}</td>
+        <td class="col-details"><div class="designer-line-fields">${lineFieldMarkup("product", row.product, { mode: "view" })}${brandingFieldMarkup(row.branding_details, { mode: "view" })}</div>
         <p>${otherDetails}</p></td>
-        <td>${statusBadge(row.status)}</td>
-        <td>${changes.length === 0 ? "—" : pendingChanges.length === 0
+        <td class="col-status">${statusBadge(row.status)}</td>
+        <td class="col-change-request">${changes.length === 0 ? "—" : pendingChanges.length === 0
           ? statusBadge("Change done")
           : statusBadge("Change requested")}${changes.length && changeReadOnly ? `<small>Read-only · Assigned to ${escapeHtml(profileName(row.assigned_designer))}</small>` : ""}${pendingChanges.filter((change) => change.change_text?.trim()).map((change) => `<div class="change-item"><button type="button" class="designer-change-request btn-ghost" data-change-request title="Click to view" aria-haspopup="dialog">${escapeHtml(change.change_text)}</button><small>${escapeHtml(change.requested_by)} · ${localDate(change.requested_on)}</small></div>`).join("")}</td>
-        <td>${workNotePreviewMarkup(row.id)}</td>
-        <td>${escapeHtml(preferredDesignerName(row))}${assignedIds.has(row.id) ? '<br><span class="badge assignment-badge">New assignment</span>' : ""}</td>
-        <td><div class="table-actions">${canStart ? `<button class="primary btn-primary btn-sm" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
+        <td class="col-notes">${workNotePreviewMarkup(row.id)}</td>
+        <td class="col-designer">${escapeHtml(preferredDesignerName(row))}${assignedIds.has(row.id) ? '<br><span class="badge assignment-badge">New assignment</span>' : ""}</td>
+        <td class="col-actions"><div class="table-actions">${canStart ? `<button class="primary btn-primary btn-sm" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
         ${claimed && row.status !== "Done" ? `<button class="secondary btn-primary btn-sm" data-done="${escapeHtml(row.id)}">Done</button>` : ""}
         <button class="secondary btn-outline btn-sm" data-history="${escapeHtml(row.id)}">History</button></div></td></tr>`;
     }).join("");
@@ -891,11 +891,11 @@ export function renderAdminRows() {
   const tbody = document.querySelector("#admin-rows");
   if (!tbody) return;
   const rows = sortRows(filteredAdminRows());
-  tbody.innerHTML = rows.map((row) => `<tr data-entry-id="${escapeHtml(row.id)}"><td><strong>${escapeHtml(row.ref_no)}</strong></td><td>${escapeHtml(row.client_name)}</td><td>${escapeHtml(artworkReferenceLabel(row))}</td>
-    <td>${escapeHtml(profileName(row.created_by))}</td><td>${escapeHtml(preferredDesignerName(row))}</td><td>${escapeHtml(row.category)}</td>
-    <td>${lineFieldMarkup("product", row.product, { recordId: row.id, direct: true })}</td>
-    <td>${brandingFieldMarkup(row.branding_details, { recordId: row.id, direct: true })}</td>
-    <td>${localDate(row.created_at)}</td><td>${localDate(row.date_needed)}</td><td>${statusBadge(row.status)}</td><td><button class="secondary btn-outline btn-sm" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
+  tbody.innerHTML = rows.map((row) => `<tr data-entry-id="${escapeHtml(row.id)}"><td class="col-ref"><strong>${escapeHtml(row.ref_no)}</strong></td><td class="col-client">${escapeHtml(row.client_name)}</td><td class="col-reference">${escapeHtml(artworkReferenceLabel(row))}</td>
+    <td class="col-salesperson">${escapeHtml(profileName(row.created_by))}</td><td class="col-designer">${escapeHtml(preferredDesignerName(row))}</td><td class="col-category">${escapeHtml(row.category)}</td>
+    <td class="col-product">${lineFieldMarkup("product", row.product, { recordId: row.id, direct: true })}</td>
+    <td class="col-branding">${brandingFieldMarkup(row.branding_details, { recordId: row.id, direct: true })}</td>
+    <td class="col-date">${localDate(row.created_at)}</td><td class="col-date">${localDate(row.date_needed)}</td><td class="col-status">${statusBadge(row.status)}</td><td class="col-actions"><button class="secondary btn-outline btn-sm" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
   initializeScrollableTables(tbody.closest("table"));
   document.querySelector("#admin-empty").classList.toggle("hidden", rows.length > 0);
   updateSortIndicators();

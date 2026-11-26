@@ -38,7 +38,7 @@
         <div class="delivery-filter-actions"><button type="button" class="secondary btn-ghost" id="delivery-clear-filters">Clear filters</button><button type="button" class="quiet btn-outline" id="delivery-reset-filters">Reset to default</button></div>
       </div>
       <p class="delivery-filter-summary"><span id="delivery-results-count">Showing 0 deliveries</span><span id="delivery-active-filters"></span></p>
-      <div class="table-wrap"><table id="deliveries-table"><thead><tr id="delivery-table-head"><th data-sort="sr">SR</th><th data-sort="delivery_schedule">Delivery</th><th>Client / Contact</th><th>Delivery address</th><th>SO number(s)</th><th>Items</th><th>Salesperson</th><th>Goods status</th><th>Production</th><th>Dispatch</th><th>Actions</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
+      <div class="table-wrap"><table id="deliveries-table"><thead><tr id="delivery-table-head"><th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery</th><th class="col-client">Client / Contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number(s)</th><th class="col-items">Items</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
       <div id="delivery-table-sticky-scrollbar" aria-hidden="true"><div></div></div>
       <p id="delivery-empty" class="empty-state hidden">No deliveries match these filters.</p>
     </section>
@@ -64,7 +64,7 @@
           <div class="table-wrap">
             <table id="delivery-activity-table">
               <colgroup><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:29%"><col style="width:10%"><col style="width:10%"></colgroup>
-              <thead><tr><th>Delivery date</th><th>Salesperson</th><th>SO</th><th>Client</th><th>Items</th><th>Production</th><th>Dispatch</th></tr></thead>
+              <thead><tr><th class="col-date">Delivery date</th><th class="col-salesperson">Salesperson</th><th class="col-so">SO</th><th class="col-client">Client</th><th class="col-items">Items</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th></tr></thead>
               <tbody id="delivery-activity-rows"></tbody>
             </table>
           </div>
