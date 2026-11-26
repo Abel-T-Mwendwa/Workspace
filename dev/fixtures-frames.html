@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace CSS fixture viewport checks</title>
+  <style>
+    body { margin: 0; padding: 16px; color: #24202b; font: 14px/1.45 system-ui, sans-serif; }
+    label { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .frame-shell { overflow: auto; border: 1px solid #9c91aa; background: #e8e4ed; }
+    iframe { display: block; width: 1440px; height: 900px; max-width: none; border: 0; background: #fff; }
+    p { margin: 4px 0 12px; }
+  </style>
+</head>
+<body>
+  <h1>CSS fixture viewport checks</h1>
+  <p>Select a real iframe viewport width. The fixture content is static and checks CSS layout only, not real data.</p>
+  <label for="fixture-width">Viewport width
+    <select id="fixture-width">
+      <option value="360">360px</option><option value="480">480px</option>
+      <option value="768">768px</option><option value="1100">1100px</option>
+      <option value="1280">1280px</option><option value="1366">1366px</option>
+      <option value="1440" selected>1440px</option><option value="1920">1920px</option>
+    </select>
+  </label>
+  <div class="frame-shell"><iframe id="fixture-frame" src="fixtures.html" title="Workspace fixture at 1440px"></iframe></div>
+  <script>
+    const widthSelect = document.querySelector("#fixture-width");
+    const frame = document.querySelector("#fixture-frame");
+    widthSelect.addEventListener("change", () => {
+      frame.style.width = `${widthSelect.value}px`;
+      frame.title = `Workspace fixture at ${widthSelect.value}px`;
+    });
+  </script>
+</body>
+</html>

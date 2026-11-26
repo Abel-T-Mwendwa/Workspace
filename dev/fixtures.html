@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace CSS fixtures</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/polish.css">
+  <style>
+    .fixture-note { margin: 16px; padding: 12px; border: 1px solid #d6c8f2; border-radius: 8px; background: #f7f3ff; }
+    .fixture-section { margin: 18px 16px; }
+    .fixture-section > h2 { margin: 0 0 10px; }
+    .fixture-section .table-wrap { max-height: none; }
+    .fixture-table { width: 100%; }
+    .fixture-section .delivery-table-actions, .fixture-section .route-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fixture-section .rider-assignment-control { min-width: 300px; }
+    .fixture-section .rider-assignment-control select { min-width: 0; }
+    .fixture-status-board { margin: 18px 16px; }
+    .fixture-kanban { --board-cols: 5; }
+    .fixture-topbar { margin-bottom: 12px; }
+    @media (max-width: 640px) {
+      .fixture-note, .fixture-section, .fixture-status-board { margin-left: 8px; margin-right: 8px; }
+    }
+  </style>
+</head>
+<body class="status-board-page">
+  <header id="app-header" class="topbar fixture-topbar">
+    <a class="portal-logo" href="#" aria-label="Promo Kings home"><img src="../images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
+    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
+    <nav class="portal-tabs" id="portal-tabs" aria-label="Main navigation">
+      <a class="portal-tab" href="#">Home</a><a class="portal-tab active" href="#" aria-current="page">Deliveries</a>
+      <a class="portal-tab" href="#">Production</a><a class="portal-tab" href="#">Route admin</a><a class="portal-tab" href="#">Status board</a>
+    </nav>
+    <div class="top-actions">
+      <details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span>Enter Save</span></div></details>
+      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">81</b></button>
+      <span id="current-user">Alexandria N. Wanjiru</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out">Log out</button>
+    </div>
+  </header>
+
+  <p class="fixture-note">Static fake data for CSS layout checks only; it does not represent live data and makes no network requests.</p>
+
+  <!-- Source: js/features/deliveries.js — configureDeliveryTableHeaders() and deliveryRowMarkup(row), salesperson role. -->
+  <section class="fixture-section panel">
+    <h2>Deliveries — salesperson (12 columns)</h2>
+    <div class="table-wrap">
+      <table id="deliveries-table" class="fixture-table delivery-page-table fixture-delivery-salesperson">
+        <thead><tr>
+          <th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery date</th>
+          <th class="col-client">Client/contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th>
+          <th class="col-items">Items</th><th class="col-salesperson">Salesperson</th><th class="col-branding">Branding</th>
+          <th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th>
+        </tr></thead>
+        <tbody>
+          <tr data-entry-id="fixture-delivery-1">
+            <td class="col-ref" data-label="SR">SR-00482<br><small class="delivery-secondary"><span class="delivery-date-value">26 Nov 2026</span><br><span class="delivery-time-value">10:00–11:00</span></small></td>
+            <td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td>
+            <td class="col-client" data-label="Client/contact"><span>East African International Conference and Hospitality Services Group</span><br><span class="muted">Njeri Wambui · +254 712 345 678</span><br><small class="delivery-secondary">Conference Centre, Riverside Drive, Building C, 4th Floor, Nairobi, Kenya</small><br><small class="delivery-secondary">SO-48291, SO-48292, SO-48293</small></td>
+            <td class="col-address" data-label="Delivery address"><span class="delivery-address-cell">Conference Centre, Riverside Drive<br>Building C, loading entrance behind the east parking lot<br>4th Floor, Events Office<br>Westlands, Nairobi, Kenya</span></td>
+            <td class="col-so" data-label="SO number">SO-48291<br>SO-48292<br>SO-48293</td>
+            <td class="col-items delivery-items-cell" data-label="Items">120 branded umbrellas, 85 conference folders, 250 lanyards, 40 display banners, 16 tablecloths + 7 more</td>
+            <td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
+            <td class="col-branding" data-label="Branding">Embroidery, screen print, full-colour transfer</td>
+            <td class="col-goods-status" data-label="Goods status"><span class="goods-status-pill delivery-status-orange">Partially ready</span><br><small>Updated 25 Nov 2026</small></td>
+            <td class="col-production" data-label="Production"><span class="badge badge-warning">In progress</span></td>
+            <td class="col-dispatch" data-label="Dispatch"><span class="badge badge-info">Not packed</span></td>
+            <td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button><button class="primary btn-outline btn-sm" type="button">Edit</button></div></td>
+          </tr>
+          <tr data-entry-id="fixture-delivery-2">
+            <td class="col-ref" data-label="SR">SR-00483<br><small class="delivery-secondary"><span class="delivery-date-value">27 Nov 2026</span><br><span class="delivery-time-value">Any time</span></small></td>
+            <td class="col-date" data-label="Delivery date">27 Nov 2026<br>Any time</td>
+            <td class="col-client" data-label="Client/contact">The Pan-African Association for Sustainable Community Development<br><span class="muted">Peter Mwangi · +254 722 111 222</span><br><small class="delivery-secondary">Plot 18, Ngong Road, Community Centre, Nairobi</small><br><small class="delivery-secondary">SO-48310</small></td>
+            <td class="col-address" data-label="Delivery address"><span class="delivery-address-cell">Plot 18, Ngong Road<br>Community Centre, rear service entrance<br>Room 2B, ground floor<br>Nairobi, Kenya</span></td>
+            <td class="col-so" data-label="SO number">SO-48310</td><td class="col-items delivery-items-cell" data-label="Items">60 polo shirts, 20 jackets, 12 embroidered caps, 4 sample kits</td>
+            <td class="col-salesperson" data-label="Salesperson">Christopher Ochieng' Oduor</td><td class="col-branding" data-label="Branding">Embroidery</td>
+            <td class="col-goods-status" data-label="Goods status"><span class="goods-status-pill delivery-status-green">Ready</span></td>
+            <td class="col-production" data-label="Production"><span class="badge badge-success">Finished</span></td><td class="col-dispatch" data-label="Dispatch"><span class="badge badge-warning">Packed</span></td>
+            <td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button><button class="primary btn-outline btn-sm" type="button">Edit</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Source: js/features/deliveries.js — configureDeliveryTableHeaders() and deliveryRowMarkup(row), admin role. -->
+  <section class="fixture-section panel">
+    <h2>Deliveries — admin/dispatch (11 columns)</h2>
+    <div class="table-wrap">
+      <table class="fixture-table delivery-page-table fixture-delivery-admin">
+        <thead><tr><th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client/contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="col-ref" data-label="SR">SR-00482</td><td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td>
+            <td class="col-client" data-label="Client/contact">East African International Conference and Hospitality Services Group<br><span class="muted">Njeri Wambui · +254 712 345 678</span><br><small class="delivery-secondary">Conference Centre, Riverside Drive, Building C, 4th Floor, Nairobi, Kenya</small><br><small class="delivery-secondary">SO-48291, SO-48292, SO-48293</small></td>
+            <td class="col-address" data-label="Delivery address">Conference Centre, Riverside Drive<br>Building C, east loading entrance<br>4th Floor, Events Office<br>Westlands, Nairobi, Kenya</td><td class="col-so" data-label="SO number">SO-48291, SO-48292, SO-48293</td>
+            <td class="col-items" data-label="Items">120 umbrellas, 85 folders, 250 lanyards, 40 banners, 16 tablecloths + 7 more</td><td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
+            <td class="col-goods-status" data-label="Goods status"><span class="goods-status-pill delivery-status-orange">Partially ready</span></td><td class="col-production" data-label="Production">In progress</td><td class="col-dispatch" data-label="Dispatch">Not packed</td>
+            <td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button><button class="primary btn-outline btn-sm" type="button">Edit</button><button class="danger btn-danger btn-sm" type="button">Delete</button></div></td></tr>
+          <tr><td class="col-ref" data-label="SR">SR-00483</td><td class="col-date" data-label="Delivery date">27 Nov 2026<br>Any time</td><td class="col-client" data-label="Client/contact">The Pan-African Association for Sustainable Community Development<br><span class="muted">Peter Mwangi · +254 722 111 222</span><br><small class="delivery-secondary">Plot 18, Ngong Road, Community Centre, Nairobi</small><br><small class="delivery-secondary">SO-48310</small></td><td class="col-address" data-label="Delivery address">Plot 18, Ngong Road<br>Community Centre, rear service entrance<br>Room 2B, ground floor<br>Nairobi, Kenya</td><td class="col-so" data-label="SO number">SO-48310</td><td class="col-items" data-label="Items">60 polo shirts, 20 jackets, 12 embroidered caps, 4 sample kits</td><td class="col-salesperson" data-label="Salesperson">Christopher Ochieng' Oduor</td><td class="col-goods-status" data-label="Goods status">Ready</td><td class="col-production" data-label="Production">Finished</td><td class="col-dispatch" data-label="Dispatch">Packed</td><td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button><button class="primary btn-outline btn-sm" type="button">Edit</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Source: js/features/deliveries.js — configureDeliveryTableHeaders() and deliveryRowMarkup(row), delivery operational production role. -->
+  <section class="fixture-section panel">
+    <h2>Delivery operations — production role (11 columns)</h2>
+    <div class="table-wrap">
+      <table class="fixture-table delivery-page-table fixture-delivery-production">
+        <thead><tr><th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client name</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-branding">Branding</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td><td class="col-client" data-label="Client name">East African International Conference and Hospitality Services Group</td>
+            <td class="col-address" data-label="Delivery address">Conference Centre, Riverside Drive<br>Building C, east loading entrance<br>4th Floor, Events Office<br>Westlands, Nairobi, Kenya</td><td class="col-so" data-label="SO number">SO-48291, SO-48292, SO-48293</td>
+            <td class="col-items delivery-items-cell" data-label="Items">120 umbrellas, 85 folders, 250 lanyards, 40 banners, 16 tablecloths + 7 more</td><td class="col-branding" data-label="Branding">Embroidery, screen print, full-colour transfer</td><td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
+            <td class="col-goods-status" data-label="Goods status"><span class="goods-status-pill delivery-status-orange">Partially ready</span></td><td class="col-production" data-label="Production">In progress</td><td class="col-dispatch" data-label="Dispatch">Not packed</td><td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button></div></td></tr>
+          <tr><td class="col-date" data-label="Delivery date">27 Nov 2026</td><td class="col-client" data-label="Client name">The Pan-African Association for Sustainable Community Development</td><td class="col-address" data-label="Delivery address">Plot 18, Ngong Road<br>Community Centre, rear service entrance<br>Room 2B, ground floor<br>Nairobi, Kenya</td><td class="col-so" data-label="SO number">SO-48310</td><td class="col-items delivery-items-cell" data-label="Items">60 polo shirts, 20 jackets, 12 embroidered caps, 4 sample kits</td><td class="col-branding" data-label="Branding">Embroidery</td><td class="col-salesperson" data-label="Salesperson">Christopher Ochieng' Oduor</td><td class="col-goods-status" data-label="Goods status">Ready</td><td class="col-production" data-label="Production">Finished</td><td class="col-dispatch" data-label="Dispatch">Packed</td><td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Source: js/features/rider-jobs.js — renderRiderJobs() and riderAssignmentControls(row). -->
+  <section class="fixture-section panel">
+    <h2>Route admin (11 columns)</h2>
+    <div class="table-wrap" id="route-rider-table-wrap">
+      <table id="route-admin-table" class="fixture-table">
+        <thead><tr><th class="col-ref col-sr-ref">SR / Ref</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / contact</th><th class="col-address">Address / details</th><th class="col-type">Type</th><th class="col-expected">Expected</th><th class="col-requested">Requested</th><th class="col-rider">Rider</th><th class="col-time">Rider time</th><th class="col-status">Status</th><th class="col-actions">Action</th></tr></thead>
+        <tbody>
+          <tr><td class="col-ref col-sr-ref" data-label="SR / Ref"><strong>SR-00482 · RF-2026-0482</strong></td><td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
+            <td class="col-client" data-label="Client / contact">East African International Conference and Hospitality Services Group<br><small>Njeri Wambui · +254 712 345 678</small></td>
+            <td class="col-address" data-label="Address / details">Conference Centre, Riverside Drive<br><small>East loading entrance, Building C, 4th Floor</small></td><td class="col-type" data-label="Type">Delivery</td><td class="col-expected" data-label="Expected">26 Nov 2026 · 10:00–11:00</td><td class="col-requested" data-label="Requested">25 Nov 2026, 14:32</td>
+            <td class="col-rider" data-label="Rider"><div class="rider-assignment-control"><select aria-label="Choose rider"><option>Choose rider</option><option>Albanus</option><option>Vincent</option><option>zadok</option></select><select aria-label="Choose hourly slot"><option>Choose hourly slot</option><option>10:00–11:00</option></select><button type="button" class="primary btn-primary btn-sm">Assign</button></div></td>
+            <td class="col-time" data-label="Rider time">10:00–11:00</td><td class="col-status" data-label="Status">Not started</td><td class="col-actions" data-label="Action"><div class="route-row-actions"><button type="button" class="danger btn-danger btn-sm">Decline</button></div></td></tr>
+          <tr><td class="col-ref col-sr-ref" data-label="SR / Ref"><strong>SR-00483 · RF-2026-0483</strong></td><td class="col-salesperson" data-label="Salesperson">Christopher Ochieng' Oduor</td><td class="col-client" data-label="Client / contact">The Pan-African Association for Sustainable Community Development<br><small>Peter Mwangi · +254 722 111 222</small></td><td class="col-address" data-label="Address / details">Plot 18, Ngong Road<br><small>Rear service entrance, Room 2B, ground floor</small></td><td class="col-type" data-label="Type">Pickup</td><td class="col-expected" data-label="Expected">27 Nov 2026 · Any time</td><td class="col-requested" data-label="Requested">25 Nov 2026, 16:08</td><td class="col-rider" data-label="Rider"><div class="rider-assignment-control"><select aria-label="Choose rider"><option>Choose rider</option><option>Albanus</option><option>Vincent</option><option>zadok</option></select><select aria-label="Choose hourly slot"><option>Choose hourly slot</option><option>13:00–14:00</option></select><button type="button" class="primary btn-primary btn-sm">Assign</button></div></td><td class="col-time" data-label="Rider time">13:00–14:00</td><td class="col-status" data-label="Status">Not started</td><td class="col-actions" data-label="Action"><div class="route-row-actions"><button type="button" class="danger btn-danger btn-sm">Decline</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Source: deliveries.html dialog markup and js/features/activity-panel.js — renderActivityReport(). -->
+  <section class="fixture-section">
+    <h2>Delivery activity dialog</h2>
+    <dialog open id="delivery-activity-dialog" class="delivery-activity-dialog" aria-labelledby="delivery-activity-title">
+      <div class="delivery-activity-content">
+        <div class="section-heading delivery-activity-controls"><h2 id="delivery-activity-heading">Delivery activity</h2><button type="button" class="icon-button btn-ghost" aria-label="Close">×</button></div>
+        <div id="delivery-activity-printable"><header class="delivery-activity-print-header"><h2 id="delivery-activity-title">Deliveries received</h2><p id="delivery-activity-range">26 Nov 2026</p><p id="delivery-activity-total">Total: 7</p><p id="delivery-activity-printed">Printed on 26 Nov 2026</p></header>
+          <p id="delivery-activity-message" role="status">Two sample rows shown for layout checking.</p>
+          <div class="delivery-activity-table-shell"><div class="table-wrap"><table id="delivery-activity-table">
+            <colgroup><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:29%"><col style="width:10%"><col style="width:10%"></colgroup>
+            <thead><tr><th class="col-date">Delivery date</th><th class="col-salesperson">Salesperson</th><th class="col-so">SO</th><th class="col-client">Client</th><th class="col-items">Items</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th></tr></thead>
+            <tbody id="delivery-activity-rows">
+              <tr><td class="col-date">26 Nov 2026</td><td class="col-salesperson">Alexandria N. Wanjiru-Muthoni</td><td class="col-so">SO-48291, SO-48292, SO-48293</td><td class="col-client">East African International Conference and Hospitality Services Group</td><td class="col-items">120 umbrellas, 85 folders, 250 lanyards, 40 banners + 7 more</td><td class="col-production">In progress</td><td class="col-dispatch">Not packed</td></tr>
+              <tr><td class="col-date">27 Nov 2026</td><td class="col-salesperson">Christopher Ochieng' Oduor</td><td class="col-so">SO-48310</td><td class="col-client">The Pan-African Association for Sustainable Community Development</td><td class="col-items">60 polo shirts, 20 jackets, 12 caps, 4 kits</td><td class="col-production">Finished</td><td class="col-dispatch">Packed</td></tr>
+            </tbody>
+          </table></div></div>
+        </div>
+        <div class="dialog-actions delivery-activity-controls"><button type="button" class="secondary btn-outline" id="delivery-activity-print">Print / Save as PDF</button><button type="button" class="quiet btn-outline">Close</button></div>
+      </div>
+    </dialog>
+  </section>
+
+  <!-- Source: js/pages/status-board.js — statusBoardRenderStageTabs(), statusBoardRenderSummary(), statusBoardRenderKanban(), statusBoardCard(). -->
+  <section class="fixture-status-board status-board-page">
+    <div class="page-heading status-board-heading">
+      <div class="status-board-title"><h1>Status board</h1><span class="status-board-info" title="Read only." aria-label="Read only.">?</span></div>
+      <div class="status-board-tabs" role="tablist" aria-label="Status board sections"><button class="btn btn-ghost" role="tab" aria-selected="true">Deliveries</button><button class="btn btn-ghost" role="tab">Artworks</button><button class="btn btn-ghost" role="tab">Riders</button></div>
+      <div class="status-board-heading-controls"><span class="muted">Updated 10:16</span><button class="secondary btn btn-secondary" type="button">Refresh</button></div>
+    </div>
+    <section class="status-board-summary" aria-label="Delivery summary">
+      <article class="status-board-summary-card status-board-summary-blue"><span>All</span><strong>19</strong></article>
+      <article class="status-board-summary-card status-board-summary-red"><span>Overdue</span><strong>3</strong></article>
+      <article class="status-board-summary-card status-board-summary-green"><span>Delivered</span><strong>4</strong></article>
+      <div class="status-board-stage-tabs" role="group" aria-label="Delivery stages">
+        <button class="status-board-stage-tab btn btn-ghost" type="button"><span class="status-board-stage-dot"></span><span class="status-board-stage-label">All stages</span><span class="status-board-stage-count">19</span></button>
+        <button class="status-board-stage-tab btn btn-ghost" type="button"><span class="status-board-stage-dot"></span><span class="status-board-stage-label">Production store</span><span class="status-board-stage-count">4</span></button>
+        <button class="status-board-stage-tab btn btn-ghost" type="button"><span class="status-board-stage-dot"></span><span class="status-board-stage-label">Production</span><span class="status-board-stage-count">6</span></button>
+        <button class="status-board-stage-tab btn btn-ghost" type="button"><span class="status-board-stage-dot"></span><span class="status-board-stage-label">Dispatch</span><span class="status-board-stage-count">5</span></button>
+        <button class="status-board-stage-tab btn btn-ghost" type="button"><span class="status-board-stage-dot"></span><span class="status-board-stage-label">Delivered</span><span class="status-board-stage-count">4</span></button>
+      </div>
+    </section>
+    <section class="panel status-board-filters"><div class="status-board-filter-row">
+      <label>Search<input type="search" placeholder="SR, reference, SO, client or salesperson"></label><label>Salesperson<select><option>All salespeople</option><option>Alexandria N. Wanjiru-Muthoni</option></select></label>
+      <label>From<input type="date" value="2026-11-26"></label><label>To<input type="date" value="2026-11-26"></label>
+      <button class="secondary btn btn-secondary" type="button">Today</button><button class="secondary btn btn-secondary" type="button">Last 7 days</button><button class="secondary btn btn-secondary" type="button">This month</button><button class="secondary btn btn-secondary" type="button">Reset</button>
+    </div></section>
+    <div class="status-board-kanban fixture-kanban" data-cols="5" aria-label="Delivery requests by stage">
+      <section class="status-board-column status-board-column-new" data-stage="new"><header><h2>NEW REQUESTS <span class="status-board-column-count">2</span></h2><p>1 overdue · 2 Not started</p></header><div class="status-board-column-cards">
+        <a class="status-board-card status-board-card-red" href="#"><div class="status-board-card-heading"><strong>SO-48291, SO-48292, SO-48293</strong></div><div class="status-board-card-status"><span class="status-board-status-grey">Not started</span></div><div class="status-board-card-client">East African International Conference and Hospitality Services Group</div><div class="status-board-card-meta">Alexandria N. Wanjiru-Muthoni · RF-2026-0482</div><div class="status-board-card-meta">Delivery 20 Nov 2026</div><div class="status-board-card-badges"><span class="status-board-due-overdue">Overdue</span></div><div class="status-board-address-urgent">URGENT: address missing</div><div class="status-board-card-items">120 umbrellas × 120 pcs · 85 folders × 85 pcs · 250 lanyards × 250 pcs + 7 more</div></a>
+        <a class="status-board-card status-board-card-blue" href="#"><div class="status-board-card-heading"><strong>SO-48310</strong></div><div class="status-board-card-status"><span class="status-board-status-grey">Not started</span></div><div class="status-board-card-client">The Pan-African Association for Sustainable Community Development</div><div class="status-board-card-meta">Christopher Ochieng' Oduor · RF-2026-0483</div><div class="status-board-card-meta">Delivery 27 Nov 2026</div><div class="status-board-card-items">60 polo shirts × 60 pcs · 20 jackets × 20 pcs · 12 caps × 12 pcs</div></a>
+      </div></section>
+      <section class="status-board-column status-board-column-production_store" data-stage="production_store"><header><h2>PRODUCTION STORE <span class="status-board-column-count">1</span></h2><p>0 overdue · 1 Requested</p></header><div class="status-board-column-cards"><a class="status-board-card status-board-card-purple" href="#"><div class="status-board-card-heading"><strong>SO-48291, SO-48292</strong></div><div class="status-board-card-status"><span class="status-board-status-purple">Requested</span></div><div class="status-board-card-client">East African International Conference Services Group</div><div class="status-board-card-meta">Alexandria N. Wanjiru-Muthoni · RF-2026-0482</div><div class="status-board-card-meta">Delivery 26 Nov 2026</div><div class="status-board-card-items">Folders, lanyards, banners + 7 more</div></a></div></section>
+      <section class="status-board-column status-board-column-production" data-stage="production"><header><h2>PRODUCTION <span class="status-board-column-count">2</span></h2><p>1 overdue · 2 In progress</p></header><div class="status-board-column-cards">
+        <a class="status-board-card status-board-card-orange" href="#"><div class="status-board-card-heading"><strong>SO-48293</strong></div><div class="status-board-card-status"><span class="status-board-status-orange">In progress</span></div><div class="status-board-card-client">East African International Conference and Hospitality Services Group</div><div class="status-board-card-meta">Alexandria N. Wanjiru-Muthoni · RF-2026-0482</div><div class="status-board-card-meta">Delivery 26 Nov 2026</div><div class="status-board-card-items">40 display banners × 40 pcs · 16 tablecloths × 16 pcs</div></a>
+        <a class="status-board-card status-board-card-red" href="#"><div class="status-board-card-heading"><strong>SO-48314</strong></div><div class="status-board-card-status"><span class="status-board-status-blue">Started</span></div><div class="status-board-card-client">National Partnership for Rural Enterprise Advancement</div><div class="status-board-card-meta">Mercy Atieno Akinyi-Wekesa · RF-2026-0484</div><div class="status-board-card-meta">Delivery 24 Nov 2026</div><div class="status-board-due-overdue">Overdue</div><div class="status-board-card-items">120 jackets × 120 pcs and 300 caps × 300 pcs</div></a>
+      </div></section>
+      <section class="status-board-column status-board-column-dispatch" data-stage="dispatch"><header><h2>DISPATCH <span class="status-board-column-count">1</span></h2><p>0 overdue · 1 Ready</p></header><div class="status-board-column-cards"><a class="status-board-card status-board-card-teal" href="#"><div class="status-board-card-heading"><strong>SO-48320</strong></div><div class="status-board-card-status"><span class="status-board-status-teal">Ready</span></div><div class="status-board-card-client">Kenya Regional Environmental Learning Network</div><div class="status-board-card-meta">Daniel Kiptoo · RF-2026-0490</div><div class="status-board-card-meta">Delivery 28 Nov 2026</div><div class="status-board-card-items">Conference kits × 200 pcs + 4 more</div></a></div></section>
+      <section class="status-board-column status-board-column-delivered" data-stage="delivered"><header><h2>DELIVERED <span class="status-board-column-count">2</span></h2><p>0 overdue · 2 Delivered</p></header><div class="status-board-column-cards">
+        <a class="status-board-card status-board-card-green" href="#"><div class="status-board-card-heading"><strong>SO-48117</strong></div><div class="status-board-card-status"><span class="status-board-status-green">Delivered</span></div><div class="status-board-card-client">Nairobi County Community Outreach Office</div><div class="status-board-card-meta">Grace Wairimu · RF-2026-0471</div><div class="status-board-card-meta">Delivery 25 Nov 2026</div><div class="status-board-card-items">Printed shirts × 80 pcs</div></a>
+        <a class="status-board-card status-board-card-blue" href="#"><div class="status-board-card-heading"><strong>SO-48118</strong></div><div class="status-board-card-status"><span class="status-board-status-green">Delivered</span></div><div class="status-board-card-client">Coastal Enterprise and Tourism Development Council</div><div class="status-board-card-meta">Brian M. Njoroge · RF-2026-0472</div><div class="status-board-card-meta">Delivery 25 Nov 2026</div><div class="status-board-card-items">Caps × 150 pcs, folders × 150 pcs</div></a>
+      </div></section>
+    </div>
+  </section>
+</body>
+</html>
