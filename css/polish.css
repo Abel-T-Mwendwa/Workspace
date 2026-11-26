@@ -76,45 +76,20 @@ a:focus-visible {
 
 .stat-card {
   min-height: 105px;
-  border-color: transparent;
-  box-shadow: 0 4px 10px #39296112;
-}
-
-.stat-card:nth-child(4n + 1) {
-  background: #fff5f2;
-  border-color: #ffede7;
-}
-
-.stat-card:nth-child(4n + 2) {
-  background: #effaf7;
-  border-color: #e1f5ef;
-}
-
-.stat-card:nth-child(4n + 3) {
-  background: #f0f6ff;
-  border-color: #e4efff;
-}
-
-.stat-card:nth-child(4n) {
-  background: #fff9ed;
-  border-color: #fff1d8;
-}
-
-.stat-card:nth-child(5n) {
-  background: #f6f0ff;
-  border-color: #eee5ff;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
 }
 
 .stat-card strong {
   letter-spacing: -.04em;
-  color: #202333;
+  color: var(--foreground);
 }
 
-.stat-card:nth-child(4n + 1) strong { color: var(--warning); }
-.stat-card:nth-child(4n + 2) strong { color: #0ba98a; }
-.stat-card:nth-child(4n + 3) strong { color: #288be5; }
-.stat-card:nth-child(4n) strong { color: var(--warning); }
-.stat-card:nth-child(5n) strong { color: var(--purple-highlight); }
+.stat-card span {
+  color: var(--muted-foreground);
+}
 
 .section-heading h2 {
   color: #28243a;
@@ -5000,11 +4975,11 @@ body.status-board-page {
   line-height: 1;
 }
 
-.status-board-summary-red strong { color: var(--red); }
-.status-board-summary-green strong { color: var(--green); }
-.status-board-summary-orange strong { color: var(--warning-orange); }
-.status-board-summary-purple strong { color: var(--purple-board); }
-.status-board-summary-blue strong { color: var(--blue); }
+.status-board-summary-red strong { color: var(--danger-strong); }
+.status-board-summary-green strong { color: var(--success-strong); }
+.status-board-summary-orange strong { color: var(--warning-strong); }
+.status-board-summary-purple strong { color: var(--primary-strong); }
+.status-board-summary-blue strong { color: var(--info-strong); }
 
 .status-board-stage-tabs {
   display: flex;
