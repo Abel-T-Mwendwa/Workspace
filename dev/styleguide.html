@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button style guide | Promo Kings Workspace</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/polish.css">
+  <style>
+    body { min-width: 320px; }
+    .guide { width: min(1440px, 100%); margin: 0 auto; padding: 28px 20px 56px; }
+    .guide-header { margin-bottom: 24px; }
+    .guide-header h1 { margin: 0 0 8px; }
+    .guide-header p { margin: 0; color: var(--muted-foreground); }
+    .guide-section { margin: 20px 0; }
+    .guide-section > h2 { margin: 0 0 12px; font-size: 18px; }
+    .guide-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+    .guide-variant { padding: 14px 0; border-top: 1px solid var(--border); }
+    .guide-variant:first-child { border-top: 0; padding-top: 0; }
+    .guide-variant h3 { margin: 0 0 8px; font-size: 14px; }
+    .guide-size { margin: 10px 0; }
+    .guide-size-label { display: block; margin-bottom: 6px; color: var(--muted-foreground); font-size: 12px; }
+    .guide-states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .guide-state { min-width: 0; }
+    .guide-state-label { display: block; margin-bottom: 4px; color: var(--muted-foreground); font-size: 11px; }
+    .guide-state button { width: 100%; min-width: 0; white-space: normal; }
+    .guide-small button, button.guide-small { height: 32px; min-height: 32px; padding: 6px 10px; font-size: 12px; }
+    .guide-hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.94); }
+    .guide-active:not(:disabled) { transform: translateY(0); filter: brightness(.86); }
+    .guide-focus { outline: 3px solid #ffce5b; outline-offset: 2px; box-shadow: none; }
+    .guide-hover.primary:not(:disabled) { background: var(--success-strong); border-color: #07462e; filter: none; }
+    .guide-hover.secondary:not(:disabled) { background: #dce8ff; border-color: var(--info-deep); filter: none; }
+    .guide-hover.quiet:not(:disabled), .guide-hover.icon-button:not(:disabled) { background: #e8ebf0; border-color: #747d8b; filter: none; }
+    .guide-hover.danger:not(:disabled), #admin-delete.guide-hover:not(:disabled) { background: var(--danger); color: #fff; filter: none; }
+    .guide-hover[data-change]:not(:disabled), .guide-hover[data-start]:not(:disabled) { background: var(--info-deep); border-color: #10366f; color: #fff; filter: none; }
+    .guide-hover[data-done]:not(:disabled) { background: var(--purple-strong); border-color: #3f238e; filter: none; }
+    .guide-hover[data-edit]:not(:disabled), .guide-hover[data-admin-edit]:not(:disabled), .guide-hover[data-history]:not(:disabled), .guide-hover[data-close-dialog]:not(:disabled), .guide-hover[data-line-close]:not(:disabled) { background: #edf0f4; border-color: #636d7a; filter: none; }
+    .guide-topbar { border-radius: var(--radius); padding: 12px; }
+    .guide-topbar .guide-hover:not(:disabled) { background: #ffffff26; border-color: #fff; filter: none; }
+    .guide-context-list { display: grid; gap: 8px; }
+    .guide-context-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .guide-context-row > span { min-width: 150px; color: var(--muted-foreground); font-size: 12px; }
+    .guide-context-row button { min-width: 90px; }
+    .guide-table-wrap { overflow-x: auto; }
+    .guide-table { min-width: 620px; }
+    .guide-dialog { display: block; position: static; width: 100%; max-width: none; margin: 0; opacity: 1; transform: none; }
+    .guide-dialog[open] { opacity: 1; transform: none; }
+    .guide-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .guide-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .guide-input-row input { flex: 1 1 220px; }
+    @media (max-width: 600px) {
+      .guide { padding: 20px 12px 40px; }
+      .guide-card { padding: 14px; }
+      .guide-states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-context-row > span { flex-basis: 100%; }
+      .guide-extras { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#"><span>PK</span><strong>Button style guide</strong></a>
+    <div class="top-actions" id="guide-topbar-buttons"></div>
+  </header>
+  <main class="guide">
+    <header class="guide-header">
+      <h1>Button inventory and state previews</h1>
+      <p>Current production styles are shown first. State tiles are visual previews; use the live controls to inspect actual interaction.</p>
+    </header>
+    <section class="guide-section">
+      <h2>Current variants on white</h2>
+      <div class="guide-card" id="guide-current"></div>
+    </section>
+    <section class="guide-section">
+      <h2>Current variants on the purple topbar</h2>
+      <div class="topbar guide-topbar"><div class="top-actions guide-context-list" id="guide-topbar-context"></div></div>
+    </section>
+    <section class="guide-section">
+      <h2>Current variants in a table row</h2>
+      <div class="table-wrap guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th>Variant</th><th>Default</th><th>Small preview</th></tr></thead>
+          <tbody id="guide-table-context"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>Current variants in a dialog footer</h2>
+      <dialog class="guide-dialog" open>
+        <div class="section-heading"><h3>Example dialog</h3></div>
+        <p class="muted">Dialog content and footer action examples.</p>
+        <div class="dialog-actions guide-context-list" id="guide-dialog-context"></div>
+      </dialog>
+    </section>
+    <section class="guide-section">
+      <h2>Badge and input reference</h2>
+      <div class="guide-extras">
+        <div class="guide-card">
+          <h3>Badges</h3>
+          <div class="guide-context-row">
+            <span class="badge">Requested</span><span class="badge progress">In progress</span>
+            <span class="badge done">Done</span><span class="badge change">Change requested</span>
+          </div>
+        </div>
+        <div class="guide-card">
+          <h3>Input</h3>
+          <div class="guide-input-row"><label for="guide-input">Search</label><input id="guide-input" placeholder="Reference or client"><button class="secondary" type="button">Clear</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const variants = [
+      { name: ".primary", className: "primary", label: "Save" },
+      { name: ".secondary", className: "secondary", label: "View" },
+      { name: ".quiet", className: "quiet", label: "Cancel" },
+      { name: ".danger", className: "danger", label: "Delete" },
+      { name: ".icon-button", className: "icon-button", label: "×", aria: "Close" },
+      { name: "Blue action selectors", data: "change", className: "primary", label: "New request", note: "#new-request, #export-csv, #change-bell, [data-change], [data-start]" },
+      { name: "Done action selector", data: "done", label: "Done", note: "button[data-done]" },
+      { name: "Outline action selectors", data: "edit", label: "Edit", note: "[data-edit], [data-admin-edit], [data-history], [data-close-dialog], [data-line-close]" },
+      { name: "#admin-delete", className: "danger", label: "Delete artwork" }
+    ];
+    const states = [
+      ["Default", ""], ["Hover", "guide-hover"], ["Focus-visible", "guide-focus"],
+      ["Active", "guide-active"], ["Disabled", "guide-disabled"]
+    ];
+
+    function makeButton(variant, stateClass, small) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = variant.label;
+      if (variant.className) button.className = variant.className;
+      if (stateClass) button.classList.add(stateClass);
+      if (variant.data) button.dataset[variant.data] = "preview";
+      if (variant.aria) button.setAttribute("aria-label", variant.aria);
+      if (stateClass === "guide-disabled") button.disabled = true;
+      if (small) button.classList.add("guide-small");
+      return button;
+    }
+
+    function makeStateGrid(variant, small) {
+      const size = document.createElement("div");
+      size.className = `guide-size${small ? " guide-small" : ""}`;
+      const sizeLabel = document.createElement("span");
+      sizeLabel.className = "guide-size-label";
+      sizeLabel.textContent = small ? "Small preview" : "Default size";
+      const grid = document.createElement("div");
+      grid.className = "guide-states";
+      for (const [label, stateClass] of states) {
+        const cell = document.createElement("div");
+        cell.className = "guide-state";
+        const caption = document.createElement("span");
+        caption.className = "guide-state-label";
+        caption.textContent = label;
+        cell.append(caption, makeButton(variant, stateClass, small));
+        grid.append(cell);
+      }
+      size.append(sizeLabel, grid);
+      return size;
+    }
+
+    function makeContextRow(variant, small) {
+      const row = document.createElement("div");
+      row.className = "guide-context-row";
+      const label = document.createElement("span");
+      label.textContent = variant.name;
+      row.append(label, makeButton(variant, "", small));
+      if (small) row.lastElementChild.classList.add("guide-small");
+      return row;
+    }
+
+    for (const variant of variants) {
+      const section = document.createElement("section");
+      section.className = "guide-variant";
+      const heading = document.createElement("h3");
+      heading.textContent = variant.note ? `${variant.name} — ${variant.note}` : variant.name;
+      section.append(heading, makeStateGrid(variant, false), makeStateGrid(variant, true));
+      document.querySelector("#guide-current").append(section);
+
+      document.querySelector("#guide-topbar-context").append(makeContextRow(variant, false));
+      const tableRow = document.createElement("tr");
+      const tableLabel = document.createElement("td");
+      tableLabel.textContent = variant.name;
+      const defaultCell = document.createElement("td");
+      const smallCell = document.createElement("td");
+      defaultCell.append(makeButton(variant, "", false));
+      smallCell.append(makeButton(variant, "", true));
+      for (const button of [defaultCell.firstElementChild, smallCell.firstElementChild]) {
+        const actions = document.createElement("div");
+        actions.className = "table-actions";
+        button.replaceWith(actions);
+        actions.append(button);
+      }
+      tableRow.append(tableLabel, defaultCell, smallCell);
+      document.querySelector("#guide-table-context").append(tableRow);
+      document.querySelector("#guide-dialog-context").append(makeContextRow(variant, false));
+    }
+  </script>
+</body>
+</html>
