@@ -25,18 +25,19 @@
     .guide-state-label { display: block; margin-bottom: 4px; color: var(--muted-foreground); font-size: 11px; }
     .guide-state button { width: 100%; min-width: 0; white-space: normal; }
     .guide-small button, button.guide-small { height: 32px; min-height: 32px; padding: 6px 10px; font-size: 12px; }
-    .guide-hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.94); }
-    .guide-active:not(:disabled) { transform: translateY(0); filter: brightness(.86); }
-    .guide-focus { outline: 3px solid #ffce5b; outline-offset: 2px; box-shadow: none; }
-    .guide-hover.primary:not(:disabled) { background: var(--success-strong); border-color: #07462e; filter: none; }
-    .guide-hover.secondary:not(:disabled) { background: #dce8ff; border-color: var(--info-deep); filter: none; }
-    .guide-hover.quiet:not(:disabled), .guide-hover.icon-button:not(:disabled) { background: #e8ebf0; border-color: #747d8b; filter: none; }
-    .guide-hover.danger:not(:disabled), #admin-delete.guide-hover:not(:disabled) { background: var(--danger); color: #fff; filter: none; }
-    .guide-hover[data-change]:not(:disabled), .guide-hover[data-start]:not(:disabled) { background: var(--info-deep); border-color: #10366f; color: #fff; filter: none; }
-    .guide-hover[data-done]:not(:disabled) { background: var(--purple-strong); border-color: #3f238e; filter: none; }
-    .guide-hover[data-edit]:not(:disabled), .guide-hover[data-admin-edit]:not(:disabled), .guide-hover[data-history]:not(:disabled), .guide-hover[data-close-dialog]:not(:disabled), .guide-hover[data-line-close]:not(:disabled) { background: #edf0f4; border-color: #636d7a; filter: none; }
+    .guide-active:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+    .guide-focus { outline: 2px solid var(--ring); outline-offset: 2px; box-shadow: none; }
+    .guide-hover.primary:not(:disabled), .guide-hover.btn-primary:not(:disabled) { background: var(--success-strong); border-color: var(--success-strong); }
+    .guide-hover.secondary:not(:disabled), .guide-hover.btn-secondary:not(:disabled) { background: var(--border); border-color: var(--muted-foreground); }
+    .guide-hover.quiet:not(:disabled), .guide-hover.icon-button:not(:disabled), .guide-hover.btn-ghost:not(:disabled) { background: var(--muted-bg); border-color: transparent; }
+    .guide-hover.danger:not(:disabled), #admin-delete.guide-hover:not(:disabled), .guide-hover.btn-danger:not(:disabled) { background: var(--danger-strong); border-color: var(--danger-strong); color: #fff; }
+    .guide-hover.btn-outline:not(:disabled) { background: var(--muted-bg); border-color: var(--muted-foreground); }
+    .guide-hover[data-change]:not(:disabled), .guide-hover[data-start]:not(:disabled) { background: var(--info-deep); border-color: #10366f; color: #fff; }
+    .guide-hover[data-done]:not(:disabled) { background: var(--purple-strong); border-color: #3f238e; }
+    .guide-hover[data-edit]:not(:disabled), .guide-hover[data-admin-edit]:not(:disabled), .guide-hover[data-history]:not(:disabled), .guide-hover[data-close-dialog]:not(:disabled), .guide-hover[data-line-close]:not(:disabled) { background: #edf0f4; border-color: #636d7a; }
     .guide-topbar { border-radius: var(--radius); padding: 12px; }
-    .guide-topbar .guide-hover:not(:disabled) { background: #ffffff26; border-color: #fff; filter: none; }
+    .guide-topbar .guide-hover:not(:disabled) { background: #ffffff26; border-color: #fff; }
+    .guide-topbar .guide-focus { outline-color: #fff; }
     .guide-context-list { display: grid; gap: 8px; }
     .guide-context-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .guide-context-row > span { min-width: 150px; color: var(--muted-foreground); font-size: 12px; }
@@ -65,18 +66,18 @@
   <main class="guide">
     <header class="guide-header">
       <h1>Button inventory and state previews</h1>
-      <p>Current production styles are shown first. State tiles are visual previews; use the live controls to inspect actual interaction.</p>
+      <p>Legacy production styles come first, followed by the new role variants. State tiles are visual previews; use live controls to inspect actual interaction.</p>
     </header>
     <section class="guide-section">
-      <h2>Current variants on white</h2>
+      <h2>Variants on white</h2>
       <div class="guide-card" id="guide-current"></div>
     </section>
     <section class="guide-section">
-      <h2>Current variants on the purple topbar</h2>
+      <h2>Variants on the purple topbar</h2>
       <div class="topbar guide-topbar"><div class="top-actions guide-context-list" id="guide-topbar-context"></div></div>
     </section>
     <section class="guide-section">
-      <h2>Current variants in a table row</h2>
+      <h2>Variants in a table row</h2>
       <div class="table-wrap guide-table-wrap">
         <table class="guide-table">
           <thead><tr><th>Variant</th><th>Default</th><th>Small preview</th></tr></thead>
@@ -85,7 +86,7 @@
       </div>
     </section>
     <section class="guide-section">
-      <h2>Current variants in a dialog footer</h2>
+      <h2>Variants in a dialog footer</h2>
       <dialog class="guide-dialog" open>
         <div class="section-heading"><h3>Example dialog</h3></div>
         <p class="muted">Dialog content and footer action examples.</p>
@@ -119,7 +120,12 @@
       { name: "Blue action selectors", data: "change", className: "primary", label: "New request", note: "#new-request, #export-csv, #change-bell, [data-change], [data-start]" },
       { name: "Done action selector", data: "done", label: "Done", note: "button[data-done]" },
       { name: "Outline action selectors", data: "edit", label: "Edit", note: "[data-edit], [data-admin-edit], [data-history], [data-close-dialog], [data-line-close]" },
-      { name: "#admin-delete", className: "danger", label: "Delete artwork" }
+      { name: "#admin-delete", className: "danger", label: "Delete artwork" },
+      { name: ".btn-primary", className: "btn btn-primary", label: "Primary", newVariant: true },
+      { name: ".btn-secondary", className: "btn btn-secondary", label: "Secondary", newVariant: true },
+      { name: ".btn-outline", className: "btn btn-outline", label: "Outline", newVariant: true },
+      { name: ".btn-ghost", className: "btn btn-ghost", label: "Ghost", newVariant: true },
+      { name: ".btn-danger", className: "btn btn-danger", label: "Danger", newVariant: true }
     ];
     const states = [
       ["Default", ""], ["Hover", "guide-hover"], ["Focus-visible", "guide-focus"],
@@ -135,13 +141,13 @@
       if (variant.data) button.dataset[variant.data] = "preview";
       if (variant.aria) button.setAttribute("aria-label", variant.aria);
       if (stateClass === "guide-disabled") button.disabled = true;
-      if (small) button.classList.add("guide-small");
+      if (small) button.classList.add(variant.newVariant ? "btn-sm" : "guide-small");
       return button;
     }
 
     function makeStateGrid(variant, small) {
       const size = document.createElement("div");
-      size.className = `guide-size${small ? " guide-small" : ""}`;
+      size.className = `guide-size${small && !variant.newVariant ? " guide-small" : ""}`;
       const sizeLabel = document.createElement("span");
       sizeLabel.className = "guide-size-label";
       sizeLabel.textContent = small ? "Small preview" : "Default size";
