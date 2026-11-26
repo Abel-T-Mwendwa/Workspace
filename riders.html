@@ -18,19 +18,19 @@
         <label>Date<input name="scheduled_date" type="date" required></label>
         <label>Expected time<select name="expected_time" required><option value="">Choose expected time</option></select><small id="rider-request-slot-hint" class="muted" aria-live="polite"></small></label>
         <p id="rider-request-time-message" class="form-message wide" role="alert" aria-live="assertive"></p>
-        <div class="form-actions wide"><button type="reset" class="quiet">Discard</button><button type="submit" class="primary">Request</button></div>
+        <div class="form-actions wide"><button type="reset" class="quiet btn-outline">Discard</button><button type="submit" class="primary btn-primary">Request</button></div>
       </form>
     </section>
     <section class="panel" id="route-admin-panel">
       <div class="section-heading"><h2>Rider requests</h2><span id="rider-job-count" class="muted"></span></div>
-      <div class="toolbar"><input id="route-search" placeholder="Search reference, client or address"><button type="button" class="secondary hidden" id="route-more">Load more</button></div>
+      <div class="toolbar"><input id="route-search" placeholder="Search reference, client or address"><button type="button" class="secondary hidden btn-secondary" id="route-more">Load more</button></div>
       <div class="table-wrap"><table><thead><tr><th>SR / Ref</th><th>Client / contact</th><th>Address / details</th><th>Type</th><th>Expected</th><th>Rider</th><th>Rider time</th><th>Status</th><th>Action</th></tr></thead><tbody id="route-rider-rows"></tbody></table></div>
       <p id="route-rider-empty" class="empty-state hidden">No rider requests found.</p>
     </section>
     <section class="panel" id="riders-list-panel">
       <div class="section-heading"><h2>My rider requests</h2><select id="sales-rider-filter" aria-label="Filter rider requests"><option value="">All requests</option><option>Not started</option><option>Started</option><option>In progress</option><option>Finished</option><option>Declined</option></select></div>
       <div class="table-wrap"><table><thead><tr><th>Ref</th><th>Client / contact</th><th>Address / details</th><th>Type</th><th>Expected</th><th>Rider</th><th>Rider time</th><th>Status</th></tr></thead><tbody id="sales-rider-rows"></tbody></table></div>
-      <button type="button" class="secondary hidden" id="sales-rider-more">Load more</button>
+      <button type="button" class="secondary hidden btn-secondary" id="sales-rider-more">Load more</button>
       <p id="sales-rider-empty" class="empty-state hidden">No rider requests yet.</p>
     </section>
     <section class="panel hidden" id="route-riders-panel">

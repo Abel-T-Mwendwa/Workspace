@@ -21,7 +21,7 @@ function makeBrandingDialog() {
   brandingDialog.id = "branding-editor-dialog";
   brandingDialog.className = "line-editor-dialog branding-editor-dialog";
   brandingDialog.innerHTML = `<div class="line-dialog-content">
-    <div class="section-heading"><h2 id="branding-dialog-title">Branding</h2><button type="button" class="icon-button" data-branding-close aria-label="Close">×</button></div>
+    <div class="section-heading"><h2 id="branding-dialog-title">Branding</h2><button type="button" class="icon-button btn-ghost" data-branding-close aria-label="Close">×</button></div>
     <div id="branding-dialog-list" class="line-dialog-list"></div>
     <p id="branding-dialog-message" class="form-message" role="alert"></p>
     <div class="dialog-actions" id="branding-dialog-actions"></div>
@@ -111,7 +111,7 @@ function renderBrandingDialog() {
 
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "danger";
+    remove.className = "danger btn-danger";
     remove.dataset.shortcutRemove = "";
     remove.textContent = "Remove line";
     remove.addEventListener("click", () => {
@@ -134,7 +134,7 @@ function renderBrandingDialog() {
   if (!editable) {
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "primary";
+    close.className = "primary btn-outline";
     close.textContent = "Close";
     close.addEventListener("click", closeBrandingDialog);
     actions.append(close);
@@ -143,7 +143,7 @@ function renderBrandingDialog() {
 
   const add = document.createElement("button");
   add.type = "button";
-  add.className = "secondary";
+  add.className = "secondary btn-secondary";
   add.dataset.shortcutAdd = "";
   add.textContent = "Add line";
   add.addEventListener("click", () => {
@@ -153,12 +153,12 @@ function renderBrandingDialog() {
   });
   const discard = document.createElement("button");
   discard.type = "button";
-  discard.className = "quiet";
+  discard.className = "quiet btn-outline";
   discard.textContent = "Discard changes";
   discard.addEventListener("click", discardBrandingDialog);
   const save = document.createElement("button");
   save.type = "button";
-  save.className = "primary";
+  save.className = "primary btn-primary";
   save.dataset.shortcutSave = "";
   save.textContent = "Save changes";
   save.addEventListener("click", () => { void saveBrandingDialog(); });

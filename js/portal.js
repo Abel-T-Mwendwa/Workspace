@@ -135,14 +135,14 @@ export async function initPortal(client, profile, page, toast) {
   }
   if (canSeeStatusBoard(profile)) tabs.push(["Status board", "status-board.html"]);
   header.innerHTML = `<a class="portal-logo" href="home.html" aria-label="Promo Kings home"><img src="images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
-    <button class="mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
+    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
     <nav class="portal-tabs" aria-label="Main navigation">${tabs.map(([label, href]) =>
       `<a class="portal-tab${href === page ? " active" : ""}" href="${href}"${href === page ? ' aria-current="page"' : ""}>${escape(label)}</a>`
     ).join("")}</nav>
-    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet" aria-label="Open change requests" title="Artworks with open change requests">Open changes <b id="change-count">0</b></button><button id="assignment-bell" class="quiet" aria-label="Open new assignments">New assignments <b id="assignment-count">0</b></button>' : ""}
-      <button type="button" id="portal-notification-button" class="quiet" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
-      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet" data-logout aria-label="Log out">Log out</button></div>`;
-  header.insertAdjacentHTML("afterend", '<div id="temporary-password-banner" class="notice hidden">Please change your temporary password <button type="button" class="quiet" data-password-change-now>Change now</button></div>');
+    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet btn-ghost" aria-label="Open change requests" title="Artworks with open change requests">Open changes <b id="change-count">0</b></button><button id="assignment-bell" class="quiet btn-ghost" aria-label="Open new assignments">New assignments <b id="assignment-count">0</b></button>' : ""}
+      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
+      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out">Log out</button></div>`;
+  header.insertAdjacentHTML("afterend", '<div id="temporary-password-banner" class="notice hidden">Please change your temporary password <button type="button" class="quiet btn-primary" data-password-change-now>Change now</button></div>');
   ensurePortalDialogs();
 
   const toggle = header.querySelector("[data-menu-toggle]");
@@ -227,14 +227,14 @@ function ensurePortalDialogs() {
   if (!document.querySelector("#portal-notifications-dialog")) {
     const dialog = document.createElement("dialog");
     dialog.id = "portal-notifications-dialog";
-    dialog.innerHTML = `<div class="section-heading"><h2>Notifications</h2><button type="button" class="icon-button" data-close-notifications aria-label="Close">×</button></div><div id="portal-notification-list"></div>`;
+    dialog.innerHTML = `<div class="section-heading"><h2>Notifications</h2><button type="button" class="icon-button btn-ghost" data-close-notifications aria-label="Close">×</button></div><div id="portal-notification-list"></div>`;
     document.body.append(dialog);
   }
   if (!document.querySelector("#rider-assignment-dialog")) {
     const dialog = document.createElement("dialog");
     dialog.id = "rider-assignment-dialog";
     dialog.className = "rider-assignment-dialog";
-    dialog.innerHTML = `<div class="section-heading"><h2>New job request</h2><button type="button" class="icon-button" data-assignment-close aria-label="Close">×</button></div><p></p><div class="dialog-actions"><button type="button" class="primary" data-assignment-ok>OK</button></div>`;
+    dialog.innerHTML = `<div class="section-heading"><h2>New job request</h2><button type="button" class="icon-button btn-ghost" data-assignment-close aria-label="Close">×</button></div><p></p><div class="dialog-actions"><button type="button" class="primary btn-primary" data-assignment-ok>OK</button></div>`;
     dialog.addEventListener("cancel", (event) => event.preventDefault());
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog && dialog.dataset.blocking === "true") event.preventDefault();

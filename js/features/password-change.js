@@ -31,12 +31,12 @@ export async function requirePasswordChange({ session: currentSession, profile, 
   const dialog = document.createElement("dialog");
   dialog.className = "temporary-password-dialog";
   dialog.innerHTML = `<form id="first-password-form">
-    <div class="section-heading"><h2>Change your temporary password</h2><button type="button" class="icon-button" data-password-close aria-label="Close">×</button></div>
+    <div class="section-heading"><h2>Change your temporary password</h2><button type="button" class="icon-button btn-ghost" data-password-close aria-label="Close">×</button></div>
     <p class="muted">Choose a new password before continuing. Use at least 8 characters.</p>
     <label>New password<input name="password" type="password" autocomplete="new-password" required><small class="password-hint" data-password-hint>Password must be at least 8 characters.</small></label>
     <label>Confirm new password<input name="confirmation" type="password" autocomplete="new-password" required><small class="password-hint" data-password-hint>Password must be at least 8 characters.</small></label>
     <p class="form-message" data-password-error role="alert"></p>
-    <div class="dialog-actions"><button type="button" class="quiet" data-password-dismiss>Not now</button><button class="primary" type="submit">Update password</button></div>
+    <div class="dialog-actions"><button type="button" class="quiet btn-outline" data-password-dismiss>Not now</button><button class="primary btn-primary" type="submit">Update password</button></div>
   </form>`;
   let dismissPrompt = () => {};
   dialog.addEventListener("cancel", () => dismissPrompt());

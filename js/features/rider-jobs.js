@@ -341,8 +341,8 @@ function riderAssignmentControls(row) {
   return `<div class="rider-assignment-control"><select data-rider-choice="${escapeHtml(row.id)}"><option value="">Choose rider</option>${riderOptions}</select>
     <select data-rider-slot="${escapeHtml(row.id)}"><option value="">Choose hourly slot</option>${slots}</select>
     ${editing
-      ? `<button type="button" class="primary" data-rider-edit-save="${escapeHtml(row.id)}">Save</button>`
-      : `<button type="button" class="primary" data-rider-assign="${escapeHtml(row.id)}">Assign</button>`}</div>`;
+      ? `<button type="button" class="primary btn-primary btn-sm" data-rider-edit-save="${escapeHtml(row.id)}">Save</button>`
+      : `<button type="button" class="primary btn-primary btn-sm" data-rider-assign="${escapeHtml(row.id)}">Assign</button>`}</div>`;
 }
 
 function renderRouteRiderChips() {
@@ -483,11 +483,11 @@ function renderRiderJobs() {
     <td>${canAssign ? riderAssignmentControls(row) : escapeHtml(row.assigned_rider ? riderUsers.find((user) => user.id === row.assigned_rider)?.full_name || "Assigned rider" : "Not assigned yet")}</td><td>${escapeHtml(riderSlotText(row))}</td>
     <td>${escapeHtml(row.status)}${row.decline_reason ? `<br><small>${escapeHtml(localDateTime(row.declined_at))} · ${escapeHtml(row.decline_reason)}</small>` : ""}${row.started_at ? `<br><small>Started ${escapeHtml(localDateTime(row.started_at))}</small>` : ""}${row.finished_at ? `<br><small>Finished ${escapeHtml(localDateTime(row.finished_at))}</small>` : ""}</td>
     ${canAssign ? `<td>${editing
-      ? `<div class="route-row-actions"><button type="button" class="quiet" data-rider-edit-cancel="${escapeHtml(row.id)}">Cancel</button></div><small data-rider-edit-error="${escapeHtml(row.id)}" role="alert">${escapeHtml(routeEditError)}</small>`
+      ? `<div class="route-row-actions"><button type="button" class="quiet btn-outline btn-sm" data-rider-edit-cancel="${escapeHtml(row.id)}">Cancel</button></div><small data-rider-edit-error="${escapeHtml(row.id)}" role="alert">${escapeHtml(routeEditError)}</small>`
       : !row.assigned_rider && row.status === "Not started"
-      ? `<div class="route-row-actions"><button type="button" class="danger" data-rider-decline="${escapeHtml(row.id)}">Decline</button></div>`
+      ? `<div class="route-row-actions"><button type="button" class="danger btn-danger btn-sm" data-rider-decline="${escapeHtml(row.id)}">Decline</button></div>`
       : row.assigned_rider && row.status !== "Deleted"
-        ? `<div class="route-row-actions">${["Started", "In progress"].includes(row.status) ? `<button type="button" class="secondary" data-rider-edit="${escapeHtml(row.id)}">Edit</button>` : ""}<button type="button" class="danger" data-rider-delete="${escapeHtml(row.id)}"${row.started_at || ["In progress", "Finished"].includes(row.status) ? ' disabled title="Rider has already started this entry"' : ""}>Delete</button></div>`
+        ? `<div class="route-row-actions">${["Started", "In progress"].includes(row.status) ? `<button type="button" class="secondary btn-outline btn-sm" data-rider-edit="${escapeHtml(row.id)}">Edit</button>` : ""}<button type="button" class="danger btn-danger btn-sm" data-rider-delete="${escapeHtml(row.id)}"${row.started_at || ["In progress", "Finished"].includes(row.status) ? ' disabled title="Rider has already started this entry"' : ""}>Delete</button></div>`
         : "—"}</td>` : ""}</tr>`;
   }).join("");
   if (routeView) {
@@ -525,7 +525,7 @@ function renderRiderJobs() {
         empty.append(document.createElement("br"), document.createTextNode(`${count} in ${statusAlternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           routeStatusChipFilter = statusAlternative.value;
@@ -539,7 +539,7 @@ function renderRiderJobs() {
         empty.append(document.createElement("br"), document.createTextNode(`${count} in ${riderAlternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           routeRiderChipFilter = riderAlternative.value;
@@ -1009,8 +1009,8 @@ function renderMyJobs() {
       <div><dt>Address</dt><dd>${escapeHtml(row.address)}</dd></div><div><dt>Type / details</dt><dd>${escapeHtml(row.job_type)} · ${escapeHtml(row.details)}</dd></div>
       <div><dt>Expected</dt><dd>${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</dd></div>
       <div><dt>Rider time</dt><dd>${escapeHtml(riderSlotText(row))}</dd></div></dl>
-    <div class="table-actions">${profile.role === "rider" && row.status === "Started" ? `<button class="primary" data-rider-start="${escapeHtml(row.id)}" ${inProgress ? "disabled" : ""}>Start</button>` : ""}
-      ${profile.role === "rider" && row.status === "In progress" ? `<button class="primary" data-rider-finish="${escapeHtml(row.id)}">Finish</button>` : ""}</div></article>`).join("");
+    <div class="table-actions">${profile.role === "rider" && row.status === "Started" ? `<button class="primary btn-primary btn-sm" data-rider-start="${escapeHtml(row.id)}" ${inProgress ? "disabled" : ""}>Start</button>` : ""}
+      ${profile.role === "rider" && row.status === "In progress" ? `<button class="primary btn-primary btn-sm" data-rider-finish="${escapeHtml(row.id)}">Finish</button>` : ""}</div></article>`).join("");
   document.querySelector("#my-jobs-loading").classList.add("hidden");
   document.querySelector("#my-jobs-error").classList.add("hidden");
   document.querySelector("#my-jobs-empty").classList.toggle("hidden", filtered.length > 0);

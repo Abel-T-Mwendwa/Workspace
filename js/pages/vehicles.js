@@ -21,8 +21,8 @@ async function loadVehicles() {
 function renderVehicles() {
   const root = document.querySelector("#vehicle-rows");
   root.innerHTML = vehicleRows.map((vehicle) => `<tr data-entry-id="${escapeHtml(vehicle.id)}"><td>${escapeHtml(vehicle.registration_number)}</td><td>${escapeHtml(vehicle.description)}</td>
-    <td>${vehicle.active ? "Active" : "Inactive"}</td><td><div class="table-actions"><button class="secondary" data-vehicle-edit="${escapeHtml(vehicle.id)}">Edit</button>
-    <button class="quiet" data-vehicle-toggle="${escapeHtml(vehicle.id)}">${vehicle.active ? "Deactivate" : "Reactivate"}</button></div></td></tr>`).join("");
+    <td>${vehicle.active ? "Active" : "Inactive"}</td><td><div class="table-actions"><button class="secondary btn-outline btn-sm" data-vehicle-edit="${escapeHtml(vehicle.id)}">Edit</button>
+    <button class="quiet btn-ghost btn-sm" data-vehicle-toggle="${escapeHtml(vehicle.id)}">${vehicle.active ? "Deactivate" : "Reactivate"}</button></div></td></tr>`).join("");
   initializeScrollableTables(root.closest("table"));
   document.querySelector("#vehicle-empty").classList.toggle("hidden", vehicleRows.length > 0);
   root.querySelectorAll("[data-vehicle-edit]").forEach((button) => button.addEventListener("click", () => {

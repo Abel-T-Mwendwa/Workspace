@@ -159,7 +159,7 @@ function renderDeliveryPeriodCalendar(body, draft, viewMonth) {
   header.className = "delivery-period-calendar-heading";
   const previous = document.createElement("button");
   previous.type = "button";
-  previous.className = "quiet";
+  previous.className = "quiet btn-ghost";
   previous.dataset.calendarNav = "-1";
   previous.setAttribute("aria-label", "Previous month");
   previous.textContent = "‹";
@@ -169,7 +169,7 @@ function renderDeliveryPeriodCalendar(body, draft, viewMonth) {
   }).format(first);
   const next = document.createElement("button");
   next.type = "button";
-  next.className = "quiet";
+  next.className = "quiet btn-ghost";
   next.dataset.calendarNav = "1";
   next.setAttribute("aria-label", "Next month");
   next.textContent = "›";
@@ -505,7 +505,7 @@ function setDeliveryBrandingSelection(form, modes) {
     chip.textContent = mode;
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "branding-picker-chip-remove";
+    remove.className = "branding-picker-chip-remove btn-ghost";
     remove.setAttribute("aria-label", `Remove ${mode}`);
     remove.textContent = "×";
     remove.addEventListener("click", () => {
@@ -693,7 +693,7 @@ function renderItemLineEditor() {
     row.append(issue);
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "danger";
+    remove.className = "danger btn-danger";
     remove.dataset.shortcutRemove = "";
     remove.textContent = "Remove";
     remove.addEventListener("click", () => {
@@ -750,7 +750,7 @@ function renderDeliveryLineIssue(entries, note) {
     if (entry.can_view) {
       const more = document.createElement("button");
       more.type = "button";
-      more.className = "delivery-conflict-more";
+      more.className = "delivery-conflict-more btn-outline";
       more.textContent = "See more";
       more.addEventListener("click", () => showDeliveryConflictDialog([entry]));
       issue.append(more);
@@ -776,7 +776,7 @@ function ensureDeliveryDuplicateDialog() {
   actions.className = "dialog-actions";
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "primary";
+  close.className = "primary btn-outline";
   close.textContent = "Close";
   close.addEventListener("click", () => dialog.close());
   actions.append(close);
@@ -900,7 +900,7 @@ function showDeliveryConflictDialog(conflicts, focusTarget = null, returnFocus =
     if (conflict.can_view && conflict.delivery_id) {
       const more = document.createElement("button");
       more.type = "button";
-      more.className = "secondary";
+      more.className = "secondary btn-outline";
       more.textContent = "See more";
       more.addEventListener("click", () => {
         deliveryDuplicateReturnFocus = null;
@@ -1660,11 +1660,11 @@ function deliveryActions(row) {
   const actions = [];
   if (productionAccess && row.production_status !== "Ready" && !isAssignedSalesperson) {
     const goodsReady = ["ready", "partial"].includes(deliveryGoodsStatus(row));
-    actions.push(`<button class="primary" data-delivery-ready="${escapeHtml(row.id)}"${goodsReady ? "" : " disabled"}>Ready</button>`);
+    actions.push(`<button class="primary btn-primary btn-sm" data-delivery-ready="${escapeHtml(row.id)}"${goodsReady ? "" : " disabled"}>Ready</button>`);
   }
   if (dispatchAccess && row.production_status === "Ready") {
     if (!row.dispatched_at && !isAssignedSalesperson) {
-      actions.push(`<button class="primary" data-delivery-dispatch="${escapeHtml(row.id)}">Packed</button>`);
+      actions.push(`<button class="primary btn-primary btn-sm" data-delivery-dispatch="${escapeHtml(row.id)}">Packed</button>`);
     } else if (row.dispatched_at) {
       const vehicleOptions = vehicleRows.map((vehicle) =>
         `<option value="${escapeHtml(vehicle.id)}"${row.vehicle_id === vehicle.id ? " selected" : ""}>${escapeHtml(vehicle.registration_number)} · ${escapeHtml(vehicle.description)}</option>`
@@ -1674,8 +1674,8 @@ function deliveryActions(row) {
         <select data-transport="${escapeHtml(row.id)}" aria-label="Transport"><option value="">Choose transport</option><option${row.transport === "Client" ? " selected" : ""}>Client</option><option${row.transport === "Company" ? " selected" : ""}>Company</option></select>
         <select data-vehicle="${escapeHtml(row.id)}" aria-label="Vehicle" class="${row.transport === "Company" ? "" : "hidden"}"><option value="">Choose vehicle…</option>${vehicleOptions}</select>
         ${hasDispatchAccess(profile)
-          ? `<button class="secondary" data-delivery-delivered="${escapeHtml(row.id)}"${canDeliver ? "" : ' disabled title="Choose transport and an active vehicle when using Company transport."'}>Delivered</button>`
-          : row.transport && (row.transport !== "Company" || row.vehicle_id) ? `<button class="secondary" data-delivery-delivered="${escapeHtml(row.id)}">Delivered</button>` : ""}
+          ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}"${canDeliver ? "" : ' disabled title="Choose transport and an active vehicle when using Company transport."'}>Delivered</button>`
+          : row.transport && (row.transport !== "Company" || row.vehicle_id) ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}">Delivered</button>` : ""}
       </div>`);
     }
   }
@@ -1866,8 +1866,8 @@ function deliveryRowMarkup(row) {
   const dispatchCell = `<td>${deliveryDispatchStatusMarkup(row)}${missingAddressMarker}</td>`;
   const canView = ["admin", "production", "dispatch", "salesperson"].includes(profile.role)
     || hasProductionAccess(profile) || hasDispatchAccess(profile) || isProductionStoreMode();
-  const viewButton = canView ? `<button type="button" class="secondary" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
-  const actionsCell = `<td><div class="delivery-table-actions">${viewButton}${!isProductionStoreMode() && canSalespersonEditDelivery(row) ? `<button type="button" class="primary" data-delivery-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${isProductionStoreMode() && hasProductionStoreAccess(profile) && (row.created_by === profile.id || row.created_by === row.salesperson_id) ? `<button type="button" class="primary" data-production-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${profile.role === "admin" ? `<button type="button" class="danger" data-delivery-delete="${escapeHtml(row.id)}">Delete</button>` : ""}${deliveryActions(row)}</div></td>`;
+  const viewButton = canView ? `<button type="button" class="secondary btn-outline btn-sm" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
+  const actionsCell = `<td><div class="delivery-table-actions">${viewButton}${!isProductionStoreMode() && canSalespersonEditDelivery(row) ? `<button type="button" class="primary btn-outline btn-sm" data-delivery-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${isProductionStoreMode() && hasProductionStoreAccess(profile) && (row.created_by === profile.id || row.created_by === row.salesperson_id) ? `<button type="button" class="primary btn-outline btn-sm" data-production-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${profile.role === "admin" ? `<button type="button" class="danger btn-danger btn-sm" data-delivery-delete="${escapeHtml(row.id)}">Delete</button>` : ""}${deliveryActions(row)}</div></td>`;
   const rowDataCells = page === "production-store.html" || page === "deliveries.html"
     && (deliveryOperationalRole() === "production" || profile.role === "salesperson" && !isDeliveryRoleChipMode())
     ? deliveryColumns
@@ -2007,7 +2007,7 @@ export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set
         emptyState.append(document.createElement("br"), document.createTextNode(`${count} in ${alternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           deliveryRoleStatusFilter = alternative.value;
@@ -2034,7 +2034,7 @@ export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set
         emptyState.append(document.createElement("br"), document.createTextNode(`${readyCount} are ready, `));
         const viewReady = document.createElement("button");
         viewReady.type = "button";
-        viewReady.className = "quiet production-ready-link";
+        viewReady.className = "quiet btn-ghost production-ready-link";
         viewReady.textContent = "view them";
         viewReady.addEventListener("click", () => {
           productionGoodsFilter = "ready";
@@ -2383,7 +2383,7 @@ async function refreshUrgentDeliveryAlerts() {
     const list = document.querySelector("#urgent-deliveries-list");
     list.innerHTML = visibleRows.map((row) => `<article class="urgent-delivery-item"${deliveryAddressUrgent(row) ? ' data-urgent="true"' : ""}>
       <div><strong>${deliveryAddressUrgent(row) ? "URGENT · " : ""}${escapeHtml(row.client_name || "—")}</strong><span>SO ${escapeHtml(deliverySoNumbers(row).join(", ") || "—")}</span><span>Delivery ${escapeHtml(row.delivery_date || "—")}</span><span>Waiting ${escapeHtml(deliveryWaitDuration(row.created_at))}</span></div>
-      <button type="button" class="primary" data-fill-urgent-delivery="${escapeHtml(row.id)}">Fill now</button>
+      <button type="button" class="primary btn-primary" data-fill-urgent-delivery="${escapeHtml(row.id)}">Fill now</button>
     </article>`).join("");
     if (!urgentDeliveryRows.length) {
       if (dialog.open) dialog.close();

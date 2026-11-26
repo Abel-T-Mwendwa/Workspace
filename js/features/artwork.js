@@ -141,7 +141,7 @@ function workNotePreviewMarkup(requestId, salesperson = false) {
   const unread = salesperson && latest?.author_role === "designer"
     ? '<span class="badge change" title="New designer note">New</span>' : "";
   const requestAttribute = salesperson ? "data-request-id" : "data-work-notes";
-  return `<button type="button" class="quiet work-note-preview" ${requestAttribute}="${escapeHtml(requestId)}" title="${escapeHtml(text || (salesperson ? "No note yet" : "Add note"))}">${escapeHtml(preview)}${unread}</button>`;
+  return `<button type="button" class="quiet work-note-preview btn-ghost" ${requestAttribute}="${escapeHtml(requestId)}" title="${escapeHtml(text || (salesperson ? "No note yet" : "Add note"))}">${escapeHtml(preview)}${unread}</button>`;
 }
 
 
@@ -320,9 +320,9 @@ export function renderSales() {
     <td>${row.status === "Done" ? `<button type="button" class="badge done done-time-trigger" data-done-time="${escapeHtml(row.completed_at || "")}" aria-expanded="false" aria-label="Done status, show completion time">Done</button> <span title="Designer marked this done">✓</span>` : statusBadge(row.status)}</td>
     <td>${row.status === "Done" && row.completed_at ? escapeHtml(localDateTime(row.completed_at)) : "—"}</td>
     <td><div class="table-actions">
-      <button class="secondary" data-history="${escapeHtml(row.id)}">History</button>
-      <button class="secondary" data-change="${escapeHtml(row.id)}">Change</button>
-      <button class="quiet" data-edit="${escapeHtml(row.id)}" ${row.status !== "Requested" ? "disabled" : ""}>Edit</button>
+      <button class="secondary btn-outline btn-sm" data-history="${escapeHtml(row.id)}">History</button>
+      <button class="secondary btn-primary btn-sm" data-change="${escapeHtml(row.id)}">Change</button>
+      <button class="quiet btn-outline btn-sm" data-edit="${escapeHtml(row.id)}" ${row.status !== "Requested" ? "disabled" : ""}>Edit</button>
     </div></td></tr>`).join("");
   initializeScrollableTables(tbody.closest("table"));
   document.querySelector("#sales-empty").classList.toggle("hidden", rows.length > 0);
@@ -428,7 +428,7 @@ function requestFormMarkup(row = null) {
     <label class="wide">Additional information<textarea name="additional_info" rows="2">${escapeHtml(row?.additional_info)}</textarea></label>
     <label>Date needed<input name="date_needed" type="date" min="${today}" value="${escapeHtml(row?.date_needed || "")}" required></label>
     <label>Designer preferred<select name="preferred_designer"><option value="">Any</option>${designers}</select></label>
-  </div><div class="form-actions"><button type="button" class="quiet" id="discard-request">Discard</button><button class="primary" type="submit">${editing ? "Save changes" : "Save request"}</button></div></form>`;
+  </div><div class="form-actions"><button type="button" class="quiet btn-outline" id="discard-request">Discard</button><button class="primary btn-primary" type="submit">${editing ? "Save changes" : "Save request"}</button></div></form>`;
 }
 
 
@@ -703,12 +703,12 @@ export async function renderDesigner() {
         <td>${statusBadge(row.status)}</td>
         <td>${changes.length === 0 ? "—" : pendingChanges.length === 0
           ? statusBadge("Change done")
-          : statusBadge("Change requested")}${changes.length && changeReadOnly ? `<small>Read-only · Assigned to ${escapeHtml(profileName(row.assigned_designer))}</small>` : ""}${pendingChanges.filter((change) => change.change_text?.trim()).map((change) => `<div class="change-item"><button type="button" class="designer-change-request" data-change-request title="Click to view" aria-haspopup="dialog">${escapeHtml(change.change_text)}</button><small>${escapeHtml(change.requested_by)} · ${localDate(change.requested_on)}</small></div>`).join("")}</td>
+          : statusBadge("Change requested")}${changes.length && changeReadOnly ? `<small>Read-only · Assigned to ${escapeHtml(profileName(row.assigned_designer))}</small>` : ""}${pendingChanges.filter((change) => change.change_text?.trim()).map((change) => `<div class="change-item"><button type="button" class="designer-change-request btn-ghost" data-change-request title="Click to view" aria-haspopup="dialog">${escapeHtml(change.change_text)}</button><small>${escapeHtml(change.requested_by)} · ${localDate(change.requested_on)}</small></div>`).join("")}</td>
         <td>${workNotePreviewMarkup(row.id)}</td>
         <td>${escapeHtml(preferredDesignerName(row))}${assignedIds.has(row.id) ? '<br><span class="badge assignment-badge">New assignment</span>' : ""}</td>
-        <td><div class="table-actions">${canStart ? `<button class="primary" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
-        ${claimed && row.status !== "Done" ? `<button class="secondary" data-done="${escapeHtml(row.id)}">Done</button>` : ""}
-        <button class="secondary" data-history="${escapeHtml(row.id)}">History</button></div></td></tr>`;
+        <td><div class="table-actions">${canStart ? `<button class="primary btn-primary btn-sm" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
+        ${claimed && row.status !== "Done" ? `<button class="secondary btn-primary btn-sm" data-done="${escapeHtml(row.id)}">Done</button>` : ""}
+        <button class="secondary btn-outline btn-sm" data-history="${escapeHtml(row.id)}">History</button></div></td></tr>`;
     }).join("");
     initializeScrollableTables(tbody.closest("table"));
     const emptyState = document.querySelector("#designer-empty");
@@ -895,7 +895,7 @@ export function renderAdminRows() {
     <td>${escapeHtml(profileName(row.created_by))}</td><td>${escapeHtml(preferredDesignerName(row))}</td><td>${escapeHtml(row.category)}</td>
     <td>${lineFieldMarkup("product", row.product, { recordId: row.id, direct: true })}</td>
     <td>${brandingFieldMarkup(row.branding_details, { recordId: row.id, direct: true })}</td>
-    <td>${localDate(row.created_at)}</td><td>${localDate(row.date_needed)}</td><td>${statusBadge(row.status)}</td><td><button class="secondary" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
+    <td>${localDate(row.created_at)}</td><td>${localDate(row.date_needed)}</td><td>${statusBadge(row.status)}</td><td><button class="secondary btn-outline btn-sm" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
   initializeScrollableTables(tbody.closest("table"));
   document.querySelector("#admin-empty").classList.toggle("hidden", rows.length > 0);
   updateSortIndicators();
