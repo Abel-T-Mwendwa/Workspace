@@ -8,37 +8,36 @@
  * --border                | #e8e5f0 (final override; base #e0e6ef)
  * --input                 | #d6deea
  * --primary               | #5b3fd0
- * --primary-hover         | #7648ee (final --blue; base #2864c5)
+ * --primary-hover         | #7648ee
+ * --primary-strong        | #4c32aa
  * --primary-soft          | #f1eaff
  * --primary-foreground    | #fff
  * --ring                  | #2864c5
  * --success               | #16845b
  * --success-soft          | #e4f6ee
- * --success-strong        | #0d6342
+ * --success-strong        | #0b573b
  * --warning               | #df9400
  * --warning-soft          | #fff1d7
  * --warning-strong        | #9b6300
  * --danger                | #bb3440
  * --danger-soft           | #fff0f1
- * --danger-strong         | #a62937
+ * --danger-strong         | #7f1d25
  * --info                  | #2864c5
  * --info-soft             | #e9f0ff
- * --info-strong           | #2856a1
- * --purple-board          | #56369a
- * --warning-orange        | #ea580c
- * --danger-crimson        | #b91c1c
- * --purple-deep           | #4c32aa
- * --info-deep             | #1a478f
- * --info-bright           | #3b82f6
- * --success-mid           | #16734f
- * --danger-bright         | #dc2626
- * --success-bright        | #16a34a
- * --purple-light          | #7c5cf0
- * --purple-vivid          | #693be4
- * --purple-strong         | #5130ad
- * --purple-highlight      | #8048e8
- * --info-mid              | #214f9b
- * --info-deep-strong      | #173b93
+ * --info-strong           | #173b93
+ * Merged status colors:
+ * #bb3440, #dc2626 -> --danger
+ * #b91c1c, #a62937, #a12732, #991b1b, #7f1d25 -> --danger-strong
+ * #16845b, #15803d, #16734f, #087b5e, #16a34a -> --success
+ * #0d6342, #0b573b -> --success-strong
+ * #df9400, #f15d43 -> --warning
+ * #ea580c, #c2410c, #9b6300 -> --warning-strong
+ * #2864c5, #3b82f6 -> --info
+ * #2856a1, #1a478f, #214f9b, #173b93 -> --info-strong
+ * #5b3fd0 -> --primary
+ * #7648ee, #7c5cf0, #693be4, #8048e8 -> --primary-hover
+ * #56369a, #4c32aa, #5130ad, #5d35c9 -> --primary-strong
+ * Legacy color names below alias these status families.
  * --navy -> --foreground  | #12284c (base), #30205f (final)
  * --blue -> --primary-hover | #2864c5 (base), #7648ee (final)
  * --muted -> --muted-foreground | #68758a (base), #687187 (final)
@@ -63,36 +62,37 @@
   --input: #d6deea;
   --primary: #5b3fd0;
   --primary-hover: #7648ee;
+  --primary-strong: #4c32aa;
   --primary-soft: #f1eaff;
   --primary-foreground: #fff;
   --ring: #2864c5;
   --success: #16845b;
   --success-soft: #e4f6ee;
-  --success-strong: #0d6342;
+  --success-strong: #0b573b;
   --warning: #df9400;
   --warning-soft: #fff1d7;
   --warning-strong: #9b6300;
   --danger: #bb3440;
   --danger-soft: #fff0f1;
-  --danger-strong: #a62937;
+  --danger-strong: #7f1d25;
   --info: #2864c5;
   --info-soft: #e9f0ff;
-  --info-strong: #2856a1;
-  --purple-board: #56369a;
-  --warning-orange: #ea580c;
-  --danger-crimson: #b91c1c;
-  --purple-deep: #4c32aa;
-  --info-deep: #1a478f;
-  --info-bright: #3b82f6;
-  --success-mid: #16734f;
-  --danger-bright: #dc2626;
-  --success-bright: #16a34a;
-  --purple-light: #7c5cf0;
-  --purple-vivid: #693be4;
-  --purple-strong: #5130ad;
-  --purple-highlight: #8048e8;
-  --info-mid: #214f9b;
-  --info-deep-strong: #173b93;
+  --info-strong: #173b93;
+  --purple-board: var(--primary);
+  --warning-orange: var(--warning-strong);
+  --danger-crimson: var(--danger-strong);
+  --purple-deep: var(--primary-strong);
+  --info-deep: var(--info-strong);
+  --info-bright: var(--info);
+  --success-mid: var(--success-strong);
+  --danger-bright: var(--danger-strong);
+  --success-bright: var(--success);
+  --purple-light: var(--primary-hover);
+  --purple-vivid: var(--primary-hover);
+  --purple-strong: var(--primary-strong);
+  --purple-highlight: var(--primary-hover);
+  --info-mid: var(--info-strong);
+  --info-deep-strong: var(--info-strong);
   --radius: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;

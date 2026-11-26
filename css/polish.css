@@ -110,7 +110,7 @@ a:focus-visible {
   color: #202333;
 }
 
-.stat-card:nth-child(4n + 1) strong { color: #f15d43; }
+.stat-card:nth-child(4n + 1) strong { color: var(--warning); }
 .stat-card:nth-child(4n + 2) strong { color: #0ba98a; }
 .stat-card:nth-child(4n + 3) strong { color: #288be5; }
 .stat-card:nth-child(4n) strong { color: var(--warning); }
@@ -283,32 +283,89 @@ tbody tr:hover {
   background: #fbf9ff;
 }
 
-.badge {
-  border: 1px solid transparent;
+.badge,
+.goods-status-pill,
+.status-board-status,
+.status-board-due-overdue,
+.status-board-due-today,
+.status-board-decline-reason,
+.status-board-address-urgent,
+.delivery-address-urgent,
+.assignment-badge,
+.branding-picker-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--muted-bg);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.badge.done {
-  color: #087b5e;
-  background: #e4f8f0;
-  border-color: #d1f0e4;
+.badge-neutral,
+.status-board-status-grey {
+  border-color: var(--border);
+  background: var(--muted-bg);
+  color: var(--muted-foreground);
 }
 
-.badge.progress {
-  color: #6740c7;
-  background: #f0eaff;
-  border-color: #e4d8ff;
+.badge-success,
+.badge.done,
+.goods-status-pill.delivery-status-green,
+.status-board-status-green {
+  border-color: var(--success-soft);
+  background: var(--success-soft);
+  color: var(--success-strong);
 }
 
-.badge.change {
-  color: #a66500;
-  background: #fff5df;
-  border-color: #ffebc2;
+.badge-warning,
+.badge.change,
+.goods-status-pill.delivery-status-orange,
+.status-board-status-orange,
+.status-board-due-today {
+  border-color: var(--warning-soft);
+  background: var(--warning-soft);
+  color: var(--warning-strong);
 }
 
-.badge.requested {
-  color: #33708d;
-  background: #eaf6ff;
-  border-color: #d9edfa;
+.badge-danger,
+.goods-status-pill.delivery-status-red,
+.status-board-status-red,
+.status-board-due-overdue,
+.status-board-decline-reason,
+.status-board-address-urgent,
+.delivery-address-urgent {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: var(--danger-strong);
+}
+
+.badge-info,
+.badge.requested,
+.status-board-status-blue,
+.status-board-status-teal,
+.assignment-badge {
+  border-color: var(--info-soft);
+  background: var(--info-soft);
+  color: var(--info-strong);
+}
+
+.badge-primary,
+.badge.progress,
+.status-board-status-purple,
+.branding-picker-chip {
+  border-color: var(--primary-soft);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.status-board-decline-reason {
+  white-space: normal;
 }
 
 tbody tr:last-child td {
@@ -768,10 +825,6 @@ textarea:focus {
   gap: 4px;
   max-width: 100%;
   padding: 2px 6px;
-  border-radius: 999px;
-  background: #eee9ff;
-  color: #39266d;
-  font-size: 11px;
   line-height: 1.25;
 }
 
@@ -903,31 +956,6 @@ button.branding-picker-clear {
 
 .delivery-status-orange {
   color: var(--warning-orange);
-}
-
-.goods-status-pill {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.goods-status-pill.delivery-status-green {
-  color: #15803d;
-  background: #dcfce7;
-}
-
-.goods-status-pill.delivery-status-orange {
-  color: #c2410c;
-  background: #ffedd5;
-}
-
-.goods-status-pill.delivery-status-red {
-  color: var(--danger-crimson);
-  background: #fee2e2;
 }
 
 .production-store-filter-row {
@@ -1157,32 +1185,38 @@ button.branding-picker-clear {
 }
 
 .production-goods-chip-ready {
-  border-color: var(--green);
-  color: var(--green);
+  border-color: var(--success-soft);
+  background: var(--success-soft);
+  color: var(--success-strong);
 }
 
 .production-goods-chip-ready.is-active {
-  background: var(--green);
+  border-color: var(--success);
+  background: var(--success);
   color: #fff;
 }
 
 .production-goods-chip-partial {
-  border-color: var(--warning-orange);
-  color: var(--warning-orange);
+  border-color: var(--warning-soft);
+  background: var(--warning-soft);
+  color: var(--warning-strong);
 }
 
 .production-goods-chip-partial.is-active {
-  background: var(--warning-orange);
+  border-color: var(--warning-strong);
+  background: var(--warning-strong);
   color: #fff;
 }
 
 .production-goods-chip-not-ready {
-  border-color: var(--red);
-  color: var(--red);
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: var(--danger-strong);
 }
 
 .production-goods-chip-not-ready.is-active {
-  background: var(--red);
+  border-color: var(--danger);
+  background: var(--danger);
   color: #fff;
 }
 
@@ -1450,26 +1484,6 @@ button.branding-picker-clear {
   flex-wrap: wrap;
   margin-top: 9px;
 }
-
-.status-board-status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #eff3f8;
-  color: #58677c;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.status-board-status-green { background: #e4f6ee; color: var(--green); }
-.status-board-status-red { background: #fff0f1; color: var(--red); }
-.status-board-status-orange { background: #fff1df; color: var(--warning-orange); }
-.status-board-status-purple { background: #f1eaff; color: var(--purple-board); }
-.status-board-status-blue { background: #e9f0ff; color: var(--info-strong); }
-.status-board-status-teal { background: #e3f7f5; color: #087c72; }
-.status-board-status-grey { background: #eff3f8; color: #58677c; }
 
 .status-board-nothing {
   padding: 16px 6px;
@@ -1803,8 +1817,6 @@ button.branding-picker-clear {
 
 .assignment-badge {
   margin-top: 5px;
-  background: #eaf1fd;
-  color: #2154a3;
 }
 
 .line-view-item {
@@ -3241,9 +3253,9 @@ body:has(.status-board-page) .topbar button {
   }
 
   .status-board-status {
-    min-height: 32px;
-    padding: .35rem .65rem;
-    font-size: .8rem;
+    min-height: 22px;
+    padding: 2px 6px;
+    font-size: 11px;
   }
 
   .status-board-nothing {
@@ -3283,23 +3295,15 @@ body:has(.status-board-page) .topbar button {
 }
 
 .status-board-due-overdue {
-  color: var(--danger-strong);
-  background: #fff0f1;
+  font-weight: 750;
 }
 
 .status-board-due-today {
-  color: #8d5a00;
-  background: #fff1d7;
+  font-weight: 750;
 }
 
 .status-board-decline-reason {
-  display: inline-block;
   max-width: 100%;
-  padding: 4px 8px;
-  border-radius: 8px;
-  color: var(--danger-strong);
-  background: #fff0f1;
-  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
@@ -3739,15 +3743,8 @@ body:has(.status-board-page) .topbar button {
 
 .status-board-address-urgent,
 .delivery-address-urgent {
-  display: inline-block;
   width: fit-content;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #fee2e2;
-  color: var(--danger-crimson);
-  font-size: 10px;
   font-weight: 750;
-  line-height: 1.4;
 }
 
 .delivery-address-missing {
@@ -3761,18 +3758,23 @@ tbody tr.delivery-address-urgent-row:hover {
   box-shadow: inset 4px 0 var(--danger-bright);
 }
 
-.production-goods-chip-urgent,
+.production-goods-chip-urgent {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: var(--danger-strong);
+}
+
 .production-goods-chip-urgent.is-active {
-  border-color: #fecaca;
-  background: #fee2e2;
-  color: #991b1b;
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
 }
 
 .production-goods-chip-grey,
 .production-goods-chip-grey.is-active {
-  border-color: #d1d5db;
-  background: #f3f4f6;
-  color: #6b7280;
+  border-color: var(--border);
+  background: var(--muted-bg);
+  color: var(--muted-foreground);
 }
 
 .urgent-deliveries-dialog {
@@ -4629,22 +4631,14 @@ tbody tr.delivery-address-urgent-row:hover {
 }
 
 .status-board-status {
-  min-height: 0;
+  min-height: 22px;
   flex: 0 0 auto;
   padding: 2px 6px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   line-height: 1.3;
 }
-
-.status-board-status-green { background: #a2cebd; color: #0b573b; }
-.status-board-status-red { background: #e4aeb3; color: #7f1d25; }
-.status-board-status-orange { background: #f7bc9e; color: #8a2c00; }
-.status-board-status-purple { background: #cbbef9; color: var(--purple-deep); }
-.status-board-status-blue { background: #b1cdfb; color: var(--info-deep-strong); }
-.status-board-status-teal { background: #9fc7d3; color: #0b5568; }
-.status-board-status-grey { background: #c1c7d1; color: #3f4b5d; }
 
 .status-board-nothing {
   align-self: center;
@@ -5772,9 +5766,9 @@ body.status-board-page {
   }
 
   .status-board-status {
-    min-height: 18px;
-    padding: 1px 5px;
-    font-size: 9px;
+    min-height: 22px;
+    padding: 2px 6px;
+    font-size: 11px;
   }
 }
 
@@ -5932,7 +5926,7 @@ body.status-board-page {
 }
 
 :where(body.status-board-page) button {
-  border: 2px solid #5d35c9;
+  border: 2px solid var(--primary-strong);
   border-radius: 11px;
 }
 

@@ -14,7 +14,7 @@
     .guide-header p { margin: 0; color: var(--muted-foreground); }
     .guide-section { margin: 20px 0; }
     .guide-section > h2 { margin: 0 0 12px; font-size: 18px; }
-    .guide-card { padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+    .guide-card { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
     .guide-variant { padding: 14px 0; border-top: 1px solid var(--border); }
     .guide-variant:first-child { border-top: 0; padding-top: 0; }
     .guide-variant h3 { margin: 0 0 8px; font-size: 14px; }
@@ -32,6 +32,7 @@
     .guide-hover.btn-ghost:not(:disabled) { background: var(--muted-bg); border-color: transparent; }
     .guide-hover.btn-danger:not(:disabled) { background: var(--danger-strong); border-color: var(--danger-strong); }
     .guide-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .guide-card .status-board-stage-tabs { min-width: 0; max-width: 100%; overflow-x: auto; }
     .guide-table-wrap { overflow-x: auto; }
     .guide-table { min-width: 620px; }
     .guide-table .table-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
@@ -106,6 +107,30 @@
           <div class="guide-context-row">
             <span class="badge">Requested</span><span class="badge progress">In progress</span>
             <span class="badge done">Done</span><span class="badge change">Change requested</span>
+          </div>
+          <h3>Badge variants</h3>
+          <div class="guide-context-row">
+            <span class="badge badge-success">Success</span><span class="badge badge-warning">Warning</span>
+            <span class="badge badge-danger">Danger</span><span class="badge badge-info">Info</span>
+            <span class="badge badge-primary">Primary</span><span class="badge badge-neutral">Neutral</span>
+          </div>
+          <h3>Status board pills</h3>
+          <div class="guide-context-row">
+            <span class="status-board-status status-board-status-green">Ready</span>
+            <span class="status-board-status status-board-status-red">Declined</span>
+            <span class="status-board-status status-board-status-orange">Due today</span>
+            <span class="status-board-status status-board-status-purple">In progress</span>
+            <span class="status-board-status status-board-status-blue">Assigned</span>
+            <span class="status-board-status status-board-status-teal">Dispatched</span>
+            <span class="status-board-status status-board-status-grey">Pending</span>
+          </div>
+          <h3>Status board stage tabs</h3>
+          <div class="status-board-stage-tabs" role="tablist" aria-label="Example stage filters">
+            <button type="button" class="status-board-stage-tab" data-stage="production_store" role="tab" aria-selected="true"><span class="status-board-stage-dot"></span>Store <span class="status-board-stage-count">5</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="salesperson" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Sales <span class="status-board-stage-count">3</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="production" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Production <span class="status-board-stage-count">2</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="dispatch" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Dispatch <span class="status-board-stage-count">1</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="delivered" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Delivered <span class="status-board-stage-count">8</span></button>
           </div>
         </div>
         <div class="guide-card">
