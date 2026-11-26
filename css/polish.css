@@ -1336,9 +1336,9 @@ button.branding-picker-clear {
 }
 
 .status-board-tabs [aria-selected="true"] {
-  background: #eaf1fd;
-  color: var(--blue);
-  box-shadow: inset 0 -3px var(--blue);
+  background: var(--primary-soft);
+  color: var(--primary);
+  box-shadow: inset 0 -3px var(--primary);
 }
 
 .status-board-coming {
@@ -1366,8 +1366,8 @@ button.branding-picker-clear {
 }
 
 .status-board-stage-tab[aria-selected="true"] {
-  border-color: var(--blue);
-  background: var(--blue);
+  border-color: var(--primary);
+  background: var(--primary);
   color: #fff;
 }
 
@@ -1519,7 +1519,7 @@ button.branding-picker-clear {
 
 .status-board-timeline-red .status-board-timeline-marker { background: #fff0f1; color: var(--red); }
 .status-board-timeline-orange .status-board-timeline-marker { background: var(--orange-soft); color: var(--warning-strong); }
-.status-board-timeline-purple .status-board-timeline-marker { background: #f1eaff; color: var(--purple-board); }
+.status-board-timeline-purple .status-board-timeline-marker { background: #f1eaff; color: var(--primary); }
 .status-board-timeline-blue .status-board-timeline-marker { background: #e9f0ff; color: var(--info-strong); }
 .status-board-timeline-green .status-board-timeline-marker { background: #e4f6ee; color: var(--success-mid); }
 
@@ -2998,10 +2998,13 @@ dialog.temporary-password-dialog[open] {
 }
 
 body:has(.status-board-page) .topbar {
-  background: var(--purple-board);
+  background: var(--primary);
 }
 
-.status-board-page button,
+.status-board-page button {
+  min-height: clamp(32px, 2.4vw, 44px);
+}
+
 .status-board-page input,
 .status-board-page select,
 body:has(.status-board-page) .topbar button {
@@ -3014,14 +3017,14 @@ body:has(.status-board-page) .topbar button {
 }
 
 .status-board-stage-tab {
-  border-color: var(--purple-board);
+  border-color: var(--primary);
   border-radius: 999px;
-  color: var(--purple-board);
+  color: var(--primary);
 }
 
 .status-board-stage-tab[aria-selected="true"] {
-  border-color: var(--purple-board);
-  background: var(--purple-board);
+  border-color: var(--primary);
+  background: var(--primary);
   color: #fff;
 }
 
@@ -3161,16 +3164,16 @@ body:has(.status-board-page) .topbar button {
 
   .status-board-stage-tab {
     flex: 0 0 auto;
-    border-color: var(--purple-board);
+    border-color: var(--primary);
     border-radius: 999px;
-    color: var(--purple-board);
+    color: var(--primary);
     font-size: .8rem;
     white-space: nowrap;
   }
 
   .status-board-stage-tab[aria-selected="true"] {
-    border-color: var(--purple-board);
-    background: var(--purple-board);
+    border-color: var(--primary);
+    background: var(--primary);
     color: #fff;
   }
 
@@ -3527,8 +3530,8 @@ body:has(.status-board-page) .topbar button {
 }
 
 .status-board-stage-tab[aria-selected="true"] {
-  background: #f0edff;
-  color: var(--purple-deep);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
 }
 
 .status-board-stage-dot {
@@ -3539,10 +3542,10 @@ body:has(.status-board-page) .topbar button {
   background: #64748b;
 }
 
-.status-board-stage-tab[data-stage="production_store"] .status-board-stage-dot { background: var(--orange); }
-.status-board-stage-tab[data-stage="production"] .status-board-stage-dot { background: var(--info-bright); }
-.status-board-stage-tab[data-stage="dispatch"] .status-board-stage-dot { background: #0e7490; }
-.status-board-stage-tab[data-stage="delivered"] .status-board-stage-dot { background: var(--success-bright); }
+.status-board-stage-tab[data-stage="production_store"] .status-board-stage-dot { background: var(--stage-store); }
+.status-board-stage-tab[data-stage="production"] .status-board-stage-dot { background: var(--stage-production); }
+.status-board-stage-tab[data-stage="dispatch"] .status-board-stage-dot { background: var(--stage-dispatch); }
+.status-board-stage-tab[data-stage="delivered"] .status-board-stage-dot { background: var(--stage-delivered); }
 
 .status-board-stage-count {
   min-width: 20px;
@@ -3556,8 +3559,8 @@ body:has(.status-board-page) .topbar button {
 }
 
 .status-board-stage-tab[aria-selected="true"] .status-board-stage-count {
-  background: #ded7ff;
-  color: var(--purple-deep);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
 }
 
 .status-board-stage-separator {
@@ -3592,11 +3595,11 @@ body:has(.status-board-page) .topbar button {
   box-shadow: none;
 }
 
-.status-board-column-production_store { border-top-color: var(--warning-orange); }
-.status-board-column-salesperson { border-top-color: var(--purple-light); }
-.status-board-column-production { border-top-color: var(--info-bright); }
-.status-board-column-dispatch { border-top-color: #0e7490; }
-.status-board-column-delivered { border-top-color: var(--success-bright); }
+.status-board-column-production_store { border-top-color: var(--stage-store); }
+.status-board-column-salesperson { border-top-color: var(--stage-sales); }
+.status-board-column-production { border-top-color: var(--stage-production); }
+.status-board-column-dispatch { border-top-color: var(--stage-dispatch); }
+.status-board-column-delivered { border-top-color: var(--stage-delivered); }
 
 .status-board-column header {
   position: sticky;
@@ -3677,10 +3680,10 @@ body:has(.status-board-page) .topbar button {
 
 .status-board-card-green { --status-color: var(--success); --status-tint: #f0f8f4; }
 .status-board-card-red { --status-color: var(--danger); --status-tint: #fbf0f1; }
-.status-board-card-orange { --status-color: var(--warning-orange); --status-tint: #fdf2eb; }
-.status-board-card-purple { --status-color: var(--purple-light); --status-tint: #f4f1fe; }
-.status-board-card-blue { --status-color: var(--info-bright); --status-tint: #eff5fe; }
-.status-board-card-teal { --status-color: #0e7490; --status-tint: #edf6f8; }
+.status-board-card-orange { --status-color: var(--stage-store); --status-tint: #fdf2eb; }
+.status-board-card-purple { --status-color: var(--stage-sales); --status-tint: #f4f1fe; }
+.status-board-card-blue { --status-color: var(--stage-production); --status-tint: #eff5fe; }
+.status-board-card-teal { --status-color: var(--stage-dispatch); --status-tint: #edf6f8; }
 .status-board-card-grey { --status-color: #64748b; --status-tint: #f1f3f5; }
 
 .status-board-card-heading {
@@ -4630,7 +4633,7 @@ tbody tr.delivery-address-urgent-row:hover {
 }
 
 body:has(.status-board-page) .topbar {
-  background: var(--purple-board);
+  background: var(--primary);
 }
 
 @media (max-width: 760px) {
@@ -5376,8 +5379,8 @@ body.status-board-page {
 }
 
 .status-board-stage-tab[aria-pressed="true"] {
-  background: #f0edff;
-  color: var(--purple-deep);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
 }
 
 .status-board-card-status {
@@ -5440,8 +5443,8 @@ body.status-board-page {
 }
 
 .status-board-table-filter[aria-pressed="true"] {
-  border-color: var(--purple-board);
-  background: var(--purple-board);
+  border-color: var(--primary);
+  background: var(--primary);
   color: #fff;
 }
 
@@ -5650,7 +5653,6 @@ body.status-board-page {
     font-size: 10px;
   }
 
-  .status-board-page button:not(.status-board-stage-tab),
   .status-board-page input,
   .status-board-page select,
   body:has(.status-board-page) .topbar button {
@@ -5906,36 +5908,93 @@ body.status-board-page {
 }
 
 :where(body.status-board-page) button {
-  border: 2px solid var(--primary-strong);
-  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color .16s ease, border-color .16s ease,
+    box-shadow .16s ease, color .16s ease;
 }
 
-:where(body.status-board-page button).primary {
-  background: var(--blue);
-  color: white;
+:where(body.status-board-page button).btn-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
-:where(body.status-board-page button).secondary {
-  background: #eaf1fd;
-  color: #2154a3;
+:where(body.status-board-page button).btn-secondary {
+  border-color: var(--border);
+  background: var(--muted-bg);
+  color: var(--foreground);
 }
 
-:where(body.status-board-page button).quiet {
-  padding: 8px;
+:where(body.status-board-page button).btn-outline {
+  border-color: var(--border);
   background: transparent;
-  color: var(--navy);
+  color: var(--foreground);
 }
 
-:where(body.status-board-page button).danger {
-  background: #fff0f1;
-  color: var(--red);
-}
-
-:where(body.status-board-page button).icon-button {
+:where(body.status-board-page button).btn-ghost {
+  border-color: transparent;
   background: transparent;
-  font-size: 24px;
-  padding: 0 8px;
-  color: #64728a;
+  color: var(--foreground);
+}
+
+:where(body.status-board-page button).btn-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--primary-foreground);
+}
+
+:where(body.status-board-page button).btn-primary:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+:where(body.status-board-page button).btn-secondary:hover:not(:disabled),
+:where(body.status-board-page button).btn-outline:hover:not(:disabled),
+:where(body.status-board-page button).btn-ghost:hover:not(:disabled) {
+  border-color: var(--muted-foreground);
+  background: var(--muted-bg);
+}
+
+:where(body.status-board-page button).btn-danger:hover:not(:disabled) {
+  border-color: var(--danger-strong);
+  background: var(--danger-strong);
+}
+
+:where(body.status-board-page button).btn-primary:active:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+:where(body.status-board-page button).btn-secondary:active:not(:disabled),
+:where(body.status-board-page button).btn-outline:active:not(:disabled),
+:where(body.status-board-page button).btn-ghost:active:not(:disabled) {
+  border-color: var(--muted-foreground);
+  background: var(--border);
+}
+
+:where(body.status-board-page button).btn-danger:active:not(:disabled) {
+  border-color: var(--danger-strong);
+  background: var(--danger-strong);
+}
+
+body:has(.status-board-page) .topbar button.btn-ghost:active:not(:disabled) {
+  border-color: #fff;
+  background: #ffffff26;
+}
+
+:where(body.status-board-page button).btn-ghost.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
 }
 
 :where(body:not(.status-board-page) button).btn-ghost.icon-button {
@@ -6054,4 +6113,21 @@ button:disabled {
   padding: 6px 10px;
   font-size: 12px;
   line-height: 1;
+}
+
+@media (max-width: 639px) {
+  body.status-board-page button,
+  body:has(.status-board-page) .topbar button {
+    min-height: 44px;
+    height: auto;
+  }
+
+  .status-board-page .status-board-stage-tab {
+    min-height: 44px;
+  }
+
+  :where(body.status-board-page button).btn-ghost.icon-button {
+    width: 44px;
+    height: 44px;
+  }
 }

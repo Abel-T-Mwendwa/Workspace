@@ -7,13 +7,13 @@
     <div class="page-heading status-board-heading">
       <div class="status-board-title"><h1>Status board</h1><span class="status-board-info" title="Deliveries, artwork and rider jobs update here automatically. Read only." aria-label="Deliveries, artwork and rider jobs update here automatically. Read only.">?</span></div>
       <div class="status-board-tabs" role="tablist" aria-label="Status board sections">
-        <button type="button" role="tab" id="status-tab-deliveries" aria-controls="status-panel-deliveries" aria-selected="true">Deliveries</button>
-        <button type="button" role="tab" id="status-tab-artworks" aria-controls="status-panel-artworks" aria-selected="false" tabindex="-1">Artworks</button>
-        <button type="button" role="tab" id="status-tab-riders" aria-controls="status-panel-riders" aria-selected="false" tabindex="-1">Riders</button>
+        <button type="button" class="btn btn-ghost" role="tab" id="status-tab-deliveries" aria-controls="status-panel-deliveries" aria-selected="true">Deliveries</button>
+        <button type="button" class="btn btn-ghost" role="tab" id="status-tab-artworks" aria-controls="status-panel-artworks" aria-selected="false" tabindex="-1">Artworks</button>
+        <button type="button" class="btn btn-ghost" role="tab" id="status-tab-riders" aria-controls="status-panel-riders" aria-selected="false" tabindex="-1">Riders</button>
       </div>
       <div class="status-board-heading-controls">
         <span id="status-board-updated" class="muted" aria-live="polite">Updated --:--</span>
-        <button type="button" class="secondary" id="status-board-refresh">Refresh</button>
+        <button type="button" class="secondary btn btn-secondary" id="status-board-refresh">Refresh</button>
       </div>
     </div>
     <section id="status-panel-deliveries" role="tabpanel" aria-labelledby="status-tab-deliveries">
@@ -26,10 +26,10 @@
           <label>Salesperson<select id="status-board-salesperson"><option value="">All salespeople</option></select></label>
           <label>From<input id="status-board-date-from" type="date"></label>
           <label>To<input id="status-board-date-to" type="date"></label>
-          <button type="button" class="secondary" data-date-range="today">Today</button>
-          <button type="button" class="secondary" data-date-range="week">Last 7 days</button>
-          <button type="button" class="secondary" data-date-range="month">This month</button>
-          <button type="button" class="secondary" id="status-board-reset">Reset</button>
+          <button type="button" class="secondary btn btn-secondary" data-date-range="today">Today</button>
+          <button type="button" class="secondary btn btn-secondary" data-date-range="week">Last 7 days</button>
+          <button type="button" class="secondary btn btn-secondary" data-date-range="month">This month</button>
+          <button type="button" class="secondary btn btn-secondary" id="status-board-reset">Reset</button>
           <p id="status-board-date-count" class="muted" aria-live="polite"></p>
         </div>
       </section>
@@ -39,21 +39,21 @@
     <section id="status-panel-riders" class="hidden" role="tabpanel" aria-labelledby="status-tab-riders" hidden></section>
   </main>
   <dialog id="status-board-dialog" class="status-board-dialog">
-    <div class="section-heading"><h2 id="status-board-dialog-title">Delivery timeline</h2><button type="button" class="icon-button" data-status-dialog-close aria-label="Close">×</button></div>
+    <div class="section-heading"><h2 id="status-board-dialog-title">Delivery timeline</h2><button type="button" class="icon-button btn btn-ghost" data-status-dialog-close aria-label="Close">×</button></div>
     <div id="status-board-timeline"></div>
-    <div class="dialog-actions"><button type="button" class="primary" data-status-dialog-close>Close</button></div>
+    <div class="dialog-actions"><button type="button" class="primary btn btn-outline" data-status-dialog-close>Close</button></div>
   </dialog>
   <dialog id="status-board-table-dialog" class="status-board-table-dialog" aria-labelledby="status-board-table-title">
     <div class="status-board-table-dialog-content">
       <div class="section-heading status-board-table-dialog-heading">
         <h2 id="status-board-table-dialog-heading">Delivery table</h2>
-        <button type="button" class="icon-button" data-status-table-close aria-label="Close">×</button>
+        <button type="button" class="icon-button btn btn-ghost" data-status-table-close aria-label="Close">×</button>
       </div>
       <div class="status-board-table-dialog-toolbar">
         <div id="status-board-table-filters" class="status-board-table-filters" role="group" aria-label="Filter table rows"></div>
         <div class="dialog-actions status-board-table-actions">
-          <button type="button" class="secondary" id="status-board-table-print">Print / Save as PDF</button>
-          <button type="button" class="quiet" data-status-table-close>Close</button>
+          <button type="button" class="secondary btn btn-secondary" id="status-board-table-print">Print / Save as PDF</button>
+          <button type="button" class="quiet btn btn-outline" data-status-table-close>Close</button>
         </div>
       </div>
       <section id="status-board-table-printable">

@@ -323,7 +323,7 @@ function statusBoardRenderStageTabs(stages) {
     }
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "status-board-stage-tab";
+    button.className = "status-board-stage-tab btn btn-ghost";
     button.dataset.stage = key;
     button.setAttribute("aria-controls", "status-board-table-dialog");
     button.setAttribute("aria-haspopup", "dialog");
@@ -499,7 +499,7 @@ function statusBoardRenderTableDialog() {
   filterRoot.replaceChildren(...counts.map(([value, label, count]) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "status-board-stage-tab status-board-table-filter";
+    button.className = "status-board-stage-tab status-board-table-filter btn btn-ghost";
     button.textContent = `${label} ${count}`;
     button.setAttribute("aria-pressed", String(statusBoardTableFilter === value));
     button.addEventListener("click", () => {
@@ -690,7 +690,7 @@ function statusBoardBuildWorkflowUi() {
           <label>${escapeHtml(config.personLabel)}<select data-board-person><option value="">All ${escapeHtml(config.personLabel.toLowerCase())}s</option></select></label>
           <label>Closed date range<select data-board-date>${dateOptions.map(([value, label]) =>
             `<option value="${value}">${label}</option>`).join("")}</select></label>
-          <button type="button" class="secondary" data-board-reset>Reset</button>
+          <button type="button" class="secondary btn btn-secondary" data-board-reset>Reset</button>
         </div>
       </section>
       <div class="status-board-kanban" data-board-kanban data-cols="${config.columns.length}"

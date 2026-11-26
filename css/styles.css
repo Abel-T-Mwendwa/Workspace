@@ -29,6 +29,11 @@
  * --info                  | #2864c5
  * --info-soft             | #e9f0ff
  * --info-strong           | #173b93
+ * --stage-store           | #ea580c
+ * --stage-sales           | #7c5cf0
+ * --stage-production      | #3b82f6
+ * --stage-dispatch         | #0e7490
+ * --stage-delivered        | #16a34a
  * Merged status colors:
  * #bb3440, #dc2626 -> --danger
  * #b91c1c, #a62937, #a12732, #991b1b, #7f1d25 -> --danger-strong
@@ -88,6 +93,11 @@
   --info: #2864c5;
   --info-soft: #e9f0ff;
   --info-strong: #173b93;
+  --stage-store: #ea580c;
+  --stage-sales: #7c5cf0;
+  --stage-production: #3b82f6;
+  --stage-dispatch: #0e7490;
+  --stage-delivered: #16a34a;
   --purple-board: var(--primary);
   --warning-orange: var(--orange);
   --danger-crimson: var(--danger-strong);
