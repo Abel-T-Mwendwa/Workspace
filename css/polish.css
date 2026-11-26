@@ -300,7 +300,7 @@ tbody tr:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--muted-bg);
-  color: var(--muted-foreground);
+  color: var(--neutral-strong);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.2;
@@ -311,7 +311,7 @@ tbody tr:hover {
 .status-board-status-grey {
   border-color: var(--border);
   background: var(--muted-bg);
-  color: var(--muted-foreground);
+  color: var(--neutral-strong);
 }
 
 .badge-success,
@@ -325,11 +325,16 @@ tbody tr:hover {
 
 .badge-warning,
 .badge.change,
-.goods-status-pill.delivery-status-orange,
 .status-board-status-orange,
 .status-board-due-today {
   border-color: var(--warning-soft);
   background: var(--warning-soft);
+  color: var(--warning-strong);
+}
+
+.goods-status-pill.delivery-status-orange {
+  border-color: var(--orange-soft);
+  background: var(--orange-soft);
   color: var(--warning-strong);
 }
 
@@ -401,7 +406,7 @@ tbody tr:last-child td {
 }
 
 .login-card .eyebrow {
-  color: var(--primary-hover);
+  color: var(--primary-bright);
 }
 
 .shortcut-help {
@@ -955,7 +960,7 @@ button.branding-picker-clear {
 }
 
 .delivery-status-orange {
-  color: var(--warning-orange);
+  color: var(--warning-strong);
 }
 
 .production-store-filter-row {
@@ -1197,8 +1202,8 @@ button.branding-picker-clear {
 }
 
 .production-goods-chip-partial {
-  border-color: var(--warning-soft);
-  background: var(--warning-soft);
+  border-color: var(--orange-soft);
+  background: var(--orange-soft);
   color: var(--warning-strong);
 }
 
@@ -1538,7 +1543,7 @@ button.branding-picker-clear {
 }
 
 .status-board-timeline-red .status-board-timeline-marker { background: #fff0f1; color: var(--red); }
-.status-board-timeline-orange .status-board-timeline-marker { background: #fff1df; color: var(--warning-orange); }
+.status-board-timeline-orange .status-board-timeline-marker { background: var(--orange-soft); color: var(--warning-strong); }
 .status-board-timeline-purple .status-board-timeline-marker { background: #f1eaff; color: var(--purple-board); }
 .status-board-timeline-blue .status-board-timeline-marker { background: #e9f0ff; color: var(--info-strong); }
 .status-board-timeline-green .status-board-timeline-marker { background: #e4f6ee; color: var(--success-mid); }
@@ -3559,7 +3564,7 @@ body:has(.status-board-page) .topbar button {
   background: #64748b;
 }
 
-.status-board-stage-tab[data-stage="production_store"] .status-board-stage-dot { background: var(--warning-orange); }
+.status-board-stage-tab[data-stage="production_store"] .status-board-stage-dot { background: var(--orange); }
 .status-board-stage-tab[data-stage="production"] .status-board-stage-dot { background: var(--info-bright); }
 .status-board-stage-tab[data-stage="dispatch"] .status-board-stage-dot { background: #0e7490; }
 .status-board-stage-tab[data-stage="delivered"] .status-board-stage-dot { background: var(--success-bright); }
