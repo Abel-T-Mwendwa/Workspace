@@ -6116,8 +6116,8 @@ button:disabled {
 }
 
 @media (max-width: 639px) {
-  body.status-board-page button,
-  body:has(.status-board-page) .topbar button {
+  main.status-board-page button,
+  body.status-board-page dialog button {
     min-height: 44px;
     height: auto;
   }
@@ -6126,7 +6126,8 @@ button:disabled {
     min-height: 44px;
   }
 
-  :where(body.status-board-page button).btn-ghost.icon-button {
+  main.status-board-page button.btn-ghost.icon-button,
+  body.status-board-page dialog button.btn-ghost.icon-button {
     width: 44px;
     height: 44px;
   }
