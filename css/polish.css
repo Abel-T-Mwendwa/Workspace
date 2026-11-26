@@ -72,12 +72,10 @@ a:focus-visible {
 
 button.primary {
   background: linear-gradient(120deg, #8852f5, #693be4);
-  box-shadow: 0 4px 11px #7947e633;
 }
 
 button.primary:hover:not(:disabled) {
   background: linear-gradient(120deg, #7543e8, #5b31ce);
-  box-shadow: 0 5px 14px #7947e64a;
 }
 
 button.secondary {
@@ -1964,7 +1962,7 @@ textarea:focus {
 }
 
 .table-scroll-content {
-  width: max(100%, var(--table-scroll-width));
+  width: max(100%, var(--table-scroll-width, 100%));
   min-width: 0;
   table-layout: fixed;
   background: #fff;
@@ -3153,7 +3151,7 @@ dialog.temporary-password-dialog[open] {
   }
 
   .status-board-kanban {
-    grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
     grid-auto-columns: auto;
     grid-auto-flow: initial;
     overflow: hidden;
@@ -3474,7 +3472,7 @@ body:has(.status-board-page) .topbar button {
 
 @media (min-width: 1024px) {
   .status-board-kanban[data-cols] {
-    grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
   }
 }
 
@@ -3805,7 +3803,7 @@ body:has(.status-board-page) .topbar button {
 
 .status-board-kanban {
   display: grid;
-  grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   align-items: stretch;
@@ -4002,7 +4000,7 @@ tbody tr.delivery-address-urgent-row:hover {
 }
 
 .urgent-deliveries-dialog h2 {
-  color: var(--ink);
+  color: var(--foreground);
 }
 
 .urgent-deliveries-intro {
@@ -4829,7 +4827,7 @@ tbody tr.delivery-address-urgent-row:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: #fff;
 }
@@ -5321,7 +5319,7 @@ body.status-board-page {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(clamp(240px, 22vw, 420px), 1fr);
-  grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
   align-items: stretch;
   gap: clamp(.4rem, .55vw, .85rem);
   overflow-x: auto;
