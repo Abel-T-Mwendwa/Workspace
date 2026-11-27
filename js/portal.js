@@ -135,17 +135,37 @@ export async function initPortal(client, profile, page, toast) {
   }
   if (canSeeStatusBoard(profile)) tabs.push(["Status board", "status-board.html"]);
   header.innerHTML = `<a class="portal-logo" href="home.html" aria-label="Promo Kings home"><img src="images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
-    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
+    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs" aria-label="Menu" title="Menu"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only topbar-label menu-button-label">Menu</span></button>
     <nav class="portal-tabs" aria-label="Main navigation">${tabs.map(([label, href]) =>
       `<a class="portal-tab${href === page ? " active" : ""}" href="${href}"${href === page ? ' aria-current="page"' : ""}>${escape(label)}</a>`
     ).join("")}</nav>
-    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet btn-ghost" aria-label="Open change requests" title="Artworks with open change requests">Open changes <b id="change-count">0</b></button><button id="assignment-bell" class="quiet btn-ghost" aria-label="Open new assignments">New assignments <b id="assignment-count">0</b></button>' : ""}
-      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
-      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out">Log out</button></div>`;
+    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="sr-only topbar-label">Keyboard shortcuts</span></summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet btn-ghost" aria-label="Open change requests" title="Artworks with open change requests"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 17.4 5.4L20 12M18.4 15A7 7 0 0 1 6.6 18.6L4 12"/></svg><span class="sr-only topbar-label">Open changes</span><b id="change-count">0</b></button><button id="assignment-bell" class="quiet btn-ghost" aria-label="Open new assignments" title="Open new assignments"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="sr-only topbar-label">New assignments</span><b id="assignment-count">0</b></button>' : ""}
+      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications" title="Notifications"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="sr-only topbar-label notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
+      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out" title="Log out"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="sr-only topbar-label">Log out</span></button></div>`;
   header.insertAdjacentHTML("afterend", '<div id="temporary-password-banner" class="notice hidden">Please change your temporary password <button type="button" class="quiet btn-secondary" data-password-change-now>Change now</button></div>');
   ensurePortalDialogs();
 
   const toggle = header.querySelector("[data-menu-toggle]");
+  const tabsNav = header.querySelector(".portal-tabs");
+  const topActions = header.querySelector(".top-actions");
+  const shortcutHelp = header.querySelector(".shortcut-help");
+  const currentUser = header.querySelector("#current-user");
+  const compactMenu = window.matchMedia("(max-width: 479px)");
+  const placeCompactMenuItems = () => {
+    if (compactMenu.matches) {
+      tabsNav.append(shortcutHelp, currentUser);
+    } else {
+      topActions.insertBefore(shortcutHelp, topActions.firstElementChild);
+      topActions.insertBefore(currentUser, header.querySelector("[data-logout]"));
+    }
+  };
+  placeCompactMenuItems();
+  compactMenu.addEventListener("change", () => {
+    if (header.querySelector(".top-actions") !== topActions) return;
+    placeCompactMenuItems();
+    toggle.setAttribute("aria-expanded", "false");
+    header.classList.remove("menu-open");
+  });
   toggle?.addEventListener("click", () => {
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
