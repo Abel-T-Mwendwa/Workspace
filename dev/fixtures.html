@@ -23,25 +23,37 @@
     }
   </style>
 </head>
-<body class="status-board-page">
-  <header id="app-header" class="topbar fixture-topbar">
-    <a class="portal-logo" href="#" aria-label="Promo Kings home"><img src="../images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
-    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
-    <nav class="portal-tabs" id="portal-tabs" aria-label="Main navigation">
-      <a class="portal-tab" href="#">Home</a><a class="portal-tab active" href="#" aria-current="page">Deliveries</a>
-      <a class="portal-tab" href="#">Production</a><a class="portal-tab" href="#">Route admin</a><a class="portal-tab" href="#">Status board</a>
-    </nav>
-    <div class="top-actions">
-      <details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span>Enter Save</span></div></details>
-      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">81</b></button>
-      <span id="current-user">Alexandria N. Wanjiru</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out">Log out</button>
-    </div>
-  </header>
+<body>
+  <div>
+    <label>Profile
+      <select id="fixture-topbar-profile">
+        <option value="designer">Designer</option><option value="admin">Admin</option>
+        <option value="salesperson">Salesperson</option><option value="rider">Rider</option>
+      </select>
+    </label>
+    <label>Header context
+      <select id="fixture-topbar-context">
+        <option value="standard">Standard app</option><option value="status-board">Status board</option>
+        <option value="deliveries">Deliveries</option>
+      </select>
+    </label>
+  </div>
+  <section class="fixture-topbar-context" id="fixture-topbar-standard">
+    <h2>Standard app header</h2><div class="fixture-topbar-slot"></div>
+  </section>
+  <section class="fixture-topbar-context" id="fixture-topbar-status-board" hidden>
+    <h2>Status-board header</h2><div class="fixture-topbar-slot"></div>
+  </section>
+  <section class="fixture-topbar-context" id="fixture-topbar-deliveries" hidden>
+    <h2>Delivery-page header</h2><div class="fixture-topbar-slot"></div>
+  </section>
+  <!-- Source: js/portal.js — initPortal() header template; rendered from local stub profiles without app initialization or network calls. -->
+  <header id="app-header" class="topbar"></header>
 
   <p class="fixture-note">Static fake data for CSS layout checks only; it does not represent live data and makes no network requests.</p>
 
   <!-- Source: js/features/deliveries.js — configureDeliveryTableHeaders() and deliveryRowMarkup(row), salesperson role. -->
-  <section class="fixture-section panel">
+  <section class="fixture-section panel" id="fixture-deliveries-salesperson">
     <h2>Deliveries — salesperson (12 columns)</h2>
     <div class="table-wrap">
       <table id="deliveries-table" class="fixture-table table-scroll-content delivery-page-table delivery-salesperson-table fixture-delivery-salesperson">
@@ -178,7 +190,7 @@
   </section>
 
   <!-- Source: js/pages/status-board.js — statusBoardRenderStageTabs(), statusBoardRenderSummary(), statusBoardRenderKanban(), statusBoardCard(). -->
-  <section class="fixture-status-board status-board-page">
+  <section class="fixture-status-board">
     <div class="page-heading status-board-heading">
       <div class="status-board-title"><h1>Status board</h1><span class="status-board-info" title="Read only." aria-label="Read only.">?</span></div>
       <div class="status-board-tabs" role="tablist" aria-label="Status board sections"><button class="btn btn-ghost" role="tab" aria-selected="true">Deliveries</button><button class="btn btn-ghost" role="tab">Artworks</button><button class="btn btn-ghost" role="tab">Riders</button></div>
@@ -246,5 +258,137 @@
       </table>
     </div>
   </section>
+  <script>
+    const NAV = {
+      salesperson: [
+        ["Home", "home.html"], ["Artworks", "sales.html"], ["Deliveries", "deliveries.html"], ["Riders", "riders.html"]
+      ],
+      designer: [["Home", "home.html"], ["Artworks", "designer.html"]],
+      production: [["Home", "home.html"], ["Deliveries", "deliveries.html"]],
+      production_store: [["Home", "home.html"], ["Production store", "production-store.html"]],
+      dispatch: [["Home", "home.html"], ["Deliveries", "deliveries.html"], ["Vehicles", "vehicles.html"]],
+      route_admin: [["Home", "home.html"], ["Route admin", "route-admin.html"]],
+      user: [["Riders", "riders.html"]],
+      rider: [["Home", "home.html"], ["My jobs", "my-jobs.html"]],
+      admin: [
+        ["Home", "home.html"], ["Artworks", "admin.html"], ["Users", "users.html"],
+        ["Deliveries", "deliveries.html"], ["Route admin", "route-admin.html"], ["Vehicles", "vehicles.html"]
+      ]
+    };
+
+    function escape(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function hasRouteAdminAccess(profile) {
+      return profile.role === "admin" || profile.role === "route_admin" || profile.route_admin_access === true;
+    }
+
+    function hasProductionStoreAccess(profile) {
+      return profile.role === "production_store" || profile.production_store_access === true;
+    }
+
+    function hasProductionAccess(profile) {
+      return profile.role !== "admin" && (profile.role === "production" || profile.production_access === true);
+    }
+
+    function hasDispatchAccess(profile) {
+      return profile.role !== "admin" && (profile.role === "dispatch" || profile.dispatch_access === true);
+    }
+
+    function hasRiderRequestAccess(profile) {
+      return profile.role === "user" || profile.role === "salesperson" || profile.rider_request_access === true;
+    }
+
+    function canSeeStatusBoard(profile) {
+      return profile.role === "admin";
+    }
+
+    const fixtureProfiles = {
+      designer: { role: "designer", full_name: "Alexandria N. Wanjiru-Muthoni" },
+      admin: { role: "admin", full_name: "Christopher Ochieng' Oduor" },
+      salesperson: { role: "salesperson", full_name: "Miriam Wanjiku Nyambura" },
+      rider: { role: "rider", full_name: "Zadok Ndegewe Kithinji-Mwenda" }
+    };
+    const fixturePages = {
+      designer: "designer.html", admin: "status-board.html",
+      salesperson: "deliveries.html", rider: "my-jobs.html"
+    };
+    const header = document.querySelector("#app-header");
+
+    function renderFixtureHeader() {
+      const profile = fixtureProfiles[document.querySelector("#fixture-topbar-profile").value];
+      const page = fixturePages[profile.role];
+      const tabs = [...(NAV[profile.role] || [])];
+      if ((hasProductionAccess(profile) || hasDispatchAccess(profile))
+        && !tabs.some(([, href]) => href === "home.html")) {
+        tabs.unshift(["Home", "home.html"]);
+      }
+      if ((hasProductionAccess(profile) || hasDispatchAccess(profile))
+        && !tabs.some(([, href]) => href === "deliveries.html")) {
+        tabs.push(["Deliveries", "deliveries.html"]);
+      }
+      if (hasDispatchAccess(profile) && !tabs.some(([, href]) => href === "vehicles.html")) {
+        tabs.push(["Vehicles", "vehicles.html"]);
+      }
+      if (hasProductionStoreAccess(profile) && !tabs.some(([, href]) => href === "production-store.html")) {
+        tabs.push(["Production store", "production-store.html"]);
+      }
+      if (hasRiderRequestAccess(profile) && !tabs.some(([, href]) => href === "riders.html")) {
+        tabs.push(["Riders", "riders.html"]);
+      }
+      if (profile.role === "salesperson" && hasRouteAdminAccess(profile)
+        && !tabs.some(([, href]) => href === "route-admin.html")) {
+        tabs.push(["Route admin", "route-admin.html"]);
+      }
+      if (profile.role === "admin" && !tabs.some(([, href]) => href === "route-admin.html")) {
+        tabs.push(["Route admin", "route-admin.html"]);
+      }
+      if (canSeeStatusBoard(profile)) tabs.push(["Status board", "status-board.html"]);
+      header.innerHTML = `<a class="portal-logo" href="home.html" aria-label="Promo Kings home"><img src="images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
+    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
+    <nav class="portal-tabs" aria-label="Main navigation">${tabs.map(([label, href]) =>
+        `<a class="portal-tab${href === page ? " active" : ""}" href="${href}"${href === page ? ' aria-current="page"' : ""}>${escape(label)}</a>`
+      ).join("")}</nav>
+    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet btn-ghost" aria-label="Open change requests" title="Artworks with open change requests">Open changes <b id="change-count">0</b></button><button id="assignment-bell" class="quiet btn-ghost" aria-label="Open new assignments">New assignments <b id="assignment-count">0</b></button>' : ""}
+      <button type="button" id="portal-notification-button" class="quiet btn-ghost" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
+      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out">Log out</button></div>`;
+      header.querySelector(".portal-logo img").src = new URL("../images/promo-kings-logo.svg", location.href).href;
+      header.querySelectorAll("a").forEach((link) => link.addEventListener("click", (event) => event.preventDefault()));
+      header.querySelector("#portal-notification-count").textContent = "81";
+      if (profile.role === "designer") {
+        header.querySelector("#change-count").textContent = "7";
+        header.querySelector("#assignment-count").textContent = "4";
+      }
+      const toggle = header.querySelector("[data-menu-toggle]");
+      toggle?.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        header.classList.toggle("menu-open", !expanded);
+      });
+    }
+
+    function selectFixtureContext() {
+      const context = document.querySelector("#fixture-topbar-context").value;
+      const ids = {
+        standard: "fixture-topbar-standard",
+        "status-board": "fixture-topbar-status-board",
+        deliveries: "fixture-topbar-deliveries"
+      };
+      document.querySelectorAll(".fixture-topbar-context").forEach((section) => {
+        section.hidden = section.id !== ids[context];
+      });
+      document.querySelector(`#${ids[context]} .fixture-topbar-slot`).append(header);
+      document.querySelector(".fixture-status-board").classList.toggle("status-board-page", context === "status-board");
+      document.querySelector("#fixture-deliveries-salesperson").classList.toggle("deliveries-page", context === "deliveries");
+    }
+
+    document.querySelector("#fixture-topbar-profile").addEventListener("change", renderFixtureHeader);
+    document.querySelector("#fixture-topbar-context").addEventListener("change", selectFixtureContext);
+    selectFixtureContext();
+    renderFixtureHeader();
+  </script>
 </body>
 </html>
