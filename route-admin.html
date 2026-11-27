@@ -12,7 +12,7 @@
       <div id="route-rider-filter" class="route-chip-filter"><span>Rider</span><div id="route-rider-chips" class="production-goods-chips route-filter-chips" role="group" aria-label="Filter by rider"></div></div>
       <div class="route-chip-filter"><span>Status</span><div id="route-status-chips" class="production-goods-chips route-filter-chips" role="group" aria-label="Filter by status"></div></div>
       <p class="route-filter-summary"><span id="route-results-count">Showing 0 requests</span><span id="route-active-filters"></span></p>
-      <div class="table-wrap" id="route-rider-table-wrap"><table id="route-admin-table"><thead><tr><th class="col-ref col-sr-ref">SR / Ref</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / contact</th><th class="col-address">Address / details</th><th class="col-type">Type</th><th class="col-expected">Expected</th><th class="col-requested">Requested</th><th class="col-rider">Rider</th><th class="col-time">Rider time</th><th class="col-status">Status</th><th class="col-actions">Action</th></tr></thead><tbody id="route-rider-rows"></tbody></table></div>
+      <div class="table-wrap" id="route-rider-table-wrap"><table id="route-admin-table" class="route-admin-table"><thead><tr><th class="col-ref col-sr-ref">SR / Ref</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / contact</th><th class="col-address">Address / details</th><th class="col-type">Type</th><th class="col-expected">Expected</th><th class="col-requested">Requested</th><th class="col-rider">Rider</th><th class="col-time">Rider time</th><th class="col-status">Status</th><th class="col-actions">Action</th></tr></thead><tbody id="route-rider-rows"></tbody></table></div>
       <div id="route-table-sticky-scrollbar" class="route-table-sticky-scrollbar hidden" aria-hidden="true"><div></div></div>
       <p id="route-rider-empty" class="empty-state hidden">No rider requests match these filters.</p>
     </section>
@@ -32,7 +32,7 @@
         <p id="delivery-activity-message" role="status"></p>
         <div class="delivery-activity-table-shell">
           <div class="table-wrap">
-            <table id="delivery-activity-table">
+            <table id="delivery-activity-table" class="route-activity-table">
               <colgroup><col style="width:12%"><col style="width:13%"><col style="width:21%"><col style="width:24%"><col style="width:16%"><col style="width:14%"></colgroup>
               <thead><tr><th class="col-time">Rider time</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / Contact</th><th class="col-address">Address</th><th class="col-rider">Rider</th><th class="col-status">Status</th></tr></thead>
               <tbody id="delivery-activity-rows"></tbody>

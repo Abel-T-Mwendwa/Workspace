@@ -44,7 +44,7 @@
   <section class="fixture-section panel">
     <h2>Deliveries — salesperson (12 columns)</h2>
     <div class="table-wrap">
-      <table id="deliveries-table" class="fixture-table delivery-page-table fixture-delivery-salesperson">
+      <table id="deliveries-table" class="fixture-table table-scroll-content delivery-page-table delivery-salesperson-table fixture-delivery-salesperson">
         <thead><tr>
           <th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery date</th>
           <th class="col-client">Client/contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th>
@@ -86,7 +86,7 @@
   <section class="fixture-section panel">
     <h2>Deliveries — admin/dispatch (11 columns)</h2>
     <div class="table-wrap">
-      <table class="fixture-table delivery-page-table fixture-delivery-admin">
+      <table id="deliveries-table" class="fixture-table table-scroll-content delivery-page-table fixture-delivery-admin">
         <thead><tr><th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client/contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead>
         <tbody>
           <tr><td class="col-ref" data-label="SR">SR-00482</td><td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td>
@@ -105,10 +105,10 @@
   <section class="fixture-section panel">
     <h2>Delivery operations — production role (11 columns)</h2>
     <div class="table-wrap">
-      <table class="fixture-table delivery-page-table fixture-delivery-production">
+      <table id="deliveries-table" class="fixture-table table-scroll-content delivery-page-table fixture-delivery-production">
         <thead><tr><th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client name</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-branding">Branding</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead>
         <tbody>
-          <tr><td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td><td class="col-client" data-label="Client name">East African International Conference and Hospitality Services Group</td>
+          <tr><td class="col-date" data-label="Delivery date">26 Nov 2026<br>10:00–11:00</td><td class="col-client" data-label="Client name">East African International Conference and Hospitality Services Group<br><small class="delivery-secondary">Conference Centre, Riverside Drive, Building C, 4th Floor, Nairobi, Kenya</small><br><small class="delivery-secondary">SO-48291, SO-48292, SO-48293</small></td>
             <td class="col-address" data-label="Delivery address">Conference Centre, Riverside Drive<br>Building C, east loading entrance<br>4th Floor, Events Office<br>Westlands, Nairobi, Kenya</td><td class="col-so" data-label="SO number">SO-48291, SO-48292, SO-48293</td>
             <td class="col-items delivery-items-cell" data-label="Items">120 umbrellas, 85 folders, 250 lanyards, 40 banners, 16 tablecloths + 7 more</td><td class="col-branding" data-label="Branding">Embroidery, screen print, full-colour transfer</td><td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
             <td class="col-goods-status" data-label="Goods status"><span class="goods-status-pill delivery-status-orange">Partially ready</span></td><td class="col-production" data-label="Production">In progress</td><td class="col-dispatch" data-label="Dispatch">Not packed</td><td class="col-actions" data-label="Actions"><div class="delivery-table-actions"><button class="secondary btn-outline btn-sm" type="button">View</button></div></td></tr>
@@ -122,7 +122,7 @@
   <section class="fixture-section panel">
     <h2>Route admin (11 columns)</h2>
     <div class="table-wrap" id="route-rider-table-wrap">
-      <table id="route-admin-table" class="fixture-table">
+      <table id="route-admin-table" class="fixture-table table-scroll-content route-admin-table">
         <thead><tr><th class="col-ref col-sr-ref">SR / Ref</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / contact</th><th class="col-address">Address / details</th><th class="col-type">Type</th><th class="col-expected">Expected</th><th class="col-requested">Requested</th><th class="col-rider">Rider</th><th class="col-time">Rider time</th><th class="col-status">Status</th><th class="col-actions">Action</th></tr></thead>
         <tbody>
           <tr><td class="col-ref col-sr-ref" data-label="SR / Ref"><strong>SR-00482 · RF-2026-0482</strong></td><td class="col-salesperson" data-label="Salesperson">Alexandria N. Wanjiru-Muthoni</td>
@@ -144,7 +144,7 @@
         <div class="section-heading delivery-activity-controls"><h2 id="delivery-activity-heading">Delivery activity</h2><button type="button" class="icon-button btn-ghost" aria-label="Close">×</button></div>
         <div id="delivery-activity-printable"><header class="delivery-activity-print-header"><h2 id="delivery-activity-title">Deliveries received</h2><p id="delivery-activity-range">26 Nov 2026</p><p id="delivery-activity-total">Total: 7</p><p id="delivery-activity-printed">Printed on 26 Nov 2026</p></header>
           <p id="delivery-activity-message" role="status">Two sample rows shown for layout checking.</p>
-          <div class="delivery-activity-table-shell"><div class="table-wrap"><table id="delivery-activity-table">
+          <div class="delivery-activity-table-shell"><div class="table-wrap"><table id="delivery-activity-table" class="table-scroll-content delivery-activity-table">
             <colgroup><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:29%"><col style="width:10%"><col style="width:10%"></colgroup>
             <thead><tr><th class="col-date">Delivery date</th><th class="col-salesperson">Salesperson</th><th class="col-so">SO</th><th class="col-client">Client</th><th class="col-items">Items</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th></tr></thead>
             <tbody id="delivery-activity-rows">

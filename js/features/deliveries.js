@@ -1871,7 +1871,7 @@ function deliveryRowMarkup(row) {
   const rowDataCells = page === "production-store.html" || page === "deliveries.html"
     && (deliveryOperationalRole() === "production" || profile.role === "salesperson" && !isDeliveryRoleChipMode())
     ? deliveryColumns
-    : `<td>${escapeHtml(row.sr)}</td>${deliveryDateCell}${deliveryColumns}`;
+    : `<td class="col-ref">${escapeHtml(row.sr)}</td>${deliveryDateCell}${deliveryColumns}`;
   const rowLabel = deliverySoNumbers(row).join(", ") || row.ref_no || row.sr;
   const rowViewAttributes = page === "deliveries.html" && canView
     ? ` data-row-view tabindex="0" role="button" aria-label="${escapeHtml(`View delivery ${rowLabel}`)}"` : "";

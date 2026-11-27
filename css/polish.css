@@ -6132,3 +6132,107 @@ button:disabled {
     height: 44px;
   }
 }
+
+@media (min-width: 768px) {
+  #deliveries-table.delivery-page-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table th,
+  #deliveries-table#deliveries-table.delivery-page-table td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The duplicate ID specificity temporarily outranks legacy positional selectors until 5c-2 removes them. */
+  #deliveries-table#deliveries-table.delivery-page-table .col-ref { width: 1%; min-width: 48px; white-space: nowrap; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-date { width: 1%; min-width: 88px; white-space: nowrap; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-so { width: 1%; min-width: 80px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-goods-status { width: 1%; min-width: 84px; white-space: normal; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-production,
+  #deliveries-table#deliveries-table.delivery-page-table .col-dispatch { width: 1%; min-width: 84px; white-space: nowrap; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-client,
+  #deliveries-table#deliveries-table.delivery-page-table .col-address { width: auto; min-width: 110px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-items { width: auto; min-width: 120px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-salesperson { width: auto; min-width: 110px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-branding { width: auto; min-width: 90px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-actions { width: 1%; min-width: 100px; white-space: normal; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-goods-status .goods-status-pill,
+  #deliveries-table#deliveries-table.delivery-page-table .col-goods-status .badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .route-admin-table {
+    width: 100%;
+    min-width: 1200px;
+    table-layout: auto;
+  }
+
+  .route-admin-table .col-sr-ref { display: none; }
+  .route-admin-table .col-rider { width: 300px; min-width: 300px; }
+  .route-admin-table .col-actions { width: 200px; min-width: 200px; }
+}
+
+@media (min-width: 1500px) {
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-table-actions {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1499px) {
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-table-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-table-actions > button,
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-table-actions .dispatch-controls {
+    width: 100%;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table .col-actions { min-width: 110px; }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  #deliveries-table#deliveries-table.delivery-page-table .col-address,
+  #deliveries-table#deliveries-table.delivery-page-table .col-so {
+    display: none;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table.delivery-salesperson-table .col-date {
+    display: none;
+  }
+
+  #deliveries-table#deliveries-table.delivery-page-table .delivery-secondary {
+    display: block;
+  }
+}
+
+.route-activity-table .col-status,
+.delivery-activity-table .col-production,
+.delivery-activity-table .col-dispatch {
+  min-width: 90px;
+  white-space: nowrap;
+}
+
+.designer-queue-table .col-salesperson {
+  min-width: 184px;
+  overflow-wrap: anywhere;
+}
+
+.designer-queue-table .col-details {
+  min-width: 240px;
+}
