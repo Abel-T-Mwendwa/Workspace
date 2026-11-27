@@ -3968,14 +3968,6 @@ tbody tr.delivery-address-urgent-row:hover {
   overflow-wrap: anywhere;
 }
 
-#delivery-activity-table th:nth-child(6),
-#delivery-activity-table th:nth-child(7),
-#delivery-activity-table td:nth-child(6),
-#delivery-activity-table td:nth-child(7) {
-  white-space: nowrap;
-  overflow-wrap: normal;
-}
-
 @media (max-width: 767px) {
   .delivery-activity-dialog {
     width: 98vw;

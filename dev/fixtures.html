@@ -143,9 +143,8 @@
   </section>
 
   <!-- Source: deliveries.html dialog markup and js/features/activity-panel.js — renderActivityReport(). -->
-  <section class="fixture-section">
-    <h2>Delivery activity dialog</h2>
-    <dialog open id="delivery-activity-dialog" class="delivery-activity-dialog" aria-labelledby="delivery-activity-title">
+  <section class="fixture-section"><h2>Delivery activity dialog</h2></section>
+  <dialog open id="delivery-activity-dialog" class="delivery-activity-dialog" aria-labelledby="delivery-activity-title">
       <div class="delivery-activity-content">
         <div class="section-heading delivery-activity-controls"><h2 id="delivery-activity-heading">Delivery activity</h2><button type="button" class="icon-button btn-ghost" aria-label="Close">×</button></div>
         <div id="delivery-activity-printable"><header class="delivery-activity-print-header"><h2 id="delivery-activity-title">Deliveries received</h2><p id="delivery-activity-range">26 Nov 2026</p><p id="delivery-activity-total">Total: 7</p><p id="delivery-activity-printed">Printed on 26 Nov 2026</p></header>
@@ -161,7 +160,21 @@
         </div>
         <div class="dialog-actions delivery-activity-controls"><button type="button" class="secondary btn-outline" id="delivery-activity-print">Print / Save as PDF</button><button type="button" class="quiet btn-outline">Close</button></div>
       </div>
-    </dialog>
+  </dialog>
+
+  <!-- Source: route-admin.html — route activity dialog table. -->
+  <section class="fixture-section">
+    <h2>Route activity table (6 columns)</h2>
+    <div class="delivery-activity-table-shell"><div class="table-wrap">
+      <table id="route-activity-table" class="table-scroll-content route-activity-table">
+        <colgroup><col style="width:12%"><col style="width:13%"><col style="width:21%"><col style="width:24%"><col style="width:16%"><col style="width:14%"></colgroup>
+        <thead><tr><th class="col-time">Rider time</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / Contact</th><th class="col-address">Address</th><th class="col-rider">Rider</th><th class="col-status">Status</th></tr></thead>
+        <tbody>
+          <tr><td class="col-time">10:00–11:00</td><td class="col-salesperson">Alexandria N. Wanjiru-Muthoni</td><td class="col-client">East African International Conference and Hospitality Services Group</td><td class="col-address">Conference Centre, Riverside Drive, Building C, 4th Floor, Westlands, Nairobi</td><td class="col-rider">Zadok Ndegewe Kithinji-Mwenda - Nairobi Central Dispatch Coordinator</td><td class="col-status">Not started</td></tr>
+          <tr><td class="col-time">13:00–14:00</td><td class="col-salesperson">Christopher Ochieng' Oduor</td><td class="col-client">The Pan-African Association for Sustainable Community Development</td><td class="col-address">Plot 18, Ngong Road, Community Centre, rear service entrance, Room 2B</td><td class="col-rider">Vincent Oloo Mwangi - Westlands and Riverside Dispatch Team</td><td class="col-status">In progress · Finished</td></tr>
+        </tbody>
+      </table>
+    </div></div>
   </section>
 
   <!-- Source: js/pages/status-board.js — statusBoardRenderStageTabs(), statusBoardRenderSummary(), statusBoardRenderKanban(), statusBoardCard(). -->
