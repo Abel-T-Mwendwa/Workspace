@@ -2592,154 +2592,16 @@ button[data-line-field] {
   }
 }
 
-@media (max-width: 600px) {
-  #change-bell,
-  #assignment-bell {
-    font-size: 0;
-  }
-
-  #change-bell::before {
-    content: "↻";
-    font-size: 16px;
-  }
-
-  #assignment-bell::before {
-    content: "✉";
-    font-size: 16px;
-  }
-
-  #change-bell b,
-  #assignment-bell b {
-    font-size: 10px;
-  }
-
-  #change-bell,
-  #assignment-bell {
-    min-width: 28px;
-    padding-inline: 4px;
-  }
-
-  #current-user {
-    max-width: 52px;
-  }
-}
-
 @media (max-width: 479px) {
-  .topbar {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    gap: 6px;
-    padding-inline: 8px;
-  }
-
   .portal-logo img {
     height: 30px;
     max-width: 92px;
-  }
-
-  .menu-button-label {
-    display: none;
-  }
-
-  .topbar .top-actions {
-    gap: 2px;
-  }
-
-  .topbar .top-actions button {
-    flex: 0 0 auto;
-    min-width: 24px;
-    padding: 6px 4px;
-  }
-
-  #change-bell,
-  #assignment-bell {
-    font-size: 0;
-  }
-
-  #change-bell::before {
-    content: "↻";
-    font-size: 16px;
-  }
-
-  #assignment-bell::before {
-    content: "✉";
-    font-size: 16px;
-  }
-
-  #change-bell b,
-  #assignment-bell b,
-  #portal-notification-count {
-    font-size: 10px;
-  }
-
-  #current-user {
-    max-width: 32px;
-  }
-
-  #portal-notification-button .notification-label {
-    display: none;
-  }
-
-  #portal-notification-button::before {
-    content: "🔔";
-    font-size: 16px;
-  }
-
-  [data-logout] {
-    font-size: 0;
-  }
-
-  [data-logout]::before {
-    content: "↪";
-    font-size: 16px;
-  }
-
-  .shortcut-help {
-    flex: 0 0 24px;
-    width: 24px;
-  }
-
-  .topbar .top-actions {
-    gap: 3px;
-  }
-
-  .topbar .top-actions #change-bell,
-  .topbar .top-actions #assignment-bell,
-  .topbar .top-actions #portal-notification-button,
-  .topbar .top-actions [data-logout] {
-    min-width: 22px;
-    width: auto;
-    padding-inline: 3px;
   }
 }
 
 @media (max-width: 359px) {
   .portal-logo img {
     max-width: 64px;
-  }
-
-  .topbar .top-actions button,
-  .mobile-menu-button {
-    min-width: 20px;
-    padding: 4px 2px;
-  }
-
-  #current-user {
-    max-width: 26px;
-  }
-
-  .topbar .top-actions { gap: 1px; }
-
-  .shortcut-help {
-    flex-basis: 20px;
-    width: 20px;
-  }
-
-  #portal-notification-button::before {
-    font-size: 14px;
-  }
-
-  #portal-notification-count {
-    font-size: 9px;
   }
 }
 
@@ -6069,13 +5931,6 @@ button:disabled {
 .topbar .top-actions #portal-notification-button .notification-label,
 .topbar .menu-button-label {
   display: inline;
-}
-
-.topbar #change-bell::before,
-.topbar #assignment-bell::before,
-.topbar #portal-notification-button::before,
-.topbar [data-logout]::before {
-  content: none;
 }
 
 .topbar #change-bell > b,
