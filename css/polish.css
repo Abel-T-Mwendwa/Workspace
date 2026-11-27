@@ -4462,6 +4462,7 @@ tbody tr.delivery-address-urgent-row:hover {
   white-space: normal;
 }
 
+@media (min-width: 768px) {
 #deliveries-table.delivery-page-table:has(th[data-sort="sr"]):has(th:nth-child(12)) :is(th, td):nth-child(1),
 #deliveries-table.delivery-page-table:has(th[data-sort="sr"]):has(th:nth-child(12)) :is(th, td):nth-child(5),
 #deliveries-table.delivery-page-table:has(th[data-sort="sr"]):has(th:nth-child(12)) :is(th, td):nth-child(9),
@@ -4506,6 +4507,7 @@ tbody tr.delivery-address-urgent-row:hover {
 #deliveries-table.delivery-page-table:has(th[data-sort="sr"]) :is(th, td):nth-child(2),
 #deliveries-table.delivery-page-table:not(:has(th[data-sort="sr"])) :is(th, td):nth-child(1) {
   white-space: nowrap;
+}
 }
 
 #deliveries-table.delivery-page-table .delivery-table-actions {
@@ -4804,18 +4806,6 @@ body:has(.deliveries-page) .topbar .top-actions {
 }
 
 @media (max-width: 767px) {
-  #deliveries-table.delivery-page-table tbody td {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  #deliveries-table.delivery-page-table tbody td::before {
-    flex: 0 0 34%;
-    max-width: 34%;
-    margin-bottom: 0;
-  }
-
   #deliveries-table.delivery-page-table tbody td {
     overflow-wrap: break-word;
   }
