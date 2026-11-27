@@ -6150,15 +6150,16 @@ button:disabled {
   /* The duplicate ID specificity temporarily outranks legacy positional selectors until 5c-2 removes them. */
   #deliveries-table#deliveries-table.delivery-page-table .col-ref { width: 1%; min-width: 48px; white-space: nowrap; }
   #deliveries-table#deliveries-table.delivery-page-table .col-date { width: 1%; min-width: 88px; white-space: nowrap; }
-  #deliveries-table#deliveries-table.delivery-page-table .col-so { width: 1%; min-width: 80px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-so { width: 1%; min-width: 72px; white-space: normal; overflow-wrap: anywhere; }
   #deliveries-table#deliveries-table.delivery-page-table .col-goods-status { width: 1%; min-width: 84px; white-space: normal; }
   #deliveries-table#deliveries-table.delivery-page-table .col-production,
   #deliveries-table#deliveries-table.delivery-page-table .col-dispatch { width: 1%; min-width: 84px; white-space: nowrap; }
   #deliveries-table#deliveries-table.delivery-page-table .col-client,
-  #deliveries-table#deliveries-table.delivery-page-table .col-address { width: auto; min-width: 110px; white-space: normal; overflow-wrap: anywhere; }
-  #deliveries-table#deliveries-table.delivery-page-table .col-items { width: auto; min-width: 120px; white-space: normal; overflow-wrap: anywhere; }
-  #deliveries-table#deliveries-table.delivery-page-table .col-salesperson { width: auto; min-width: 110px; white-space: normal; overflow-wrap: anywhere; }
-  #deliveries-table#deliveries-table.delivery-page-table .col-branding { width: auto; min-width: 90px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-client,
+  #deliveries-table#deliveries-table.delivery-page-table .col-address { width: auto; min-width: 100px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-items { width: auto; min-width: 108px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-salesperson { width: auto; min-width: 100px; white-space: normal; overflow-wrap: anywhere; }
+  #deliveries-table#deliveries-table.delivery-page-table .col-branding { width: auto; min-width: 82px; white-space: normal; overflow-wrap: anywhere; }
   #deliveries-table#deliveries-table.delivery-page-table .col-actions { width: 1%; min-width: 100px; white-space: normal; }
   #deliveries-table#deliveries-table.delivery-page-table .col-goods-status .goods-status-pill,
   #deliveries-table#deliveries-table.delivery-page-table .col-goods-status .badge {
