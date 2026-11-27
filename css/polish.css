@@ -1005,19 +1005,16 @@ button.branding-picker-clear {
   overflow-y: hidden;
 }
 
-#route-table-sticky-scrollbar {
-  display: none !important;
-}
-
-#route-admin-table.table-scroll-content {
-  width: 100% !important;
-  min-width: 1900px !important;
+/* Stress fixture fits at 1422px with a 300px rider and 200px actions column. */
+.route-admin-table.table-scroll-content {
+  width: 100%;
+  min-width: 1422px;
   table-layout: auto;
 }
 
-#route-admin-table th,
-#route-admin-table td {
-  width: auto !important;
+.route-admin-table th,
+.route-admin-table td {
+  width: auto;
   padding: 6px 5px;
   overflow-wrap: anywhere;
 }
@@ -1026,10 +1023,18 @@ button.branding-picker-clear {
   display: none;
 }
 
-#route-admin-table th:nth-child(11),
-#route-admin-table td:nth-child(11) { width: 240px !important; min-width: 240px; }
+.route-admin-table .col-salesperson { min-width: 110px; }
+.route-admin-table .col-client { min-width: 140px; }
+.route-admin-table .col-address { min-width: 150px; }
+.route-admin-table .col-type { min-width: 72px; }
+.route-admin-table .col-expected { min-width: 120px; }
+.route-admin-table .col-requested { min-width: 120px; }
+.route-admin-table .col-rider { width: 300px; min-width: 300px; }
+.route-admin-table .col-time { min-width: 100px; }
+.route-admin-table .col-status { min-width: 100px; }
+.route-admin-table .col-actions { width: 200px; min-width: 200px; }
 
-#route-admin-table .rider-assignment-control {
+.route-admin-table .col-rider .rider-assignment-control {
   min-width: 300px;
 }
 
@@ -1041,7 +1046,7 @@ button.branding-picker-clear {
   gap: 8px;
 }
 
-#route-admin-table td .route-row-actions > button {
+.route-admin-table .col-actions .route-row-actions > button {
   display: inline-flex;
   flex: 0 0 90px;
   width: 90px;
@@ -1108,13 +1113,6 @@ button.branding-picker-clear {
   border-bottom-width: 0 !important;
   line-height: 0 !important;
   transition: height 150ms ease, padding 150ms ease, border-width 150ms ease;
-}
-
-@media (max-width: 1100px) {
-  #route-admin-table.table-scroll-content {
-    width: 1900px !important;
-    min-width: 1900px !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5881,15 +5879,6 @@ button:disabled {
     min-width: 0;
   }
 
-  .route-admin-table {
-    width: 100%;
-    min-width: 1200px;
-    table-layout: auto;
-  }
-
-  .route-admin-table .col-sr-ref { display: none; }
-  .route-admin-table .col-rider { width: 300px; min-width: 300px; }
-  .route-admin-table .col-actions { width: 200px; min-width: 200px; }
 }
 
 @media (min-width: 1500px) {

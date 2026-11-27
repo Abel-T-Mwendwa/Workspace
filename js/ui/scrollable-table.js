@@ -48,6 +48,11 @@ export function initializeScrollableTables(root = document) {
   const tables = root instanceof HTMLTableElement ? [root] : [...root.querySelectorAll("table")];
   tables.forEach((table) => {
     table.classList.add("table-scroll-content");
+    if (table.classList.contains("route-admin-table")) {
+      table.style.removeProperty("--table-scroll-width");
+      table.querySelectorAll("th, td").forEach((cell) => cell.style.removeProperty("width"));
+      return;
+    }
     const deliveryPageTable = table.id === "deliveries-table" && getPage() === "deliveries.html";
     if (deliveryPageTable) {
       table.classList.add("delivery-page-table");
