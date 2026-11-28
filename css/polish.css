@@ -9,8 +9,7 @@ body:not(.login-page) {
   box-shadow: 0 2px 14px #34216420;
 }
 
-.wordmark span,
-.brand-mark {
+.wordmark span {
   background: linear-gradient(145deg, #a66aff, #773bea);
   color: #fff;
   box-shadow: 0 5px 13px #7e46e633;
@@ -1579,11 +1578,6 @@ button.branding-picker-clear {
   }
 }
 
-.warning-text {
-  color: var(--warning-strong);
-  font-size: 12px;
-}
-
 .rider-job-list {
   display: grid;
   gap: 14px;
@@ -1755,12 +1749,6 @@ button.branding-picker-clear {
 
 .password-toggle svg[hidden] {
   display: none;
-}
-
-.session-note {
-  text-align: center;
-  font-size: 12px;
-  margin: -8px 0 0;
 }
 
 .table-wrap {
@@ -1953,13 +1941,8 @@ dialog {
     min-height: 44px;
   }
 
-  .toolbar,
-  .inline-form {
+  .toolbar {
     flex-direction: column;
-  }
-
-  .inline-form input {
-    max-width: none;
   }
 
   .section-heading {
@@ -3388,11 +3371,6 @@ body:has(.status-board-page) .topbar button {
   font-weight: 750;
 }
 
-.delivery-address-missing {
-  color: var(--danger-crimson);
-  font-weight: 650;
-}
-
 tbody tr.delivery-address-urgent-row,
 tbody tr.delivery-address-urgent-row:hover {
   background: #fff1f2;
@@ -3890,12 +3868,6 @@ tbody tr.delivery-address-urgent-row:hover {
   .delivery-page-table th,
   .delivery-page-table td {
     padding: 10px 12px;
-  }
-}
-
-@media (min-width: 1100px) and (max-width: 1499px) {
-  .delivery-page-table .dispatch-address-notice {
-    display: inline;
   }
 }
 
