@@ -573,6 +573,7 @@ textarea:focus {
 .branding-detail-row {
   display: grid;
   gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -580,6 +581,7 @@ textarea:focus {
 }
 
 .branding-detail-row h3 {
+  grid-column: 1;
   margin: 0;
   color: var(--navy);
   font-size: 14px;
@@ -605,17 +607,9 @@ textarea:focus {
   font-size: 13px;
 }
 
-.branding-detail-row {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .branding-editor-dialog {
   width: min(1100px, 95vw);
   max-width: 95vw;
-}
-
-.branding-detail-row h3 {
-  grid-column: 1;
 }
 
 .branding-detail-row > button {
@@ -1055,13 +1049,13 @@ button.branding-picker-clear {
 .rider-assignment-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  min-width: 0;
-  gap: 3px;
+  min-width: 150px;
+  gap: 6px;
 }
 
 .rider-assignment-control select {
   min-width: 0;
-  min-height: 32px;
+  min-height: 40px;
   padding: 4px;
   font-size: 11px;
 }
@@ -1083,14 +1077,17 @@ button.branding-picker-clear {
   height: 1px;
 }
 
-#route-rider-rows .route-row-assign td,
+#route-rider-rows .route-row-assign td {
+  position: relative;
+  transition: background-color 150ms ease;
+  background-color: #b9ebcf;
+}
+
 #route-rider-rows .route-row-remove td {
   position: relative;
   transition: background-color 150ms ease;
+  background-color: #ffc4c8;
 }
-
-#route-rider-rows .route-row-assign td { background-color: #b9ebcf; }
-#route-rider-rows .route-row-remove td { background-color: #ffc4c8; }
 
 #route-rider-rows .route-row-leaving td {
   transition: transform 300ms ease 150ms, opacity 300ms ease 150ms;
@@ -1442,16 +1439,13 @@ button.branding-picker-clear {
 .status-board-card-meta {
   color: var(--muted);
   font-size: 12px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
 }
 
 .status-board-card-client {
   margin-top: 7px;
   font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.status-board-card-meta {
-  margin-top: 5px;
   overflow-wrap: anywhere;
 }
 
@@ -1548,9 +1542,7 @@ button.branding-picker-clear {
   .status-board-kanban {
     grid-auto-columns: minmax(260px, calc(100vw - 56px));
   }
-}
 
-@media (max-width: 600px) {
   .production-store-filter-row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1649,16 +1641,6 @@ button.branding-picker-clear {
   .delivery-page-table .delivery-secondary {
     display: none;
   }
-}
-
-.rider-assignment-control {
-  display: grid;
-  min-width: 150px;
-  gap: 6px;
-}
-
-.rider-assignment-control select {
-  min-height: 40px;
 }
 
 .warning-text {
@@ -2410,13 +2392,16 @@ button[data-line-field] {
 }
 
 .form-actions,
-.dialog-actions,
-#line-dialog-actions {
+.dialog-actions {
   gap: 10px;
 }
 
-.dialog-actions,
 #line-dialog-actions {
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.dialog-actions {
   padding-top: 8px;
 }
 
@@ -2748,9 +2733,6 @@ dialog.temporary-password-dialog[open] {
 
   .status-board-kanban {
     height: min(65vh, 44rem);
-  }
-
-  .status-board-kanban {
     grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
     grid-auto-columns: auto;
     grid-auto-flow: initial;
@@ -3714,20 +3696,21 @@ tbody tr.delivery-address-urgent-row:hover {
   background: #eaf1fd;
 }
 
-.delivery-period-calendar-heading,
+.delivery-period-calendar-heading {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  gap: 3px;
+  grid-column: 1 / -1;
+  align-items: center;
+  margin: 10px 0 6px;
+  text-align: center;
+}
+
 .delivery-period-weekdays,
 .delivery-period-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 3px;
-}
-
-.delivery-period-calendar-heading {
-  grid-column: 1 / -1;
-  grid-template-columns: 40px 1fr 40px;
-  align-items: center;
-  margin: 10px 0 6px;
-  text-align: center;
 }
 
 .delivery-period-calendar-heading button {
@@ -4228,10 +4211,6 @@ tbody tr.delivery-address-urgent-row:hover {
   text-align: center;
 }
 
-body:has(.status-board-page) .topbar {
-  background: var(--primary);
-}
-
 @media (max-width: 760px) {
   .status-board-heading {
     align-items: flex-start;
@@ -4299,7 +4278,6 @@ body:has(.deliveries-page) .deliveries-page {
   min-width: 0;
 }
 
-body:has(.deliveries-page) #app-header,
 body:has(.deliveries-page) .deliveries-page > *,
 #delivery-requests-card,
 #delivery-requests-card > *,
@@ -4715,14 +4693,16 @@ body.status-board-page {
 }
 
 @media (min-width: 640px) {
-  html:has(body.status-board-page),
-  body.status-board-page {
+  html:has(body.status-board-page) {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
 
   body.status-board-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
   }
@@ -4880,13 +4860,14 @@ body.status-board-page {
   }
 
   .status-board-filter-row input,
-  .status-board-filter-row select,
-  .status-board-filter-row > button {
+  .status-board-filter-row select {
     min-height: 44px;
     font-size: .9rem;
   }
 
   .status-board-filter-row > button {
+    min-height: 44px;
+    font-size: .9rem;
     width: 100%;
     white-space: normal;
   }
@@ -5975,10 +5956,6 @@ button:disabled {
     border: 1px solid #ffffff40;
     border-radius: 10px;
     box-shadow: 0 12px 30px #11182740;
-  }
-
-  .topbar.menu-open .portal-tabs {
-    display: flex;
   }
 
   .topbar .top-actions {
