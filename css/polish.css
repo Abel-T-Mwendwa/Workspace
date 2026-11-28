@@ -119,24 +119,6 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-.route-filter-bar {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(130px, 1fr)) auto;
-  align-items: end;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.route-filter-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.route-filter-actions button {
-  white-space: nowrap;
-}
-
 .route-filter-summary {
   display: flex;
   flex-wrap: wrap;
@@ -480,10 +462,6 @@ textarea:focus {
   max-width: min(180px, 40vw);
   object-fit: contain;
   flex: 0 0 auto;
-}
-
-.brand-title {
-  white-space: nowrap;
 }
 
 .login-logo {
@@ -1218,8 +1196,6 @@ button.branding-picker-clear {
 }
 
 .status-board-heading,
-.status-board-date-fields,
-.status-board-date-actions,
 .status-board-filter-row {
   display: flex;
   align-items: center;
@@ -1232,47 +1208,19 @@ button.branding-picker-clear {
   align-items: end;
 }
 
-.status-board-filter-row label,
-.status-board-date-fields label {
+.status-board-filter-row label {
   min-width: 0;
 }
 
 .status-board-filter-row input,
-.status-board-filter-row select,
-.status-board-date-fields input {
+.status-board-filter-row select {
   width: 100%;
   min-height: 44px;
 }
 
-.status-board-date-card {
-  margin-top: 16px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #f8faff;
-}
-
-.status-board-date-fields {
-  flex-wrap: wrap;
-}
-
-.status-board-date-fields label {
-  width: min(220px, 100%);
-}
-
-.status-board-date-actions {
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.status-board-date-actions button,
 .status-board-tabs button,
 .status-board-stage-tab {
   min-height: 44px;
-}
-
-.status-board-date-card p {
-  margin: 10px 0 0;
 }
 
 .status-board-summary {
@@ -1332,14 +1280,6 @@ button.branding-picker-clear {
   background: var(--primary-soft);
   color: var(--primary);
   box-shadow: inset 0 -3px var(--primary);
-}
-
-.status-board-coming {
-  min-height: 120px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font-weight: 650;
 }
 
 .status-board-stage-tabs {
@@ -1533,10 +1473,6 @@ button.branding-picker-clear {
 
   .status-board-filter-row {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .status-board-date-fields label {
-    flex: 1 1 140px;
   }
 
   .status-board-kanban {
@@ -1910,13 +1846,6 @@ dialog {
   .delivery-filter-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .route-filter-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .route-filter-actions {
-    grid-column: 1 / -1;
-    flex-wrap: wrap;
-  }
 
   .delivery-filter-actions {
     grid-column: 1 / -1;
@@ -1981,10 +1910,6 @@ dialog {
   .wordmark {
     gap: 7px;
     min-width: 0;
-  }
-
-  .brand-title {
-    font-size: 14px;
   }
 
   .page {
@@ -2441,10 +2366,6 @@ button[data-line-field] {
     gap: 6px;
   }
 
-  .brand-title {
-    font-size: 13px;
-  }
-
   .top-actions {
     align-items: stretch;
     justify-content: flex-start;
@@ -2881,7 +2802,6 @@ body:has(.status-board-page) .topbar button {
 
   .status-board-tabs button,
   .status-board-stage-tab,
-  .status-board-date-actions button,
   #status-board-reset,
   #status-board-salesperson {
     min-height: 44px;
@@ -2924,47 +2844,16 @@ body:has(.status-board-page) .topbar button {
     gap: .65rem;
   }
 
-  .status-board-filter-row label,
-  .status-board-date-fields label {
+  .status-board-filter-row label {
     width: 100%;
     font-size: .8rem;
   }
 
   .status-board-filter-row input,
-  .status-board-filter-row select,
-  .status-board-date-fields input {
+  .status-board-filter-row select {
     width: 100%;
     min-height: 44px;
     font-size: 1rem;
-  }
-
-  .status-board-date-card {
-    min-width: 0;
-    margin: 0;
-    padding: .7rem;
-  }
-
-  .status-board-date-fields {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: .6rem;
-  }
-
-  .status-board-date-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .45rem;
-    margin-top: .65rem;
-  }
-
-  .status-board-date-actions button {
-    flex: 1 1 auto;
-    padding-inline: .7rem;
-  }
-
-  .status-board-date-card p {
-    margin-top: .55rem;
-    font-size: .8rem;
   }
 
   .status-board-stage-tabs {
@@ -3182,9 +3071,7 @@ body:has(.status-board-page) .topbar button {
 .status-board-heading-controls button,
 .status-board-filter-row input,
 .status-board-filter-row select,
-.status-board-filter-row > button,
-.status-board-date-row input,
-.status-board-date-row button {
+.status-board-filter-row > button {
   min-height: 44px;
   height: 44px;
   border-radius: 9px;
@@ -3199,8 +3086,7 @@ body:has(.status-board-page) .topbar button {
   gap: 10px;
 }
 
-.status-board-filter-row label,
-.status-board-date-row label {
+.status-board-filter-row label {
   display: grid;
   min-width: 0;
   gap: 4px;
@@ -3210,8 +3096,7 @@ body:has(.status-board-page) .topbar button {
 }
 
 .status-board-filter-row input,
-.status-board-filter-row select,
-.status-board-date-row input {
+.status-board-filter-row select {
   width: 100%;
   padding: 0 11px;
   font-size: 14px;
@@ -3228,42 +3113,6 @@ body:has(.status-board-page) .topbar button {
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-}
-
-.status-board-date-card {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 8px 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
-
-.status-board-date-label {
-  color: #36445c;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.status-board-date-row {
-  display: grid;
-  grid-template-columns: minmax(140px, 180px) minmax(140px, 180px) auto auto auto minmax(180px, 1fr);
-  align-items: end;
-  gap: 8px;
-}
-
-.status-board-date-row button {
-  padding: 0 12px;
-  white-space: nowrap;
-}
-
-.status-board-date-row p {
-  align-self: center;
-  margin: 0;
-  font-size: 12px;
-  text-align: left;
 }
 
 .status-board-summary {
@@ -4233,19 +4082,6 @@ tbody tr.delivery-address-urgent-row:hover {
 
   .status-board-filter-row > button {
     width: 100%;
-  }
-
-  .status-board-date-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .status-board-date-row button {
-    width: 100%;
-  }
-
-  .status-board-date-row p {
-    width: 100%;
-    padding-top: 2px;
   }
 
   .status-board-tabs {
