@@ -617,10 +617,10 @@ textarea:focus {
   pointer-events: none;
 }
 
-.portal-opened-entry {
+#deliveries-table tr.portal-opened-entry {
   outline: 3px solid #8a5df0;
   outline-offset: -3px;
-  background: var(--primary-soft) !important;
+  background: var(--primary-soft);
 }
 
 .delivery-items-dialog {
@@ -844,13 +844,13 @@ button.branding-picker-clear {
 }
 
 .branding-picker-options label {
-  display: flex !important;
-  width: auto !important;
+  display: flex;
+  width: auto;
   min-width: 0;
   justify-content: flex-start;
   align-items: center;
   gap: 8px;
-  margin: 0 !important;
+  margin: 0;
   padding: 8px 12px;
   border: 0;
   outline: 0;
@@ -866,9 +866,9 @@ button.branding-picker-clear {
 }
 
 .branding-picker-options input[type="checkbox"] {
-  display: inline-block !important;
+  display: inline-block;
   flex: 0 0 auto;
-  width: auto !important;
+  width: auto;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -3962,10 +3962,6 @@ tbody tr.delivery-address-urgent-row:hover {
   width: auto;
   min-width: 0;
   flex: 1 1 100%;
-}
-
-#delivery-table-sticky-scrollbar {
-  display: none !important;
 }
 
 @media (max-width: 767px) {
