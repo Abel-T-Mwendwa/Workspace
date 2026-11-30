@@ -213,6 +213,14 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+.users-table th {
+  font-size: 10px;
+}
+
+.users-table td {
+  font-size: var(--text-sm);
+}
+
 .users-table .table-actions {
   gap: 3px;
 }
