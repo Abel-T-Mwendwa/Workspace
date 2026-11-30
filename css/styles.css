@@ -2855,7 +2855,7 @@ dialog.temporary-password-dialog[open] {
   }
 }
 
-@media (min-width: 641px) and (max-width: 1024px) {
+@media (min-width: 641px) and (max-width: 1023px) {
   body:has(.status-board-page) .topbar {
     min-width: 0;
   }
@@ -4739,7 +4739,7 @@ body.status-board-page {
   }
 }
 
-@media (min-width: 640px) and (max-width: 1024px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   .status-board-heading {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: .4rem;
