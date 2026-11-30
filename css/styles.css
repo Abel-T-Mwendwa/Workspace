@@ -249,8 +249,41 @@ a:focus-visible {
 }
 
 .stat-card span {
-  color: var(--muted-foreground);
+  color: var(--foreground-muted);
 }
+
+.stat-card--requested {
+  background: var(--info-soft);
+  border-color: var(--info);
+}
+
+.stat-card--ready {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.stat-card--packed {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.stat-card--delivered {
+  background: var(--success-soft);
+  border-color: var(--success-strong);
+}
+
+.stat-card--declined,
+.stat-card--not.stat-card--delivered {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.stat-card--requested strong { color: var(--info-strong); }
+.stat-card--ready strong { color: var(--success-strong); }
+.stat-card--packed strong { color: var(--primary-strong); }
+.stat-card--delivered strong { color: var(--success-strong); }
+.stat-card--declined strong,
+.stat-card--not.stat-card--delivered strong { color: var(--danger-strong); }
 
 .section-heading h2 {
   color: #28243a;

@@ -51,6 +51,18 @@
 
   <p class="fixture-note">Static fake data for CSS layout checks only; it does not represent live data and makes no network requests.</p>
 
+  <section class="fixture-section panel" id="fixture-activity-stats">
+    <h2>Activity summary tiles</h2>
+    <div class="stats-grid">
+      <div class="stat-card stat-card--requested"><span>Requested today</span><strong>7</strong></div>
+      <div class="stat-card stat-card--ready"><span>Ready today</span><strong>6</strong></div>
+      <div class="stat-card stat-card--packed"><span>Packed today</span><strong>5</strong></div>
+      <div class="stat-card stat-card--delivered"><span>Delivered today</span><strong>4</strong></div>
+      <div class="stat-card stat-card--declined"><span>Declined</span><strong>1</strong></div>
+      <div class="stat-card stat-card--not stat-card--delivered"><span>Not delivered</span><strong>2</strong></div>
+    </div>
+  </section>
+
   <!-- Source: js/features/deliveries.js — configureDeliveryTableHeaders() and deliveryRowMarkup(row), salesperson role. -->
   <section class="fixture-section panel" id="fixture-deliveries-salesperson">
     <h2>Deliveries — salesperson (12 columns)</h2>

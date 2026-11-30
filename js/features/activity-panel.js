@@ -12,7 +12,7 @@ export function configureActivityPanel({ getDeliveryPeriod: getDeliveryPeriodCal
 }
 
 export function tallyMarkup(items) {
-  return items.map(([label, value]) => `<div class="stat-card"><span>${escapeHtml(label)}</span><strong>${value}</strong></div>`).join("");
+  return items.map(([label, value]) => `<div class="stat-card ${label.toLowerCase().split(/\s+/).map((word) => `stat-card--${word}`).join(" ")}"><span>${escapeHtml(label)}</span><strong>${value}</strong></div>`).join("");
 }
 
 export function activityPeriodType(period) {
