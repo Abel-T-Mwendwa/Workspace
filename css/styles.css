@@ -2413,10 +2413,6 @@ dialog {
     gap: 3px;
   }
 
-  .topbar .top-actions #portal-notification-button {
-    font-size: var(--text-xs);
-    padding: 6px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -5907,19 +5903,16 @@ button:disabled {
   font-size: var(--text-xs);
 }
 
-.topbar .top-actions #portal-notification-button .notification-label,
 .topbar .menu-button-label {
   display: inline;
 }
 
 .topbar #change-bell > b,
-.topbar #assignment-bell > b,
-.topbar #portal-notification-button > b {
+.topbar #assignment-bell > b {
   position: absolute;
   top: -3px;
   right: 1px;
   display: inline-grid;
-  min-width: 16px;
   height: 16px;
   place-items: center;
   padding: 0 3px;
