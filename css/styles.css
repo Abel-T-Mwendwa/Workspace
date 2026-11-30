@@ -2024,7 +2024,7 @@ dialog {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 780px) {
   .delivery-filter-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2383,7 +2383,7 @@ dialog {
   background: #17112cc9;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 780px) {
   .portal-logo img {
     height: 32px;
     max-width: 120px;
@@ -4222,7 +4222,7 @@ tbody tr.delivery-address-urgent-row:hover {
   text-align: center;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 760px) {
   .status-board-heading {
     align-items: flex-start;
     flex-direction: column;
