@@ -1894,7 +1894,6 @@ button.branding-picker-clear {
   transform: none;
   box-shadow: none;
   background: transparent;
-  outline: none;
 }
 
 .password-toggle svg {
@@ -6082,4 +6081,24 @@ button:disabled {
   body:has(.status-board-page) .topbar .top-actions {
     flex-wrap: nowrap;
   }
+}
+
+body.login-page button.password-toggle,
+.fixture-password-states button.password-toggle {
+  display: grid;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground-muted);
+}
+
+body.login-page button.password-toggle:hover,
+.fixture-password-states button.password-toggle:hover {
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
 }
