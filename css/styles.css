@@ -4481,7 +4481,7 @@ body.status-board-page {
 
 .status-board-summary-card strong {
   margin: 0;
-  font-size: 24px;
+  font-size: clamp(.9rem, .8rem + .2vw, 1.2rem);
   line-height: 1;
 }
 
@@ -5137,7 +5137,7 @@ body.status-board-page {
   .status-board-summary-card strong {
     display: inline;
     margin: 0 0 0 4px;
-    font-size: 24px;
+    font-size: var(--text-lg);
     line-height: 1;
   }
 
