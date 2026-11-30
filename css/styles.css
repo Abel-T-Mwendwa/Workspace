@@ -6102,3 +6102,12 @@ body.login-page button.password-toggle:hover,
   background: transparent;
   color: var(--foreground);
 }
+
+button.delivery-period-icon {
+  display: grid;
+  padding: 0;
+}
+
+button.delivery-period-icon svg {
+  flex: none;
+}
