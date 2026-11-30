@@ -2855,7 +2855,7 @@ dialog.temporary-password-dialog[open] {
   }
 }
 
-@media (min-width: 641px) and (max-width: 1023px) {
+@media (min-width: 640px) and (max-width: 1023px) {
   body:has(.status-board-page) .topbar {
     min-width: 0;
   }
@@ -4791,7 +4791,7 @@ body.status-board-page {
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   body.status-board-page {
     min-height: 100vh;
     min-height: 100dvh;
@@ -5058,7 +5058,7 @@ body.status-board-page {
   font-weight: 700;
 }
 
-@media (min-width: 641px) {
+@media (min-width: 640px) {
   body.status-board-page {
     min-width: 0;
     height: 100vh;
@@ -5634,7 +5634,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   :where(body:not(.status-board-page) button).btn,
   :where(body:not(.status-board-page) button).btn-primary,
   :where(body:not(.status-board-page) button).btn-secondary,
@@ -5658,7 +5658,7 @@ button:disabled {
   line-height: 1;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   main.status-board-page button,
   body.status-board-page dialog button {
     min-height: 44px;
@@ -5999,7 +5999,7 @@ button:disabled {
   }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 640px) {
   .topbar {
     gap: 2px;
   }
@@ -6105,7 +6105,7 @@ button:disabled {
   }
 }
 
-@media (min-width: 641px) {
+@media (min-width: 640px) {
   body:has(.status-board-page) .topbar :is(button, .shortcut-help summary) {
     min-width: 40px;
     height: 40px;
