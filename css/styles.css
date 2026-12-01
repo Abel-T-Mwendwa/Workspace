@@ -1176,6 +1176,46 @@ button.branding-picker-clear {
   table-layout: auto;
 }
 
+@media (min-width: 1280px) {
+  .route-admin-table.table-scroll-content {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .route-admin-table .col-salesperson { width: 9%; min-width: 0; }
+  .route-admin-table .col-client { width: 12%; min-width: 0; }
+  .route-admin-table .col-address { width: 14%; min-width: 0; }
+  .route-admin-table .col-type { width: 6%; min-width: 0; }
+  .route-admin-table .col-expected { width: 8%; min-width: 0; }
+  .route-admin-table .col-requested { width: 8%; min-width: 0; }
+  .route-admin-table .col-rider { width: 18%; min-width: 0; }
+  .route-admin-table .col-time { width: 8%; min-width: 0; }
+  .route-admin-table .col-status { width: 8%; min-width: 0; }
+  .route-admin-table .col-actions { width: 9%; min-width: 0; }
+  .route-admin-table .col-rider .rider-assignment-control {
+    min-width: 0;
+  }
+  .rider-assignment-control {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .rider-assignment-control button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .route-admin-table th,
+  .route-admin-table td {
+    padding: 6px;
+  }
+  .route-admin-table .col-actions .route-row-actions {
+    flex-wrap: wrap;
+  }
+  .route-admin-table .col-actions .route-row-actions > button {
+    flex-basis: 76px;
+    width: 76px;
+    min-width: 76px;
+    max-width: 76px;
+  }
+}
+
 .route-admin-table th,
 .route-admin-table td {
   width: auto;
