@@ -2349,7 +2349,7 @@ dialog {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E");
 }
 .portal-tab-label { max-width: 76px; }
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
   .portal-tab { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px; min-height: 48px; max-height: 52px; }
   .portal-tab-label { font-size: 11px; font-weight: 600; line-height: 1.1; text-align: center; white-space: normal; }
 }
@@ -2727,7 +2727,7 @@ button[data-line-field] {
   white-space: nowrap;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1279px) {
   .topbar {
     grid-template-columns: auto auto minmax(0, 1fr);
   }
@@ -6033,7 +6033,7 @@ button:disabled {
   line-height: 1;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1279px) {
   .topbar .mobile-menu-button {
     display: inline-flex;
   }
