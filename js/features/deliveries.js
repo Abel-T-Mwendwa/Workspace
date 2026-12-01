@@ -1490,16 +1490,40 @@ async function initializeDeliveryFilters() {
 }
 
 async function fetchAllDeliveryRows() {
-  const rows = [];
   const select = profile.role === "salesperson" && !hasProductionAccess(profile) && !hasDispatchAccess(profile)
     ? `${deliverySelect},goods_status_updated_at` : deliverySelect;
-  for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await client.from(deliveryReadTable()).select(select)
-      .order("sr", { ascending: false }).range(offset, offset + 999);
-    if (error) throw error;
-    rows.push(...(data || []));
-    if ((data || []).length < 1000) return rows;
+  const { data, error, count } = await client.from(deliveryReadTable()).select(select, { count: "exact" })
+    .order("sr", { ascending: false }).range(0, 999);
+  if (error) throw error;
+  const firstPageRows = data || [];
+  if (firstPageRows.length < 1000 || count === null
+    || (count !== undefined && !Number.isFinite(count))
+    || (typeof count === "number" && count <= 1000)) return firstPageRows;
+
+  if (count === undefined) {
+    const rows = [...firstPageRows];
+    for (let offset = 1000; ; offset += 1000) {
+      const { data: nextPage, error: nextError } = await client.from(deliveryReadTable()).select(select)
+        .order("sr", { ascending: false }).range(offset, offset + 999);
+      if (nextError) throw nextError;
+      rows.push(...(nextPage || []));
+      if ((nextPage || []).length < 1000) return rows;
+    }
   }
+
+  const offsets = [];
+  for (let offset = 1000; offset < count; offset += 1000) offsets.push(offset);
+  const rows = [...firstPageRows];
+  for (let index = 0; index < offsets.length; index += 5) {
+    const pages = await Promise.all(offsets.slice(index, index + 5).map((offset) =>
+      client.from(deliveryReadTable()).select(select)
+        .order("sr", { ascending: false }).range(offset, offset + 999)));
+    for (const { data: nextPage, error: nextError } of pages) {
+      if (nextError) throw nextError;
+      rows.push(...(nextPage || []));
+    }
+  }
+  return rows;
 }
 
 async function loadDeliveries() {
