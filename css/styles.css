@@ -367,6 +367,23 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+.designer-queue-table .work-note-preview {
+  height: 32px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--foreground);
+}
+.designer-queue-table .work-note-preview:hover:not(:disabled) {
+  background: var(--muted-bg);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.designer-queue-table .work-note-preview:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .work-note-thread {
   max-height: 50vh;
   overflow-y: auto;
