@@ -2353,7 +2353,16 @@ dialog {
   .portal-tab { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 10px; min-height: 48px; max-height: 52px; }
   .portal-tab-label { font-size: 11px; font-weight: 600; line-height: 1.1; text-align: center; white-space: normal; }
 }
-.portal-tab-icon[data-icon="home"] { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E"); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E"); }
+.portal-tab-icon[data-icon="home"] { mask-image: url("../images/home%20(1).svg"); -webkit-mask-image: url("../images/home%20(1).svg"); }
+.portal-tab-icon[data-icon="artworks"] { mask-image: url("../images/artwork.svg"); -webkit-mask-image: url("../images/artwork.svg"); }
+.portal-tab-icon[data-icon="users"] { mask-image: url("../images/users%20(1).svg"); -webkit-mask-image: url("../images/users%20(1).svg"); }
+.portal-tab-icon[data-icon="deliveries"] { mask-image: url("../images/truck.svg"); -webkit-mask-image: url("../images/truck.svg"); }
+.portal-tab-icon[data-icon="riders"] { mask-image: url("../images/rider.svg"); -webkit-mask-image: url("../images/rider.svg"); }
+.portal-tab-icon[data-icon="production-store"] { mask-image: url("../images/store.svg"); -webkit-mask-image: url("../images/store.svg"); }
+.portal-tab-icon[data-icon="statusboard"] {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 3h6v3H9z'/%3E%3Cpath d='M9 11h6M9 15h6'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 3h6v3H9z'/%3E%3Cpath d='M9 11h6M9 15h6'/%3E%3C/svg%3E");
+}
 .topbar .top-actions {
   margin-left: auto;
   gap: 8px;
