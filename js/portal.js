@@ -192,7 +192,12 @@ export async function initPortal(client, profile, page, toast) {
 
   if (page === "home.html") await renderHome(client, profile, toast);
   if (page === "home.html") setupHomeLive(client, profile, toast);
-  await setupNotifications(client, profile, toast);
+  // Do not block page load on the notifications query.
+  const startNotifications = () => {
+    setupNotifications(client, profile, toast).catch((error) => console.warn("Notifications could not start.", error));
+  };
+  if (document.prerendering) document.addEventListener("prerenderingchange", startNotifications, { once: true });
+  else startNotifications();
 }
 
 function setupHomeLive(client, profile, toast) {
