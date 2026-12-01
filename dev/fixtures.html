@@ -401,10 +401,12 @@
       const compactMenu = window.matchMedia("(max-width: 479px)");
       const placeCompactMenuItems = () => {
         if (compactMenu.matches) {
-          tabsNav.append(shortcutHelp, currentUser);
+          if (shortcutHelp.parentElement !== tabsNav) tabsNav.append(shortcutHelp);
+          if (currentUser.parentElement !== tabsNav) tabsNav.append(currentUser);
         } else {
-          topActions.insertBefore(shortcutHelp, topActions.firstElementChild);
-          topActions.insertBefore(currentUser, header.querySelector("[data-logout]"));
+          if (shortcutHelp.parentElement !== topActions) topActions.prepend(shortcutHelp);
+          const logout = header.querySelector("[data-logout]");
+          if (currentUser.parentElement !== topActions) topActions.insertBefore(currentUser, logout);
         }
       };
       placeCompactMenuItems();
