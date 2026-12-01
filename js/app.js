@@ -16,10 +16,22 @@ import { initDeliveries, openDeliveryFromDeepLink, renderDeliveryRows, initializ
 import { configureTableSort } from "./ui/table-sort.js";
 
 document.body.setAttribute("aria-busy", "true");
+const loaderStart = performance.now();
+let pageReady = false;
 
 function markPageReady() {
-  document.body.classList.add("app-ready");
-  document.body.removeAttribute("aria-busy");
+  if (pageReady) return;
+  pageReady = true;
+  const elapsed = performance.now() - loaderStart;
+  const finish = () => {
+    document.body.classList.add("app-ready");
+    document.body.removeAttribute("aria-busy");
+  };
+  if (elapsed >= 200 && elapsed < 500) {
+    setTimeout(finish, 500 - elapsed);
+    return;
+  }
+  finish();
 }
 
 document.addEventListener("page:first-render", markPageReady, { once: true });

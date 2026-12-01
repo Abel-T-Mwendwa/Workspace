@@ -158,7 +158,7 @@ body:has(script[src="js/app.js"]):not(.app-ready) > main:not(.status-board-page)
 body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
   content: ""; position: absolute; inset: 0; z-index: 30;
   background: var(--background); transition: opacity .2s ease, visibility 0s .2s;
-  animation: page-loader-timeout 0s 15s forwards;
+  animation: page-loader-reveal .15s ease .2s both, page-loader-timeout 0s 15s forwards;
 }
 body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
   content: ""; position: absolute; z-index: 31; left: 50%;
@@ -167,7 +167,7 @@ body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
   background-repeat: no-repeat; background-position: center; background-size: contain;
   background-color: transparent;
   transition: opacity .2s ease, visibility 0s .2s;
-  animation: page-loader-logo 1.4s ease-in-out infinite, page-loader-timeout 0s 15s forwards;
+  animation: page-loader-reveal .15s ease .2s both, page-loader-logo 1.4s ease-in-out .35s infinite, page-loader-timeout 0s 15s forwards;
 }
 body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
 body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::after {
@@ -183,13 +183,16 @@ body:has(script[src="js/app.js"]).app-ready::after {
   animation: none; width: 100%; opacity: 0; transition: width .2s ease, opacity .3s ease .2s;
 }
 @keyframes page-loader-logo { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes page-loader-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes page-top-progress { from { width: 0; } to { width: 90%; } }
 @keyframes page-loader-timeout {
   0% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before { transition: none; }
+  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
+    opacity: 1; animation: page-loader-timeout 0s 15s forwards; transition: none;
+  }
   body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
     opacity: 1; animation: page-loader-timeout 0s 15s forwards; transition: none;
   }
