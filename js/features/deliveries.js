@@ -2796,6 +2796,7 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
     }
   });
   await loadDeliveries();
+  document.dispatchEvent(new CustomEvent("page:first-render"));
   if (vehiclesLoaded) await vehiclesPromise;
   else { await vehiclesPromise; renderDeliveryRows(); }
   await refreshAssignedPendingDeliveries();
