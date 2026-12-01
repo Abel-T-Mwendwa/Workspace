@@ -15,6 +15,15 @@ import { requirePasswordChange } from "./features/password-change.js";
 import { initDeliveries, openDeliveryFromDeepLink, renderDeliveryRows, initializeDeliveryStickyScrollbar, getDeliveryActivityPeriod } from "./features/deliveries.js";
 import { configureTableSort } from "./ui/table-sort.js";
 
+document.body.setAttribute("aria-busy", "true");
+
+function markPageReady() {
+  document.body.classList.add("app-ready");
+  document.body.removeAttribute("aria-busy");
+}
+
+document.addEventListener("page:first-render", markPageReady, { once: true });
+
 const historyDialog = document.querySelector("#history-dialog");
 historyDialog?.querySelector("[data-close-dialog]")?.addEventListener("click", () => historyDialog.close());
 const page = location.pathname.split("/").pop();
@@ -51,8 +60,8 @@ function rerenderSortedPage() {
 watchSignedOut();
 
 async function bootstrap() {
-  initializeScrollableTables();
   try {
+    initializeScrollableTables();
     const auth = await loadAuthContext(page);
     if (!auth) return;
     session = auth.session;
@@ -96,6 +105,8 @@ async function bootstrap() {
     }
   } catch (error) {
     toast(error.message || "Could not load this page.", "error");
+  } finally {
+    markPageReady();
   }
 }
 

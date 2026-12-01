@@ -152,6 +152,63 @@
 
 /* Original polish.css layer: components, layout, pages, responsive overrides, and print.
  * Original cascade order is preserved below. */
+/* Page loader adapted from Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/red-cow-21 / MIT License, Copyright (c) satyamchaudharydev (satyam) */
+body:has(script[src="js/app.js"]) > main:not(.status-board-page) { position: relative; }
+body:has(script[src="js/app.js"]):not(.app-ready) > main:not(.status-board-page) { min-height: 60vh; }
+body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
+  content: ""; position: absolute; inset: 0; z-index: 30;
+  background: var(--background); transition: opacity .2s ease, visibility 0s .2s;
+  animation: page-loader-timeout 0s 15s forwards;
+}
+body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
+  content: ""; position: absolute; z-index: 31; left: 50%;
+  top: clamp(120px, 30vh, 260px); width: 130px; height: 4px; margin-left: -65px;
+  border-radius: 30px; background-image: linear-gradient(#2f80ed, #2f80ed);
+  background-color: rgba(0, 0, 0, 0.15); background-repeat: no-repeat; background-size: 0% 100%;
+  transition: opacity .2s ease, visibility 0s .2s;
+  animation: page-loader-bar 1s ease-in-out infinite, page-loader-timeout 0s 15s forwards;
+}
+body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
+body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::after {
+  animation: none; opacity: 0; visibility: hidden;
+  transition: opacity .2s ease, visibility 0s .2s; pointer-events: none;
+}
+body:has(script[src="js/app.js"])::after {
+  content: ""; position: fixed; top: 0; left: 0; height: 3px; width: 0;
+  background: #2f80ed; z-index: 40; pointer-events: none; transform-origin: left;
+  animation: page-top-progress 8s cubic-bezier(.1, .6, .2, 1) forwards, page-loader-timeout 0s 15s forwards;
+}
+body:has(script[src="js/app.js"]).app-ready::after {
+  animation: none; width: 100%; opacity: 0; transition: width .2s ease, opacity .3s ease .2s;
+}
+@keyframes page-loader-bar {
+  0%, 100% { background-size: 0% 100%; background-position: left; }
+  50% { background-size: 100% 100%; background-position: left; }
+  50.01% { background-size: 100% 100%; background-position: right; }
+}
+@keyframes page-top-progress { from { width: 0; } to { width: 90%; } }
+@keyframes page-loader-timeout {
+  0% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before { transition: none; }
+  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
+    background-size: 40% 100%; animation: page-loader-timeout 0s 15s forwards; transition: none;
+  }
+  body:has(script[src="js/app.js"])::after {
+    width: 40%; animation: page-loader-timeout 0s 15s forwards;
+  }
+  body:has(script[src="js/app.js"]).app-ready::after,
+  body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
+  body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::after { transition: none; }
+}
+@media print {
+  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before,
+  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after,
+  body:has(script[src="js/app.js"])::after { display: none; }
+}
+
 body:not(.login-page) {
   background:
     radial-gradient(ellipse at 92% 0, #eee8ff82, transparent 34rem),
