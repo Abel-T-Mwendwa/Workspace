@@ -2644,7 +2644,10 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
       closeDeliveryEdit();
     });
   }
-  if (hasDispatchAccess(profile) || profile.role === "admin") await loadActiveVehicles();
+  const vehiclesPromise = (hasDispatchAccess(profile) || profile.role === "admin")
+    ? loadActiveVehicles() : Promise.resolve(vehicleRows);
+  let vehiclesLoaded = false;
+  vehiclesPromise.then(() => { vehiclesLoaded = true; }, () => {});
   const searchInput = document.querySelector("#delivery-search");
   searchInput.addEventListener("input", debounce(renderDeliveryRows, 200));
   if (page === "production-store.html") {
@@ -2793,6 +2796,8 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
     }
   });
   await loadDeliveries();
+  if (vehiclesLoaded) await vehiclesPromise;
+  else { await vehiclesPromise; renderDeliveryRows(); }
   await refreshAssignedPendingDeliveries();
   await refreshUrgentDeliveryAlerts();
   client.channel(`deliveries-${profile.id}`).on("postgres_changes", {
