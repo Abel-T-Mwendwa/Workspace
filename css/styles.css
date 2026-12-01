@@ -454,6 +454,32 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+table:has(> #sales-rows) th,
+#sales-rows td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#sales-rows .work-note-preview {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card, #fff);
+}
+
+#sales-rows .work-note-preview:hover:not(:disabled) {
+  border-color: #cfcbd8;
+}
+
+#sales-rows .work-note-preview:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+#sales-rows .work-note-preview[title="No note yet"] {
+  border-style: dashed;
+  color: var(--muted-foreground);
+}
+
 .work-note-thread {
   max-height: 50vh;
   overflow-y: auto;
