@@ -68,8 +68,12 @@ async function bootstrap() {
     }, { once: true });
     await initPortal(client, profile, page, toast);
     bindLogoutHandlers();
-    await requirePasswordChange({ session, profile,
+    const passwordChangePromise = requirePasswordChange({ session, profile,
       onSessionRefreshed: (next) => { session = next; } });
+    const passwordChangeRequired = profile.password_change_required === true
+      || session.user?.user_metadata?.password_change_required === true;
+    if (passwordChangeRequired) await passwordChangePromise;
+    else passwordChangePromise.catch((error) => toast(error.message || "Could not verify your session.", "error"));
     if (page === "sales.html") await initSales({ profile, page });
     if (page === "designer.html") await initDesigner({ profile, page });
     if (page === "admin.html") await initAdmin({ profile, page });
