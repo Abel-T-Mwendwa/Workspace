@@ -158,7 +158,7 @@ body:has(script[src="js/app.js"]):not(.app-ready) > main:not(.status-board-page)
 body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
   content: ""; position: absolute; inset: 0; z-index: 30;
   background: var(--background); transition: opacity .2s ease, visibility 0s .2s;
-  animation: page-loader-reveal .15s ease .2s both, page-loader-timeout 0s 15s forwards;
+  animation: page-loader-timeout 0s 15s forwards;
 }
 body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
   content: ""; position: absolute; z-index: 31; left: 50%;
