@@ -175,16 +175,18 @@ body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::afte
   transition: opacity .2s ease, visibility 0s .2s; pointer-events: none;
 }
 body:has(script[src="js/app.js"])::after {
-  content: ""; position: fixed; top: 0; left: 0; height: 3px; width: 0;
-  background: #2f80ed; z-index: 40; pointer-events: none; transform-origin: left;
+  content: ""; position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+  background: #2f80ed; z-index: 40; pointer-events: none;
+  transform: scaleX(0); transform-origin: left; will-change: transform;
   animation: page-top-progress 8s cubic-bezier(.1, .6, .2, 1) forwards, page-loader-timeout 0s 15s forwards;
 }
 body:has(script[src="js/app.js"]).app-ready::after {
-  animation: none; width: 100%; opacity: 0; transition: width .2s ease, opacity .3s ease .2s;
+  animation: none; transform: scaleX(1); opacity: 0;
+  transition: transform .2s ease, opacity .3s ease .2s;
 }
 @keyframes page-loader-logo { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 @keyframes page-loader-reveal { from { opacity: 0; } to { opacity: 1; } }
-@keyframes page-top-progress { from { width: 0; } to { width: 90%; } }
+@keyframes page-top-progress { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 @keyframes page-loader-timeout {
   0% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
@@ -197,7 +199,7 @@ body:has(script[src="js/app.js"]).app-ready::after {
     opacity: 1; animation: page-loader-timeout 0s 15s forwards; transition: none;
   }
   body:has(script[src="js/app.js"])::after {
-    width: 40%; animation: page-loader-timeout 0s 15s forwards;
+    transform: scaleX(.4); animation: page-loader-timeout 0s 15s forwards;
   }
   body:has(script[src="js/app.js"]).app-ready::after,
   body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
