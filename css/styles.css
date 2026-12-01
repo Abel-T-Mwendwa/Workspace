@@ -350,6 +350,17 @@ a:focus-visible {
   min-width: 240px;
 }
 
+.designer-queue-table.table-scroll-content .col-ref {
+  position: static;
+  left: auto;
+  width: 220px;
+  min-width: 220px;
+  white-space: normal;
+}
+.designer-queue-table.table-scroll-content thead th.col-ref {
+  left: auto;
+}
+
 .designer-queue-table td.col-details .designer-line-fields,
 .designer-queue-table td.col-details .designer-line-fields > * {
   box-sizing: border-box;
