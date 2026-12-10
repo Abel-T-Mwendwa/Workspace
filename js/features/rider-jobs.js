@@ -1,5 +1,4 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
@@ -41,6 +40,44 @@ const ROUTE_RIDER_FILTERS_KEY = "routeRiderFilters";
 let activeRiderJobCount = 0;
 const RIDER_PAGE_SIZE = 20;
 let routeScrollSyncing = false;
+let riderJobsChannels = [];
+let riderJobsRefreshTimer = null;
+let riderJobsVisibilityHandler = null;
+let riderJobsActiveCleanup = null;
+
+function beginRiderJobsLifecycle() {
+  if (riderJobsActiveCleanup) riderJobsActiveCleanup();
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    if (riderJobsRefreshTimer !== null) window.clearInterval(riderJobsRefreshTimer);
+    riderJobsRefreshTimer = null;
+    if (riderJobsVisibilityHandler) document.removeEventListener("visibilitychange", riderJobsVisibilityHandler);
+    riderJobsVisibilityHandler = null;
+    window.removeEventListener("resize", refreshRouteStickyScrollbar);
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    riderJobsChannels.forEach((channel) => { void client.removeChannel(channel); });
+    riderJobsChannels = [];
+    document.querySelectorAll(".mission-overlay").forEach((overlay) => overlay.remove());
+    const dialog = document.querySelector("#delivery-activity-dialog");
+    if (dialog?.open) dialog.close();
+    if (riderJobsActiveCleanup === cleanup) riderJobsActiveCleanup = null;
+  };
+  riderJobsActiveCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
+  return () => active;
+}
+
+function startRiderJobsRefresh(refresh) {
+  const refreshIfVisible = () => {
+    if (!document.hidden && Date.now() - riderJobsLastLoadedAt >= 60000) void refresh();
+  };
+  riderJobsRefreshTimer = window.setInterval(refreshIfVisible, 60000);
+  riderJobsVisibilityHandler = refreshIfVisible;
+  document.addEventListener("visibilitychange", riderJobsVisibilityHandler);
+}
 
 export function setRouteActivityRows(rows) {
   routeActivityRows = rows;
@@ -828,6 +865,7 @@ async function updateRiderJob(id, values, button) {
 }
 
 export async function initRiders({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginRiderJobsLifecycle();
   profile = currentProfile;
   page = currentPage;
   const requestPanel = document.querySelector("#rider-request-panel");
@@ -837,12 +875,15 @@ export async function initRiders({ profile: currentProfile, page: currentPage })
   document.querySelector("#route-admin-panel").classList.toggle("hidden", !routeAdmin);
   document.querySelector("#riders-list-panel").classList.toggle("hidden", !canRequest || page === "route-admin.html");
   await loadRiderUsers();
+  if (!isActive()) return;
   if (routeAdmin) {
     initializeRouteStickyScrollbar();
     const { data: requesters, error: requestersError } = await client.from("profiles").select("id,full_name").eq("active", true);
+    if (!isActive()) return;
     if (requestersError) throw requestersError;
     requesterNames = new Map((requesters || []).map((user) => [user.id, user.full_name]));
     await initializeRouteRiderFilters();
+    if (!isActive()) return;
   }
   if (routeAdmin) {
     const tiles = document.querySelector("#route-tallies");
@@ -952,11 +993,12 @@ export async function initRiders({ profile: currentProfile, page: currentPage })
     document.querySelector("#sales-rider-filter").addEventListener("change", renderRiderJobs);
   }
   await loadRiderJobs(true);
+  if (!isActive()) return;
   document.querySelector("#sales-rider-more")?.addEventListener("click", () => { void loadRiderJobs(false); });
-  client.channel(`rider-jobs-${profile.id}`).on("postgres_changes", {
+  riderJobsChannels.push(client.channel(`rider-jobs-${profile.id}`).on("postgres_changes", {
     event: "*", schema: "public", table: "rider_jobs"
-  }, () => { void loadRiderJobs(true); if (routeAdmin) document.querySelector("#route-period").dispatchEvent(new Event("change")); }).subscribe();
-  startVisibleRefresh(async () => {
+  }, () => { void loadRiderJobs(true); if (routeAdmin) document.querySelector("#route-period").dispatchEvent(new Event("change")); }).subscribe());
+  startRiderJobsRefresh(async () => {
     if (routeAdmin) {
       await loadRiderUsers();
       const activeRiderIds = new Set(riderUsers.filter((rider) => rider.active).map((rider) => rider.id));
@@ -1023,6 +1065,7 @@ function renderMyJobs() {
 }
 
 export async function initMyJobs({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginRiderJobsLifecycle();
   profile = currentProfile;
   page = currentPage;
   const tiles = document.querySelector("#jobs-tallies");
@@ -1163,18 +1206,15 @@ export async function initMyJobs({ profile: currentProfile, page: currentPage })
   filterInput.addEventListener("change", () => { void loadRiderJobs(true); });
   document.querySelector("#my-jobs-more").addEventListener("click", () => { void loadRiderJobs(false); });
   document.querySelector("#my-jobs-retry").addEventListener("click", () => { void loadRiderJobs(true); });
-  client.channel(`my-rider-jobs-${profile.id}`).on("postgres_changes", {
+  riderJobsChannels.push(client.channel(`my-rider-jobs-${profile.id}`).on("postgres_changes", {
     event: "*", schema: "public", table: "rider_jobs", filter: `assigned_rider=eq.${profile.id}`
   }, () => {
     void loadRiderJobs(true);
     periodSelect.dispatchEvent(new Event("change"));
-  }).subscribe();
+  }).subscribe());
   await loadRiderJobs(true);
-  startVisibleRefresh(() => loadRiderJobs(true), {
-    intervalMs: 60000,
-    visibilityMinAgeMs: 60000,
-    lastRefreshAt: () => riderJobsLastLoadedAt
-  });
+  if (!isActive()) return;
+  startRiderJobsRefresh(() => loadRiderJobs(true));
   const openId = new URLSearchParams(location.search).get("open");
   if (openId && !riderJobRows.some((row) => row.id === openId)) {
     const { data, error } = await client.from("rider_jobs").select("id,sr,ref_no,created_at,created_by,client_name,contact_name,contact_number,address,job_type,details,expected_time,scheduled_date,assigned_rider,rider_time,rider_time_end,status,decline_reason,declined_at,assigned_at,started_at,finished_at")

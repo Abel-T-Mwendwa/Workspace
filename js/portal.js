@@ -15,6 +15,8 @@ const NAV = {
   ]
 };
 
+let portalProfile = null;
+
 const HOME_CATEGORIES = {
   salesperson: ["Artworks", "Deliveries", "Riders"],
   designer: ["Artworks"],
@@ -38,6 +40,34 @@ function escape(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+export function canNavigateToPage(url) {
+  if (!portalProfile) return false;
+  const target = new URL(url, location.href);
+  const allowed = [...document.querySelectorAll("#app-header a.portal-tab")]
+    .some((tab) => new URL(tab.href, location.href).pathname === target.pathname);
+  if (!allowed) {
+    const fallback = document.querySelector("#app-header a.portal-tab");
+    if (fallback) location.href = fallback.href;
+  }
+  return allowed;
+}
+
+export function updatePortalNavigation(url) {
+  const target = new URL(url, location.href);
+  let matched = false;
+  document.querySelectorAll("#app-header a.portal-tab").forEach((tab) => {
+    const active = new URL(tab.href, location.href).pathname === target.pathname;
+    tab.classList.toggle("active", active);
+    if (active) {
+      tab.setAttribute("aria-current", "page");
+      matched = true;
+    } else {
+      tab.removeAttribute("aria-current");
+    }
+  });
+  return matched;
 }
 
 function formatTime(value) {
@@ -124,6 +154,7 @@ function portalTabIconKey(label) {
 }
 
 export async function initPortal(client, profile, page, toast) {
+  portalProfile = profile;
   const header = document.querySelector("#app-header");
   if (!header) return;
 
@@ -190,14 +221,17 @@ export async function initPortal(client, profile, page, toast) {
     header.classList.toggle("menu-open", !expanded);
   });
 
-  if (page === "home.html") await renderHome(client, profile, toast);
-  if (page === "home.html") setupHomeLive(client, profile, toast);
   // Do not block page load on the notifications query.
   const startNotifications = () => {
     setupNotifications(client, profile, toast).catch((error) => console.warn("Notifications could not start.", error));
   };
   if (document.prerendering) document.addEventListener("prerenderingchange", startNotifications, { once: true });
   else startNotifications();
+}
+
+export async function initHomePage(client, profile, toast) {
+  await renderHome(client, profile, toast);
+  setupHomeLive(client, profile, toast);
 }
 
 function setupHomeLive(client, profile, toast) {
@@ -258,12 +292,16 @@ function setupHomeLive(client, profile, toast) {
   const timer = window.setInterval(refreshIfStale, 60000);
   const onVisibilityChange = refreshIfStale;
   document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", () => {
+  const cleanup = () => {
     window.clearInterval(timer);
     if (realtimeTimer !== null) window.clearTimeout(realtimeTimer);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     channels.forEach((channel) => { void client.removeChannel(channel); });
-  }, { once: true });
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+  };
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
 }
 
 function ensurePortalDialogs() {
@@ -409,6 +447,9 @@ async function setupNotifications(client, profile, toast) {
   let assignmentTimer = null;
   let refreshPromise = null;
   let lastRefreshAt = 0;
+  let lastRealtimeEventAt = 0;
+  let lastFallbackRefreshAt = 0;
+  let channelStatus = null;
   const pendingAssignments = new Map();
   const shownAssignments = new Set();
 
@@ -529,6 +570,7 @@ async function setupNotifications(client, profile, toast) {
   }
 
   const scheduleRealtimeRefresh = () => {
+    lastRealtimeEventAt = Date.now();
     if (realtimeTimer !== null) window.clearTimeout(realtimeTimer);
     realtimeTimer = window.setTimeout(() => {
       realtimeTimer = null;
@@ -539,11 +581,23 @@ async function setupNotifications(client, profile, toast) {
     .on("postgres_changes", {
       event: "*", schema: "public", table: "portal_notifications", filter: `recipient_id=eq.${profile.id}`
     }, scheduleRealtimeRefresh)
-    .subscribe();
+    .subscribe((status) => {
+      channelStatus = status;
+      if (status === "SUBSCRIBED") lastRealtimeEventAt = Date.now();
+    });
   const refreshIfStale = () => {
     if (!document.hidden && Date.now() - lastRefreshAt >= 60000) void refresh();
   };
-  timer = window.setInterval(refreshIfStale, 60000);
+  const refreshIfRealtimeStale = () => {
+    if (document.visibilityState !== "visible") return;
+    if (!(channelStatus !== "SUBSCRIBED"
+      || Date.now() - Math.max(lastRealtimeEventAt, lastFallbackRefreshAt) > 10 * 60 * 1000)) return;
+    if (Date.now() - lastRefreshAt >= 60000) {
+      lastFallbackRefreshAt = Date.now();
+      void refresh();
+    }
+  };
+  timer = window.setInterval(refreshIfRealtimeStale, 60000);
   const onVisibilityChange = () => {
     refreshIfStale();
   };

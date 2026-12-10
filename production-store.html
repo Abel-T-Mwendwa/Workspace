@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Production store | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261128"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Production store | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page">
     <div class="page-heading"><div><p class="eyebrow">DELIVERY WORKSPACE</p><h1>Production store</h1><p class="muted">Enter goods that are ready for delivery.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>My activity</h2><label class="inline-label">Period<select id="delivery-period"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label></div><div id="delivery-tallies" class="stats-grid"></div></section>
@@ -48,6 +49,7 @@
   </dialog>
   <dialog id="delivery-view-dialog"><div class="section-heading"><h2>Delivery details</h2><button type="button" class="icon-button btn-ghost" data-delivery-view-close aria-label="Close">×</button></div><div id="delivery-view-content"></div></dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
   <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

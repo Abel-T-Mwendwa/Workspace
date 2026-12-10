@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Design | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261128"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Design | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page">
     <div class="page-heading"><div><p class="eyebrow">DESIGN WORKSPACE</p><h1>Work queue</h1><p class="muted">Claim a job to start work and keep its sales team informed.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>Team activity</h2><label class="inline-label">Period<select id="designer-period"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label></div><div id="designer-tallies" class="stats-grid"></div></section>
@@ -27,6 +28,7 @@
   </form></dialog>
   <dialog id="history-dialog"><div class="section-heading"><h2>Change history</h2><button class="icon-button btn-ghost" data-close-dialog aria-label="Close">×</button></div><div id="history-content"></div></dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
   <script src="config.js"></script><script src="js/logo.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

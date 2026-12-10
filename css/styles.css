@@ -153,30 +153,24 @@
 /* Original polish.css layer: components, layout, pages, responsive overrides, and print.
  * Original cascade order is preserved below. */
 /* Page loader adapted from Uiverse.io by satyamchaudharydev - https://uiverse.io/satyamchaudharydev/red-cow-21 / MIT License, Copyright (c) satyamchaudharydev (satyam) */
-body:has(script[src="js/app.js"]) > main:not(.status-board-page) { position: relative; }
-body:has(script[src="js/app.js"]):not(.app-ready) > main:not(.status-board-page) { min-height: 60vh; }
-body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
-  content: ""; position: absolute; inset: 0; z-index: 30;
-  background: var(--background); transition: opacity .2s ease, visibility 0s .2s;
+#app-header { position: relative; z-index: 40; }
+#app-content { position: relative; z-index: 0; min-height: calc(100vh - var(--header-height, 86px)); }
+#app-content.is-loading { pointer-events: none; }
+#app-content.is-loading::before {
+  content: ""; position: absolute; inset: 0; background: var(--background); z-index: 5;
   animation: page-loader-timeout 0s 15s forwards;
 }
-body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
-  content: ""; position: absolute; z-index: 31; left: 50%;
-  top: clamp(120px, 30vh, 260px); width: 180px; height: 64px; margin-left: -90px;
-  border-radius: 0; background-image: url("../images/promo-kings-logo.svg");
-  background-repeat: no-repeat; background-position: center; background-size: contain;
-  background-color: transparent;
-  transition: opacity .2s ease, visibility 0s .2s;
+#app-content.is-loading::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 180px; height: 64px;
+  background: url("../images/promo-kings-logo.svg") center / contain no-repeat;
+  opacity: .5; z-index: 6;
   animation: page-loader-reveal .15s ease .2s both, page-loader-logo 1.4s ease-in-out .35s infinite, page-loader-timeout 0s 15s forwards;
 }
-body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
-body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::after {
-  animation: none; opacity: 0; visibility: hidden;
-  transition: opacity .2s ease, visibility 0s .2s; pointer-events: none;
-}
+#app-content.is-loading > * { visibility: hidden; }
 body:has(script[src="js/app.js"])::after {
   content: ""; position: fixed; top: 0; left: 0; height: 3px; width: 100%;
-  background: #2f80ed; z-index: 40; pointer-events: none;
+  background: #2f80ed; z-index: 39; pointer-events: none;
   transform: scaleX(0); transform-origin: left; will-change: transform;
   animation: page-top-progress 8s cubic-bezier(.1, .6, .2, 1) forwards, page-loader-timeout 0s 15s forwards;
 }
@@ -192,22 +186,33 @@ body:has(script[src="js/app.js"]).app-ready::after {
   100% { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before {
+  #app-content.is-loading::before {
     opacity: 1; animation: page-loader-timeout 0s 15s forwards; transition: none;
   }
-  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after {
+  #app-content.is-loading::after {
     opacity: 1; animation: page-loader-timeout 0s 15s forwards; transition: none;
   }
   body:has(script[src="js/app.js"])::after {
     transform: scaleX(.4); animation: page-loader-timeout 0s 15s forwards;
   }
-  body:has(script[src="js/app.js"]).app-ready::after,
-  body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::before,
-  body:has(script[src="js/app.js"]).app-ready > main:not(.status-board-page)::after { transition: none; }
+  body:has(script[src="js/app.js"]).app-ready::after { transition: none; }
+  body:has(#app-content.is-navigating)::before { animation: none; transform: translateX(100%); }
 }
+
+body:has(#app-content.is-navigating)::before {
+  content: ""; position: fixed; top: 68px; left: 0; width: 30%; height: 3px;
+  z-index: 41; background: var(--blue); transform: translateX(-100%);
+  animation: app-nav-loading 1.2s ease-in-out infinite; pointer-events: none;
+}
+body:has(#app-content.is-navigating)::after {
+  animation: none; transform: scaleX(0); opacity: 0; visibility: hidden;
+}
+@keyframes app-nav-loading { to { transform: translateX(433%); } }
+
 @media print {
-  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::before,
-  body:has(script[src="js/app.js"]) > main:not(.status-board-page)::after,
+  #app-content.is-loading::before,
+  #app-content.is-loading::after,
+  body:has(#app-content.is-navigating)::before,
   body:has(script[src="js/app.js"])::after { display: none; }
 }
 
@@ -4905,6 +4910,14 @@ body.status-board-page {
 
   body.status-board-page #app-header {
     flex: 0 0 68px;
+  }
+
+  body.status-board-page #app-content {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   main.status-board-page {

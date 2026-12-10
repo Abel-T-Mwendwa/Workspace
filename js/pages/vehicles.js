@@ -1,5 +1,4 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
 import { renderPeriodSummary, activityCount, bindPeriodSummary } from "../features/activity-panel.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
 import { toast } from "../ui/toast.js";
@@ -8,6 +7,9 @@ import { escapeHtml } from "../utils/escape-html.js";
 
 let vehicleRows = [];
 let vehicleListLastLoadedAt = 0;
+let vehicleChannel = null;
+let vehicleRefreshTimer = null;
+let vehicleVisibilityHandler = null;
 
 async function loadVehicles() {
   const { data, error } = await client.from("vehicles").select("id,registration_number,description,active,created_at")
@@ -50,6 +52,20 @@ function renderVehicles() {
 }
 
 export async function initVehicles({ profile }) {
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    if (vehicleRefreshTimer !== null) window.clearInterval(vehicleRefreshTimer);
+    vehicleRefreshTimer = null;
+    if (vehicleVisibilityHandler) document.removeEventListener("visibilitychange", vehicleVisibilityHandler);
+    vehicleVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    if (vehicleChannel) void client.removeChannel(vehicleChannel);
+    vehicleChannel = null;
+  };
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
   const form = document.querySelector("#vehicle-form");
   const refreshVehicleSummary = async () => {
     await renderPeriodSummary("vehicle-tallies", "vehicle-period", "vehicles", [
@@ -96,13 +112,15 @@ export async function initVehicles({ profile }) {
     form.elements.active.checked = true;
   });
   await loadVehicles();
+  if (!active) return;
   bindPeriodSummary("vehicle-period", refreshVehicleSummary);
-  client.channel(`vehicles-${profile.id}`).on("postgres_changes", {
+  vehicleChannel = client.channel(`vehicles-${profile.id}`).on("postgres_changes", {
     event: "*", schema: "public", table: "vehicles"
   }, () => { void loadVehicles(); }).subscribe();
-  startVisibleRefresh(() => loadVehicles(), {
-    intervalMs: 60000,
-    visibilityMinAgeMs: 60000,
-    lastRefreshAt: () => vehicleListLastLoadedAt
-  });
+  const refreshIfStale = () => {
+    if (!document.hidden && Date.now() - vehicleListLastLoadedAt >= 60000) void loadVehicles();
+  };
+  vehicleRefreshTimer = window.setInterval(refreshIfStale, 60000);
+  vehicleVisibilityHandler = refreshIfStale;
+  document.addEventListener("visibilitychange", vehicleVisibilityHandler);
 }

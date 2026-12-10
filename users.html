@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Users | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261128"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Users | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page">
     <div class="page-heading"><div><p class="eyebrow">ADMIN WORKSPACE</p><h1>Users</h1><p class="muted">Manage accounts and access.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>My activity</h2><label class="inline-label">Period<select id="users-period"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label></div><div id="user-tallies" class="stats-grid"></div></section>
@@ -17,7 +18,6 @@
   <dialog id="password-dialog"><form id="password-form" method="dialog"><div class="section-heading"><h2>Reset password</h2><button type="button" class="icon-button btn-ghost" data-close-dialog aria-label="Close">×</button></div><input type="hidden" name="user_id"><label>New password<input name="password" type="password" required><small class="password-hint" data-password-hint>Password must be at least 8 characters.</small></label><div class="dialog-actions"><button class="primary btn-primary">Save password</button></div></form></dialog>
   <dialog id="view-password-dialog"><div class="section-heading"><h2>View password</h2><button type="button" class="icon-button btn-ghost" data-close-dialog aria-label="Close">×</button></div><p id="view-password-value" class="password-display"></p><p class="muted">This access is recorded in the audit log.</p></dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
-  <script src="config.js"></script><script src="js/logo.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
   <script>
     document.querySelectorAll("[data-password-toggle]").forEach((button) => {
       const input = button.parentElement.querySelector("input");
@@ -32,5 +32,7 @@
       });
     });
   </script>
+  </div>
+  <script src="config.js"></script><script src="js/logo.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

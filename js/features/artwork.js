@@ -1,5 +1,4 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
@@ -24,6 +23,14 @@ let allWorkNotes = [];
 let workNotesByRequest = new Map();
 let activeWorkNoteRequestId = null;
 let artworkRealtimeTimer = null;
+let artworkRefreshTimer = null;
+let artworkVisibilityHandler = null;
+let artworkChannel = null;
+let artworkPageCleanup = null;
+let artworkLastPeriodicRefreshAt = 0;
+let artworkLastRealtimeEventAt = 0;
+let artworkLastFallbackRefreshAt = 0;
+let artworkChannelStatus = null;
 let artworkRefreshInFlight = false;
 let artworkRefreshQueued = false;
 let designerChangeTrigger = null;
@@ -33,6 +40,60 @@ let donePopoverTrigger = null;
 let assignmentNotifications = [];
 const SO_REFERENCE_PLACEHOLDER = "SO-N/A";
 let artworkDialogsInitialized = false;
+
+function beginArtworkLifecycle() {
+  if (artworkPageCleanup) artworkPageCleanup();
+  artworkLastRealtimeEventAt = 0;
+  artworkChannelStatus = null;
+  let active = true;
+  const controller = new AbortController();
+  const cleanup = () => {
+    active = false;
+    controller.abort();
+    window.clearTimeout(artworkRealtimeTimer);
+    artworkRealtimeTimer = null;
+    if (artworkRefreshTimer !== null) window.clearInterval(artworkRefreshTimer);
+    artworkRefreshTimer = null;
+    if (artworkVisibilityHandler) document.removeEventListener("visibilitychange", artworkVisibilityHandler);
+    artworkVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    if (artworkChannel) void client.removeChannel(artworkChannel);
+    artworkChannel = null;
+    closeDonePopover();
+    document.querySelector("#done-time-popover")?.remove();
+    document.querySelectorAll("#change-dialog, #sales-work-notes-dialog, #designer-change-dialog, #designer-work-notes-dialog, #admin-edit-dialog, #history-dialog")
+      .forEach((dialog) => { if (dialog.open) dialog.close(); });
+    document.body.style.overflow = designerBodyOverflow;
+    artworkDialogsInitialized = false;
+    if (artworkPageCleanup === cleanup) artworkPageCleanup = null;
+  };
+  artworkPageCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
+  return { isActive: () => active, signal: controller.signal };
+}
+
+function startArtworkRefresh() {
+  const refreshIfVisible = () => {
+    if (document.hidden || Date.now() - artworkLastPeriodicRefreshAt < 3 * 60 * 1000) return;
+    artworkLastPeriodicRefreshAt = Date.now();
+    void refreshArtworks();
+  };
+  const refreshIfRealtimeStale = () => {
+    if (document.visibilityState !== "visible") return;
+    if (!(artworkChannelStatus !== "SUBSCRIBED"
+      || Date.now() - Math.max(artworkLastRealtimeEventAt, artworkLastFallbackRefreshAt) > 10 * 60 * 1000)) return;
+    if (Date.now() - artworkLastPeriodicRefreshAt < 3 * 60 * 1000) return;
+    artworkLastPeriodicRefreshAt = Date.now();
+    artworkLastFallbackRefreshAt = Date.now();
+    void refreshArtworks();
+  };
+  artworkLastPeriodicRefreshAt = Date.now();
+  artworkRefreshTimer = window.setInterval(refreshIfRealtimeStale, 3 * 60 * 1000);
+  artworkVisibilityHandler = refreshIfVisible;
+  document.addEventListener("visibilitychange", artworkVisibilityHandler);
+}
 
 async function loadUsers() {
   users = await fetchProfiles();
@@ -258,12 +319,14 @@ function updateWorkNoteSaveButton(textarea, saveButton) {
 
 
 export async function initSales({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   const [rows, loadedUsers] = await Promise.all([loadArtworks(), loadUsers()]);
   await loadWorkNotes();
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderSalesTallies();
   renderSales();
@@ -281,9 +344,9 @@ export async function initSales({ profile: currentProfile, page: currentPage }) 
   document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
   document.addEventListener("click", (event) => {
     if (donePopoverTrigger && !event.target.closest("#done-time-popover, .done-time-trigger")) closeDonePopover();
-  });
+  }, { signal: lifecycle.signal });
   subscribeToChanges();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  startArtworkRefresh();
   void loadedUsers;
 }
 
@@ -545,12 +608,14 @@ async function showHistory(artworkId) {
 
 
 export async function initDesigner({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   await Promise.all([loadUsers(), loadArtworks(), loadAssignmentNotifications()]);
   await loadWorkNotes();
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderDesignerTallies();
   document.querySelector("#designer-period").addEventListener("change", () => { void renderDesignerTallies(); });
@@ -600,7 +665,7 @@ export async function initDesigner({ profile: currentProfile, page: currentPage 
     renderDesigner();
   });
   subscribeToChanges();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  startArtworkRefresh();
 }
 
 
@@ -748,7 +813,7 @@ async function updateArtwork(id, values, button, success) {
 
 
 function subscribeToChanges() {
-  const channel = client.channel(`artwork-${profile.id}`).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, () => {
+  artworkChannel = client.channel(`artwork-${profile.id}`).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, () => {
     scheduleArtworkRealtimeRefresh();
   }).on("postgres_changes", { event: "*", schema: "public", table: "artwork_changes" }, () => {
     scheduleArtworkRealtimeRefresh();
@@ -756,15 +821,19 @@ function subscribeToChanges() {
     scheduleArtworkRealtimeRefresh();
   });
   if (page === "designer.html") {
-    channel.on("postgres_changes", { event: "*", schema: "public", table: "designer_notifications" }, () => {
+    artworkChannel.on("postgres_changes", { event: "*", schema: "public", table: "designer_notifications" }, () => {
       scheduleArtworkRealtimeRefresh();
     });
   }
-  channel.subscribe();
+  artworkChannel.subscribe((status) => {
+    artworkChannelStatus = status;
+    if (status === "SUBSCRIBED") artworkLastRealtimeEventAt = Date.now();
+  });
 }
 
 
 function scheduleArtworkRealtimeRefresh() {
+  artworkLastRealtimeEventAt = Date.now();
   window.clearTimeout(artworkRealtimeTimer);
   artworkRealtimeTimer = window.setTimeout(() => {
     artworkRealtimeTimer = null;
@@ -826,11 +895,13 @@ async function refreshArtworks() {
 
 
 export async function initAdmin({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   await Promise.all([loadUsers(), loadArtworks()]);
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderAdmin();
   document.querySelector("#admin-period").addEventListener("change", renderAdminTallies);
@@ -848,8 +919,13 @@ export async function initAdmin({ profile: currentProfile, page: currentPage }) 
   });
   document.querySelector("#admin-delete").addEventListener("click", deleteArtwork);
   document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
-  client.channel(`admin-artwork-${profile.id}`).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, scheduleArtworkRealtimeRefresh).subscribe();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  artworkChannel = client.channel(`admin-artwork-${profile.id}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, scheduleArtworkRealtimeRefresh)
+    .subscribe((status) => {
+      artworkChannelStatus = status;
+      if (status === "SUBSCRIBED") artworkLastRealtimeEventAt = Date.now();
+    });
+  startArtworkRefresh();
 }
 
 
@@ -1049,4 +1125,8 @@ function exportCsv() {
 
 export function cancelArtworkRefresh() {
   window.clearTimeout(artworkRealtimeTimer);
+  if (artworkRefreshTimer !== null) window.clearInterval(artworkRefreshTimer);
+  artworkRefreshTimer = null;
+  if (artworkVisibilityHandler) document.removeEventListener("visibilitychange", artworkVisibilityHandler);
+  artworkVisibilityHandler = null;
 }

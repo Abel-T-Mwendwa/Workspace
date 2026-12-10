@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Deliveries | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261128"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Deliveries | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page deliveries-page">
     <div class="page-heading"><div><p class="eyebrow">DELIVERY WORKSPACE</p><h1>Deliveries</h1><p class="muted">Request, prepare and dispatch deliveries.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>My activity</h2><label class="inline-label">Period<div class="delivery-period-control"><input id="delivery-period" type="text" readonly aria-label="Period filter" aria-haspopup="dialog" aria-expanded="false" aria-controls="delivery-period-popover"><button type="button" class="delivery-period-icon btn-ghost" aria-label="Open period picker" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"></rect><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"></path></svg></button><div id="delivery-period-popover" class="delivery-period-popover" role="dialog" aria-label="Choose activity period" hidden><div class="delivery-period-segments" role="group" aria-label="Period type"><button type="button" data-period-type="day" aria-pressed="true">Day</button><button type="button" data-period-type="week" aria-pressed="false">Week</button><button type="button" data-period-type="month" aria-pressed="false">Month</button></div><div id="delivery-period-picker-body"></div><div class="delivery-period-actions"><button type="button" class="quiet btn-ghost" id="delivery-period-clear">Clear</button><button type="button" class="primary btn-secondary" id="delivery-period-apply">Apply</button></div></div></div></label></div><div id="delivery-tallies" class="stats-grid"></div></section>
@@ -99,6 +100,7 @@
   </dialog>
   <dialog id="delivery-view-dialog"><div class="section-heading"><h2>Delivery details</h2><button type="button" class="icon-button btn-ghost" data-delivery-view-close aria-label="Close">×</button></div><div id="delivery-view-content"></div></dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
   <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

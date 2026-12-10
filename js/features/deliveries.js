@@ -1,5 +1,4 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { bindEditorKeyboard } from "../ui/dialog-keyboard.js";
@@ -61,11 +60,61 @@ let deliveryDuplicateReturnFocus = null;
 let deliveryDuplicateAcknowledge = [];
 let deliveryClientDefaults = { client: "", contacts: [], addresses: [] };
 let deliveryClientSuggestionsTimer = null;
+let deliveryChannels = [];
+let deliveryRefreshTimer = null;
+let deliveryVisibilityHandler = null;
+let deliveryPageController = null;
+let deliveryLifecycleCleanup = null;
 let deliveryAutofilledContactName = "";
 let deliveryAutofilledContactNumber = "";
 let deliveryAutofilledAddressLines = new WeakSet();
 
 let deliveryActivityPeriod = { type: "day", date: "", dates: [], month: "" };
+
+function beginDeliveryLifecycle() {
+  if (!deliveryPageController || deliveryPageController.signal.aborted) {
+    deliveryPageController = new AbortController();
+  }
+  const controller = deliveryPageController;
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    controller.abort();
+    if (deliveryPageController === controller) deliveryPageController = null;
+    window.clearTimeout(deliveryRealtimeTimer);
+    deliveryRealtimeTimer = null;
+    deliveryRealtimeIds.clear();
+    window.clearTimeout(deliveryClientSuggestionsTimer);
+    deliveryClientSuggestionsTimer = null;
+    if (deliveryRefreshTimer !== null) window.clearInterval(deliveryRefreshTimer);
+    deliveryRefreshTimer = null;
+    if (deliveryVisibilityHandler) document.removeEventListener("visibilitychange", deliveryVisibilityHandler);
+    deliveryVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    deliveryChannels.forEach((channel) => { void client.removeChannel(channel); });
+    deliveryChannels = [];
+    if (deliveryDuplicateDialog) {
+      if (deliveryDuplicateDialog.open) deliveryDuplicateDialog.close();
+      deliveryDuplicateDialog.remove();
+      deliveryDuplicateDialog = null;
+    }
+    document.querySelectorAll("#urgent-deliveries-dialog, #delivery-activity-dialog, #delivery-edit-dialog, #delivery-items-dialog, #delivery-items-view-dialog, #delivery-view-dialog")
+      .forEach((dialog) => { if (dialog.open) dialog.close(); });
+    if (deliveryLifecycleCleanup === cleanup) deliveryLifecycleCleanup = null;
+  };
+  deliveryLifecycleCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  return () => active;
+}
+
+function getPageSignal() {
+  if (!deliveryPageController || deliveryPageController.signal.aborted) {
+    deliveryPageController = new AbortController();
+  }
+  return deliveryPageController.signal;
+}
+
 async function deliveryActivityRows(period, card) {
   const rows = [];
   const columns = "id,created_by,salesperson_id,client_name,items,delivery_date,production_status,dispatch_status,ready_at,dispatched_at";
@@ -326,13 +375,13 @@ function setupDeliveryPeriodPicker(onApply) {
   control.querySelector("#delivery-period-apply").addEventListener("click", apply);
   document.addEventListener("pointerdown", (event) => {
     if (!popover.hidden && !control.contains(event.target)) setOpen(false);
-  });
+  }, { signal: getPageSignal() });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !popover.hidden) {
       event.stopPropagation();
       setOpen(false);
     }
-  });
+  }, { signal: getPageSignal() });
 }
 
 
@@ -439,8 +488,8 @@ export function initializeDeliveryStickyScrollbar() {
       if (wrapper.scrollLeft !== scrollbar.scrollLeft) wrapper.scrollLeft = scrollbar.scrollLeft;
     }, { passive: true });
     wrapper.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true, signal: getPageSignal() });
+    window.addEventListener("scroll", update, { passive: true, signal: getPageSignal() });
   }
   update();
 }
@@ -582,7 +631,7 @@ function setupDeliveryBrandingPicker(form) {
   });
   document.addEventListener("pointerdown", (event) => {
     if (!root.contains(event.target)) close();
-  });
+  }, { signal: getPageSignal() });
   setDeliveryBrandingSelection(form, []);
 }
 
@@ -2482,6 +2531,7 @@ function openFirstAssignedPendingDelivery() {
 }
 
 export async function initDeliveries({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginDeliveryLifecycle();
   profile = currentProfile;
   page = currentPage;
   const requestPanel = document.querySelector("#delivery-request-panel");
@@ -2796,12 +2846,16 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
     }
   });
   await loadDeliveries();
+  if (!isActive()) return;
   document.dispatchEvent(new CustomEvent("page:first-render"));
   if (vehiclesLoaded) await vehiclesPromise;
   else { await vehiclesPromise; renderDeliveryRows(); }
+  if (!isActive()) return;
   await refreshAssignedPendingDeliveries();
+  if (!isActive()) return;
   await refreshUrgentDeliveryAlerts();
-  client.channel(`deliveries-${profile.id}`).on("postgres_changes", {
+  if (!isActive()) return;
+  deliveryChannels.push(client.channel(`deliveries-${profile.id}`).on("postgres_changes", {
     event: "*", schema: "public", table: "deliveries"
   }, (event) => {
     if (document.hidden) return;
@@ -2816,26 +2870,26 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
       void patchDeliveryRowsById(ids).catch((error) =>
         toast(error.message || "Could not apply delivery updates.", "error"));
     }, 250);
-  }).subscribe();
+  }).subscribe());
   if (hasDispatchAccess(profile) || profile.role === "admin") {
-    client.channel(`delivery-vehicles-${profile.id}`).on("postgres_changes", {
+    deliveryChannels.push(client.channel(`delivery-vehicles-${profile.id}`).on("postgres_changes", {
       event: "*", schema: "public", table: "vehicles"
     }, async () => {
       await loadActiveVehicles(true);
       renderDeliveryRows();
-    }).subscribe();
+    }).subscribe());
   }
-  startVisibleRefresh(async () => {
+  const refreshIfStale = async () => {
+    if (document.hidden || Date.now() - deliveryLastFullRefreshAt < 60000) return;
     await refreshDeliveryRows();
     if (hasDispatchAccess(profile) || profile.role === "admin") {
       await loadActiveVehicles();
       renderDeliveryRows();
     }
-  }, {
-    intervalMs: 5 * 60 * 1000,
-    visibilityMinAgeMs: 60 * 1000,
-    lastRefreshAt: () => deliveryLastFullRefreshAt
-  });
+  };
+  deliveryRefreshTimer = window.setInterval(() => { void refreshIfStale(); }, 5 * 60 * 1000);
+  deliveryVisibilityHandler = () => { void refreshIfStale(); };
+  document.addEventListener("visibilitychange", deliveryVisibilityHandler);
 }
 
 
