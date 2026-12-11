@@ -2177,18 +2177,6 @@ function deliveryActions(row) {
   if (dispatchAccess && row.production_status === "Ready") {
     if (!row.dispatched_at && !isAssignedSalesperson) {
       actions.push(`<button class="primary btn-primary btn-sm" data-delivery-dispatch="${escapeHtml(row.id)}">Packed</button>`);
-    } else if (row.dispatched_at) {
-      const vehicleOptions = vehicleRows.map((vehicle) =>
-        `<option value="${escapeHtml(vehicle.id)}"${row.vehicle_id === vehicle.id ? " selected" : ""}>${escapeHtml(vehicle.registration_number)} · ${escapeHtml(vehicle.description)}</option>`
-      ).join("");
-      const canDeliver = Boolean(row.transport && (row.transport !== "Company" || row.vehicle_id));
-      actions.push(`<div class="dispatch-controls">
-        <select data-transport="${escapeHtml(row.id)}" aria-label="Transport"><option value="">Choose transport</option><option${row.transport === "Client" ? " selected" : ""}>Client</option><option${row.transport === "Company" ? " selected" : ""}>Company</option></select>
-        <select data-vehicle="${escapeHtml(row.id)}" aria-label="Vehicle" class="${row.transport === "Company" ? "" : "hidden"}"><option value="">Choose vehicle…</option>${vehicleOptions}</select>
-        ${hasDispatchAccess(profile)
-          ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}"${canDeliver ? "" : ' disabled title="Choose transport and an active vehicle when using Company transport."'}>Delivered</button>`
-          : row.transport && (row.transport !== "Company" || row.vehicle_id) ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}">Delivered</button>` : ""}
-      </div>`);
     }
   }
   return actions.join("");
@@ -3205,25 +3193,6 @@ async function openDeliveryView(row, trigger) {
   dialog.onclose = () => { if (trigger.isConnected) trigger.focus(); };
   dialog.showModal();
   close.focus();
-}
-
-async function updateDelivery(id, values, button, success) {
-  setBusy(button, true);
-  try {
-    const { data, error } = await client.from("deliveries").update(values).eq("id", id).select("id").maybeSingle();
-    if (error) throw error;
-    if (!data) throw new Error("This delivery could not be updated. Refresh and try again.");
-    toast(success);
-    try {
-      await patchDeliveryRowsById([id]);
-    } catch (error) {
-      toast(`Updated, but the delivery list could not refresh: ${error.message || "unknown error"}`, "error");
-    }
-  } catch (error) {
-    toast(error.message || "Could not update this delivery.", "error");
-  } finally {
-    setBusy(button, false);
-  }
 }
 
 async function refreshAssignedPendingDeliveries() {
