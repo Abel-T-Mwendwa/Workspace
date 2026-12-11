@@ -31,3 +31,7 @@ schema.sqlsupabase/.temp/
 !supabase/make_dry_run.sh
 !supabase/rollback.sql
 !supabase/make_dry_run.sh
+!supabase/rollback.sql
+!supabase/make_dry_run.sh
+!supabase/rollback.sql
+!supabase/make_dry_run.sh
