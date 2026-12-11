@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Route admin | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/polish.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Route admin | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page">
     <div class="page-heading"><div><p class="eyebrow">ROUTE ADMIN WORKSPACE</p><h1>Route admin</h1><p class="muted">Review, assign and track rider requests.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>My activity</h2><label class="inline-label">Period<select id="route-period"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label></div><div id="route-tallies" class="stats-grid"></div></section>
@@ -12,7 +13,7 @@
       <div id="route-rider-filter" class="route-chip-filter"><span>Rider</span><div id="route-rider-chips" class="production-goods-chips route-filter-chips" role="group" aria-label="Filter by rider"></div></div>
       <div class="route-chip-filter"><span>Status</span><div id="route-status-chips" class="production-goods-chips route-filter-chips" role="group" aria-label="Filter by status"></div></div>
       <p class="route-filter-summary"><span id="route-results-count">Showing 0 requests</span><span id="route-active-filters"></span></p>
-      <div class="table-wrap" id="route-rider-table-wrap"><table id="route-admin-table"><thead><tr><th class="col-sr-ref">SR / Ref</th><th>Salesperson</th><th>Client / contact</th><th>Address / details</th><th>Type</th><th>Expected</th><th>Requested</th><th>Rider</th><th>Rider time</th><th>Status</th><th>Action</th></tr></thead><tbody id="route-rider-rows"></tbody></table></div>
+      <div class="table-wrap" id="route-rider-table-wrap"><table id="route-admin-table" class="route-admin-table"><thead><tr><th class="col-ref col-sr-ref">SR / Ref</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / contact</th><th class="col-address">Address / details</th><th class="col-type">Type</th><th class="col-expected">Expected</th><th class="col-requested">Requested</th><th class="col-rider">Rider</th><th class="col-time">Rider time</th><th class="col-status">Status</th><th class="col-actions">Action</th></tr></thead><tbody id="route-rider-rows"></tbody></table></div>
       <div id="route-table-sticky-scrollbar" class="route-table-sticky-scrollbar hidden" aria-hidden="true"><div></div></div>
       <p id="route-rider-empty" class="empty-state hidden">No rider requests match these filters.</p>
     </section>
@@ -21,7 +22,7 @@
   </main>
   <dialog id="delivery-activity-dialog" class="delivery-activity-dialog" aria-labelledby="delivery-activity-title">
     <div class="delivery-activity-content">
-      <div class="section-heading delivery-activity-controls"><h2 id="delivery-activity-heading"></h2><button type="button" class="icon-button" data-delivery-activity-close aria-label="Close">×</button></div>
+      <div class="section-heading delivery-activity-controls"><h2 id="delivery-activity-heading"></h2><button type="button" class="icon-button btn-ghost" data-delivery-activity-close aria-label="Close">×</button></div>
       <div id="delivery-activity-printable">
         <header class="delivery-activity-print-header">
           <h2 id="delivery-activity-title"></h2>
@@ -32,21 +33,22 @@
         <p id="delivery-activity-message" role="status"></p>
         <div class="delivery-activity-table-shell">
           <div class="table-wrap">
-            <table id="delivery-activity-table">
+            <table id="delivery-activity-table" class="route-activity-table">
               <colgroup><col style="width:12%"><col style="width:13%"><col style="width:21%"><col style="width:24%"><col style="width:16%"><col style="width:14%"></colgroup>
-              <thead><tr><th>Rider time</th><th>Salesperson</th><th>Client / Contact</th><th>Address</th><th>Rider</th><th>Status</th></tr></thead>
+              <thead><tr><th class="col-time">Rider time</th><th class="col-salesperson">Salesperson</th><th class="col-client">Client / Contact</th><th class="col-address">Address</th><th class="col-rider">Rider</th><th class="col-status">Status</th></tr></thead>
               <tbody id="delivery-activity-rows"></tbody>
             </table>
           </div>
         </div>
       </div>
       <div class="dialog-actions delivery-activity-controls">
-        <button type="button" class="secondary" id="delivery-activity-print">Print / Save as PDF</button>
-        <button type="button" class="quiet" data-delivery-activity-close>Close</button>
+        <button type="button" class="secondary btn-outline" id="delivery-activity-print">Print / Save as PDF</button>
+        <button type="button" class="quiet btn-outline" data-delivery-activity-close>Close</button>
       </div>
     </div>
   </dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
   <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

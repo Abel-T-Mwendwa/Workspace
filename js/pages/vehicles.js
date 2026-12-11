@@ -1,5 +1,5 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
+import { uniqueChannelName, removeChannelSafely } from "../core/realtime-names.js";
 import { renderPeriodSummary, activityCount, bindPeriodSummary } from "../features/activity-panel.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
 import { toast } from "../ui/toast.js";
@@ -8,6 +8,9 @@ import { escapeHtml } from "../utils/escape-html.js";
 
 let vehicleRows = [];
 let vehicleListLastLoadedAt = 0;
+let vehicleChannel = null;
+let vehicleRefreshTimer = null;
+let vehicleVisibilityHandler = null;
 
 async function loadVehicles() {
   const { data, error } = await client.from("vehicles").select("id,registration_number,description,active,created_at")
@@ -21,8 +24,8 @@ async function loadVehicles() {
 function renderVehicles() {
   const root = document.querySelector("#vehicle-rows");
   root.innerHTML = vehicleRows.map((vehicle) => `<tr data-entry-id="${escapeHtml(vehicle.id)}"><td>${escapeHtml(vehicle.registration_number)}</td><td>${escapeHtml(vehicle.description)}</td>
-    <td>${vehicle.active ? "Active" : "Inactive"}</td><td><div class="table-actions"><button class="secondary" data-vehicle-edit="${escapeHtml(vehicle.id)}">Edit</button>
-    <button class="quiet" data-vehicle-toggle="${escapeHtml(vehicle.id)}">${vehicle.active ? "Deactivate" : "Reactivate"}</button></div></td></tr>`).join("");
+    <td>${vehicle.active ? "Active" : "Inactive"}</td><td><div class="table-actions"><button class="secondary btn-outline btn-sm" data-vehicle-edit="${escapeHtml(vehicle.id)}">Edit</button>
+    <button class="quiet btn-ghost btn-sm" data-vehicle-toggle="${escapeHtml(vehicle.id)}">${vehicle.active ? "Deactivate" : "Reactivate"}</button></div></td></tr>`).join("");
   initializeScrollableTables(root.closest("table"));
   document.querySelector("#vehicle-empty").classList.toggle("hidden", vehicleRows.length > 0);
   root.querySelectorAll("[data-vehicle-edit]").forEach((button) => button.addEventListener("click", () => {
@@ -50,6 +53,20 @@ function renderVehicles() {
 }
 
 export async function initVehicles({ profile }) {
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    if (vehicleRefreshTimer !== null) window.clearInterval(vehicleRefreshTimer);
+    vehicleRefreshTimer = null;
+    if (vehicleVisibilityHandler) document.removeEventListener("visibilitychange", vehicleVisibilityHandler);
+    vehicleVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    if (vehicleChannel) removeChannelSafely(client, vehicleChannel);
+    vehicleChannel = null;
+  };
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
   const form = document.querySelector("#vehicle-form");
   const refreshVehicleSummary = async () => {
     await renderPeriodSummary("vehicle-tallies", "vehicle-period", "vehicles", [
@@ -96,13 +113,15 @@ export async function initVehicles({ profile }) {
     form.elements.active.checked = true;
   });
   await loadVehicles();
+  if (!active) return;
   bindPeriodSummary("vehicle-period", refreshVehicleSummary);
-  client.channel(`vehicles-${profile.id}`).on("postgres_changes", {
+  vehicleChannel = client.channel(uniqueChannelName(`vehicles-${profile.id}`)).on("postgres_changes", {
     event: "*", schema: "public", table: "vehicles"
   }, () => { void loadVehicles(); }).subscribe();
-  startVisibleRefresh(() => loadVehicles(), {
-    intervalMs: 60000,
-    visibilityMinAgeMs: 60000,
-    lastRefreshAt: () => vehicleListLastLoadedAt
-  });
+  const refreshIfStale = () => {
+    if (!document.hidden && Date.now() - vehicleListLastLoadedAt >= 60000) void loadVehicles();
+  };
+  vehicleRefreshTimer = window.setInterval(refreshIfStale, 60000);
+  vehicleVisibilityHandler = refreshIfStale;
+  document.addEventListener("visibilitychange", vehicleVisibilityHandler);
 }

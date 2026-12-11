@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 config.staging.local.js
+/dev/screens/
 node_modules/
 qa/QA_REFERENCE.md
 qa/QA_REPORT.md

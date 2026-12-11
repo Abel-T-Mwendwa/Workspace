@@ -22,7 +22,7 @@ function makeLineDialog() {
   lineDialog.id = "line-editor-dialog";
   lineDialog.className = "line-editor-dialog";
   lineDialog.innerHTML = `<div class="line-dialog-content">
-    <div class="section-heading"><h2 id="line-dialog-title"></h2><button type="button" class="icon-button" data-line-close aria-label="Close">×</button></div>
+    <div class="section-heading"><h2 id="line-dialog-title"></h2><button type="button" class="icon-button btn-ghost" data-line-close aria-label="Close">×</button></div>
     <div id="line-dialog-list" class="line-dialog-list"></div>
     <p id="line-dialog-message" class="form-message" role="alert"></p>
     <div class="dialog-actions" id="line-dialog-actions"></div>
@@ -62,7 +62,7 @@ function renderLineDialog() {
       input.addEventListener("input", () => { lineDialogState.lines[index] = input.value; });
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "quiet";
+      remove.className = "quiet btn-danger";
       remove.dataset.shortcutRemove = "";
       remove.textContent = "Remove line";
       remove.addEventListener("click", () => {
@@ -86,7 +86,7 @@ function renderLineDialog() {
   if (editable) {
     const add = document.createElement("button");
     add.type = "button";
-    add.className = "secondary";
+    add.className = "secondary btn-secondary";
     add.dataset.shortcutAdd = "";
     add.textContent = "Add line";
     add.addEventListener("click", () => {
@@ -96,12 +96,12 @@ function renderLineDialog() {
     });
     const discard = document.createElement("button");
     discard.type = "button";
-    discard.className = "quiet";
+    discard.className = "quiet btn-outline";
     discard.textContent = "Discard changes";
     discard.addEventListener("click", discardLineDialog);
     const save = document.createElement("button");
     save.type = "button";
-    save.className = "primary";
+    save.className = "primary btn-primary";
     save.dataset.shortcutSave = "";
     save.textContent = "Save changes";
     save.addEventListener("click", () => { void saveLineDialog(); });
@@ -109,7 +109,7 @@ function renderLineDialog() {
   } else {
     const close = document.createElement("button");
     close.type = "button";
-    close.className = "primary";
+    close.className = "primary btn-outline";
     close.textContent = "Close";
     close.addEventListener("click", closeLineDialog);
     actions.append(close);

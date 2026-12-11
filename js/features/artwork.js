@@ -1,5 +1,6 @@
 import { client } from "../core/supabase-client.js";
 import { startVisibleRefresh } from "../core/visible-refresh.js";
+import { uniqueChannelName, removeChannelSafely } from "../core/realtime-names.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
@@ -24,6 +25,15 @@ let allWorkNotes = [];
 let workNotesByRequest = new Map();
 let activeWorkNoteRequestId = null;
 let artworkRealtimeTimer = null;
+let artworkRefreshTimer = null;
+let artworkVisibilityHandler = null;
+let artworkChannel = null;
+let artworkPageCleanup = null;
+let artworkVisibleRefreshStop = null;
+let artworkLastPeriodicRefreshAt = 0;
+let artworkLastRealtimeEventAt = 0;
+let artworkLastFallbackRefreshAt = 0;
+let artworkChannelStatus = null;
 let artworkRefreshInFlight = false;
 let artworkRefreshQueued = false;
 let designerChangeTrigger = null;
@@ -33,6 +43,62 @@ let donePopoverTrigger = null;
 let assignmentNotifications = [];
 const SO_REFERENCE_PLACEHOLDER = "SO-N/A";
 let artworkDialogsInitialized = false;
+
+function beginArtworkLifecycle() {
+  if (artworkPageCleanup) artworkPageCleanup();
+  artworkLastRealtimeEventAt = 0;
+  artworkChannelStatus = null;
+  let active = true;
+  const controller = new AbortController();
+  const cleanup = () => {
+    active = false;
+    controller.abort();
+    if (artworkVisibleRefreshStop) artworkVisibleRefreshStop();
+    artworkVisibleRefreshStop = null;
+    window.clearTimeout(artworkRealtimeTimer);
+    artworkRealtimeTimer = null;
+    if (artworkRefreshTimer !== null) window.clearInterval(artworkRefreshTimer);
+    artworkRefreshTimer = null;
+    if (artworkVisibilityHandler) document.removeEventListener("visibilitychange", artworkVisibilityHandler);
+    artworkVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    if (artworkChannel) removeChannelSafely(client, artworkChannel);
+    artworkChannel = null;
+    closeDonePopover();
+    document.querySelector("#done-time-popover")?.remove();
+    document.querySelectorAll("#change-dialog, #sales-work-notes-dialog, #designer-change-dialog, #designer-work-notes-dialog, #admin-edit-dialog, #history-dialog")
+      .forEach((dialog) => { if (dialog.open) dialog.close(); });
+    document.body.style.overflow = designerBodyOverflow;
+    artworkDialogsInitialized = false;
+    if (artworkPageCleanup === cleanup) artworkPageCleanup = null;
+  };
+  artworkPageCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
+  return { isActive: () => active, signal: controller.signal };
+}
+
+function startArtworkRefresh() {
+  const refreshIfVisible = () => {
+    if (document.hidden || Date.now() - artworkLastPeriodicRefreshAt < 3 * 60 * 1000) return;
+    artworkLastPeriodicRefreshAt = Date.now();
+    void refreshArtworks();
+  };
+  const refreshIfRealtimeStale = () => {
+    if (document.visibilityState !== "visible") return;
+    if (!(artworkChannelStatus !== "SUBSCRIBED"
+      || Date.now() - Math.max(artworkLastRealtimeEventAt, artworkLastFallbackRefreshAt) > 10 * 60 * 1000)) return;
+    if (Date.now() - artworkLastPeriodicRefreshAt < 3 * 60 * 1000) return;
+    artworkLastPeriodicRefreshAt = Date.now();
+    artworkLastFallbackRefreshAt = Date.now();
+    void refreshArtworks();
+  };
+  artworkLastPeriodicRefreshAt = Date.now();
+  artworkRefreshTimer = window.setInterval(refreshIfRealtimeStale, 3 * 60 * 1000);
+  artworkVisibilityHandler = refreshIfVisible;
+  document.addEventListener("visibilitychange", artworkVisibilityHandler);
+}
 
 async function loadUsers() {
   users = await fetchProfiles();
@@ -141,7 +207,7 @@ function workNotePreviewMarkup(requestId, salesperson = false) {
   const unread = salesperson && latest?.author_role === "designer"
     ? '<span class="badge change" title="New designer note">New</span>' : "";
   const requestAttribute = salesperson ? "data-request-id" : "data-work-notes";
-  return `<button type="button" class="quiet work-note-preview" ${requestAttribute}="${escapeHtml(requestId)}" title="${escapeHtml(text || (salesperson ? "No note yet" : "Add note"))}">${escapeHtml(preview)}${unread}</button>`;
+  return `<button type="button" class="quiet work-note-preview btn-ghost" ${requestAttribute}="${escapeHtml(requestId)}" title="${escapeHtml(text || (salesperson ? "No note yet" : "Add note"))}">${escapeHtml(preview)}${unread}</button>`;
 }
 
 
@@ -258,12 +324,14 @@ function updateWorkNoteSaveButton(textarea, saveButton) {
 
 
 export async function initSales({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   await Promise.all([loadArtworks(), loadUsers()]);
   await loadWorkNotes();
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderSalesTallies();
   renderSales();
@@ -281,9 +349,11 @@ export async function initSales({ profile: currentProfile, page: currentPage }) 
   document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
   document.addEventListener("click", (event) => {
     if (donePopoverTrigger && !event.target.closest("#done-time-popover, .done-time-trigger")) closeDonePopover();
-  });
+  }, { signal: lifecycle.signal });
   subscribeToChanges();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  artworkVisibleRefreshStop = startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  startArtworkRefresh();
+  void loadedUsers;
 }
 
 
@@ -319,9 +389,9 @@ export function renderSales() {
     <td>${row.status === "Done" ? `<button type="button" class="badge done done-time-trigger" data-done-time="${escapeHtml(row.completed_at || "")}" aria-expanded="false" aria-label="Done status, show completion time">Done</button> <span title="Designer marked this done">✓</span>` : statusBadge(row.status)}</td>
     <td>${row.status === "Done" && row.completed_at ? escapeHtml(localDateTime(row.completed_at)) : "—"}</td>
     <td><div class="table-actions">
-      <button class="secondary" data-history="${escapeHtml(row.id)}">History</button>
-      <button class="secondary" data-change="${escapeHtml(row.id)}">Change</button>
-      <button class="quiet" data-edit="${escapeHtml(row.id)}" ${row.status !== "Requested" ? "disabled" : ""}>Edit</button>
+      <button class="secondary btn-outline btn-sm" data-history="${escapeHtml(row.id)}">History</button>
+      <button class="secondary btn-primary btn-sm" data-change="${escapeHtml(row.id)}">Change</button>
+      <button class="quiet btn-outline btn-sm" data-edit="${escapeHtml(row.id)}" ${row.status !== "Requested" ? "disabled" : ""}>Edit</button>
     </div></td></tr>`).join("");
   initializeScrollableTables(tbody.closest("table"));
   document.querySelector("#sales-empty").classList.toggle("hidden", rows.length > 0);
@@ -427,7 +497,7 @@ function requestFormMarkup(row = null) {
     <label class="wide">Additional information<textarea name="additional_info" rows="2">${escapeHtml(row?.additional_info)}</textarea></label>
     <label>Date needed<input name="date_needed" type="date" min="${today}" value="${escapeHtml(row?.date_needed || "")}" required></label>
     <label>Designer preferred<select name="preferred_designer"><option value="">Any</option>${designers}</select></label>
-  </div><div class="form-actions"><button type="button" class="quiet" id="discard-request">Discard</button><button class="primary" type="submit">${editing ? "Save changes" : "Save request"}</button></div></form>`;
+  </div><div class="form-actions"><button type="button" class="quiet btn-outline" id="discard-request">Discard</button><button class="primary btn-primary" type="submit">${editing ? "Save changes" : "Save request"}</button></div></form>`;
 }
 
 
@@ -544,12 +614,14 @@ async function showHistory(artworkId) {
 
 
 export async function initDesigner({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   await Promise.all([loadUsers(), loadArtworks(), loadAssignmentNotifications()]);
   await loadWorkNotes();
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderDesignerTallies();
   document.querySelector("#designer-period").addEventListener("change", () => { void renderDesignerTallies(); });
@@ -599,7 +671,7 @@ export async function initDesigner({ profile: currentProfile, page: currentPage 
     renderDesigner();
   });
   subscribeToChanges();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  startArtworkRefresh();
 }
 
 
@@ -695,19 +767,19 @@ export async function renderDesigner() {
       const claimed = row.assigned_designer === profile.id && row.status === "In progress";
       const canStart = row.status !== "Done" && row.status !== "In progress"
         && (row.assigned_designer === null || row.assigned_designer === profile.id);
-      return `<tr data-entry-id="${escapeHtml(row.id)}"><td><strong>${escapeHtml(row.ref_no)}</strong><br>${escapeHtml(row.client_name)}</td>
-        <td>${escapeHtml(artworkReferenceLabel(row))}</td><td>${localDate(row.date_needed)}</td><td>${escapeHtml(profileName(row.created_by))}</td>
-        <td><div class="designer-line-fields">${lineFieldMarkup("product", row.product, { mode: "view" })}${brandingFieldMarkup(row.branding_details, { mode: "view" })}</div>
+      return `<tr data-entry-id="${escapeHtml(row.id)}"><td class="col-ref"><strong>${escapeHtml(row.ref_no)}</strong><br>${escapeHtml(row.client_name)}</td>
+        <td class="col-reference">${escapeHtml(artworkReferenceLabel(row))}</td><td class="col-date">${localDate(row.date_needed)}</td><td class="col-salesperson">${escapeHtml(profileName(row.created_by))}</td>
+        <td class="col-details"><div class="designer-line-fields">${lineFieldMarkup("product", row.product, { mode: "view" })}${brandingFieldMarkup(row.branding_details, { mode: "view" })}</div>
         <p>${otherDetails}</p></td>
-        <td>${statusBadge(row.status)}</td>
-        <td>${changes.length === 0 ? "—" : pendingChanges.length === 0
+        <td class="col-status">${statusBadge(row.status)}</td>
+        <td class="col-change-request">${changes.length === 0 ? "—" : pendingChanges.length === 0
           ? statusBadge("Change done")
-          : statusBadge("Change requested")}${changes.length && changeReadOnly ? `<small>Read-only · Assigned to ${escapeHtml(profileName(row.assigned_designer))}</small>` : ""}${pendingChanges.filter((change) => change.change_text?.trim()).map((change) => `<div class="change-item"><button type="button" class="designer-change-request" data-change-request title="Click to view" aria-haspopup="dialog">${escapeHtml(change.change_text)}</button><small>${escapeHtml(change.requested_by)} · ${localDate(change.requested_on)}</small></div>`).join("")}</td>
-        <td>${workNotePreviewMarkup(row.id)}</td>
-        <td>${escapeHtml(preferredDesignerName(row))}${assignedIds.has(row.id) ? '<br><span class="badge assignment-badge">New assignment</span>' : ""}</td>
-        <td><div class="table-actions">${canStart ? `<button class="primary" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
-        ${claimed && row.status !== "Done" ? `<button class="secondary" data-done="${escapeHtml(row.id)}">Done</button>` : ""}
-        <button class="secondary" data-history="${escapeHtml(row.id)}">History</button></div></td></tr>`;
+          : statusBadge("Change requested")}${changes.length && changeReadOnly ? `<small>Read-only · Assigned to ${escapeHtml(profileName(row.assigned_designer))}</small>` : ""}${pendingChanges.filter((change) => change.change_text?.trim()).map((change) => `<div class="change-item"><button type="button" class="designer-change-request btn-ghost" data-change-request title="Click to view" aria-haspopup="dialog">${escapeHtml(change.change_text)}</button><small>${escapeHtml(change.requested_by)} · ${localDate(change.requested_on)}</small></div>`).join("")}</td>
+        <td class="col-notes">${workNotePreviewMarkup(row.id)}</td>
+        <td class="col-designer">${escapeHtml(preferredDesignerName(row))}${assignedIds.has(row.id) ? '<br><span class="badge assignment-badge">New assignment</span>' : ""}</td>
+        <td class="col-actions"><div class="table-actions">${canStart ? `<button class="primary btn-primary btn-sm" data-start="${escapeHtml(row.id)}">Start</button>` : ""}
+        ${claimed && row.status !== "Done" ? `<button class="secondary btn-primary btn-sm" data-done="${escapeHtml(row.id)}">Done</button>` : ""}
+        <button class="secondary btn-outline btn-sm" data-history="${escapeHtml(row.id)}">History</button></div></td></tr>`;
     }).join("");
     initializeScrollableTables(tbody.closest("table"));
     const emptyState = document.querySelector("#designer-empty");
@@ -747,7 +819,7 @@ async function updateArtwork(id, values, button, success) {
 
 
 function subscribeToChanges() {
-  const channel = client.channel(`artwork-${profile.id}`).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, () => {
+  artworkChannel = client.channel(uniqueChannelName(`artwork-${profile.id}`)).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, () => {
     scheduleArtworkRealtimeRefresh();
   }).on("postgres_changes", { event: "*", schema: "public", table: "artwork_changes" }, () => {
     scheduleArtworkRealtimeRefresh();
@@ -755,15 +827,19 @@ function subscribeToChanges() {
     scheduleArtworkRealtimeRefresh();
   });
   if (page === "designer.html") {
-    channel.on("postgres_changes", { event: "*", schema: "public", table: "designer_notifications" }, () => {
+    artworkChannel.on("postgres_changes", { event: "*", schema: "public", table: "designer_notifications" }, () => {
       scheduleArtworkRealtimeRefresh();
     });
   }
-  channel.subscribe();
+  artworkChannel.subscribe((status) => {
+    artworkChannelStatus = status;
+    if (status === "SUBSCRIBED") artworkLastRealtimeEventAt = Date.now();
+  });
 }
 
 
 function scheduleArtworkRealtimeRefresh() {
+  artworkLastRealtimeEventAt = Date.now();
   window.clearTimeout(artworkRealtimeTimer);
   artworkRealtimeTimer = window.setTimeout(() => {
     artworkRealtimeTimer = null;
@@ -825,11 +901,13 @@ async function refreshArtworks() {
 
 
 export async function initAdmin({ profile: currentProfile, page: currentPage }) {
+  const lifecycle = beginArtworkLifecycle();
   profile = currentProfile;
   page = currentPage;
   initArtworkDialogs();
   document.querySelector("#current-user").textContent = profile.full_name;
   await Promise.all([loadUsers(), loadArtworks()]);
+  if (!lifecycle.isActive()) return;
   bindSortableHeaders();
   renderAdmin();
   document.querySelector("#admin-period").addEventListener("change", renderAdminTallies);
@@ -847,8 +925,13 @@ export async function initAdmin({ profile: currentProfile, page: currentPage }) 
   });
   document.querySelector("#admin-delete").addEventListener("click", deleteArtwork);
   document.querySelectorAll("[data-close-dialog]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
-  client.channel(`admin-artwork-${profile.id}`).on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, scheduleArtworkRealtimeRefresh).subscribe();
-  startVisibleRefresh(refreshArtworks, { intervalMs: 3 * 60 * 1000 });
+  artworkChannel = client.channel(uniqueChannelName(`admin-artwork-${profile.id}`))
+    .on("postgres_changes", { event: "*", schema: "public", table: "artwork_requests" }, scheduleArtworkRealtimeRefresh)
+    .subscribe((status) => {
+      artworkChannelStatus = status;
+      if (status === "SUBSCRIBED") artworkLastRealtimeEventAt = Date.now();
+    });
+  startArtworkRefresh();
 }
 
 
@@ -890,11 +973,11 @@ export function renderAdminRows() {
   const tbody = document.querySelector("#admin-rows");
   if (!tbody) return;
   const rows = sortRows(filteredAdminRows());
-  tbody.innerHTML = rows.map((row) => `<tr data-entry-id="${escapeHtml(row.id)}"><td><strong>${escapeHtml(row.ref_no)}</strong></td><td>${escapeHtml(row.client_name)}</td><td>${escapeHtml(artworkReferenceLabel(row))}</td>
-    <td>${escapeHtml(profileName(row.created_by))}</td><td>${escapeHtml(preferredDesignerName(row))}</td><td>${escapeHtml(row.category)}</td>
-    <td>${lineFieldMarkup("product", row.product, { recordId: row.id, direct: true })}</td>
-    <td>${brandingFieldMarkup(row.branding_details, { recordId: row.id, direct: true })}</td>
-    <td>${localDate(row.created_at)}</td><td>${localDate(row.date_needed)}</td><td>${statusBadge(row.status)}</td><td><button class="secondary" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
+  tbody.innerHTML = rows.map((row) => `<tr data-entry-id="${escapeHtml(row.id)}"><td class="col-ref"><strong>${escapeHtml(row.ref_no)}</strong></td><td class="col-client">${escapeHtml(row.client_name)}</td><td class="col-reference">${escapeHtml(artworkReferenceLabel(row))}</td>
+    <td class="col-salesperson">${escapeHtml(profileName(row.created_by))}</td><td class="col-designer">${escapeHtml(preferredDesignerName(row))}</td><td class="col-category">${escapeHtml(row.category)}</td>
+    <td class="col-product">${lineFieldMarkup("product", row.product, { recordId: row.id, direct: true })}</td>
+    <td class="col-branding">${brandingFieldMarkup(row.branding_details, { recordId: row.id, direct: true })}</td>
+    <td class="col-date">${localDate(row.created_at)}</td><td class="col-date">${localDate(row.date_needed)}</td><td class="col-status">${statusBadge(row.status)}</td><td class="col-actions"><button class="secondary btn-outline btn-sm" data-admin-edit="${escapeHtml(row.id)}">Edit</button></td></tr>`).join("");
   initializeScrollableTables(tbody.closest("table"));
   document.querySelector("#admin-empty").classList.toggle("hidden", rows.length > 0);
   updateSortIndicators();
@@ -1048,4 +1131,8 @@ function exportCsv() {
 
 export function cancelArtworkRefresh() {
   window.clearTimeout(artworkRealtimeTimer);
+  if (artworkRefreshTimer !== null) window.clearInterval(artworkRefreshTimer);
+  artworkRefreshTimer = null;
+  if (artworkVisibilityHandler) document.removeEventListener("visibilitychange", artworkVisibilityHandler);
+  artworkVisibilityHandler = null;
 }

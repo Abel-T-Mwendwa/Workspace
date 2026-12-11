@@ -1,16 +1,55 @@
-window.APP_CONFIG = {
+const productionConfig = {
   supabaseUrl: "https://khfuyuybzcoujdksssrh.supabase.co",
   supabaseAnonKey: "sb_publishable_nU01uqUoxhqzInoPxxhXxw_Z-tGodto"
 };
 
-// Load the ignored staging override before the app scripts on local pages.
-if (["localhost", "127.0.0.1"].includes(window.location.hostname)) {
-  if (new URLSearchParams(window.location.search).get("workspace-config") === "staging") {
-    window.sessionStorage.setItem("workspace-config", "staging");
+const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+window.resolveWorkspaceConfig = function resolveWorkspaceConfig() {
+  const config = window.APP_CONFIG;
+  const missingConfig = !config
+    || typeof config.supabaseUrl !== "string"
+    || !config.supabaseUrl.trim()
+    || typeof config.supabaseAnonKey !== "string"
+    || !config.supabaseAnonKey.trim();
+  const errorMessage = missingConfig
+    ? "Staging config missing. Refusing to use production on localhost."
+    : config.supabaseUrl.includes("khfuyuybzcoujdksssrh")
+      ? "Localhost is pointed at production. Blocked."
+      : "";
+
+  if (errorMessage) {
+    window.APP_CONFIG = {};
+    window.APP_CONFIG_BLOCKED = true;
+    const showError = () => {
+      const error = document.createElement("div");
+      error.textContent = errorMessage;
+      error.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#fff;color:#8b1e1e;font:600 16px/1.5 sans-serif;text-align:center";
+      document.body.append(error);
+    };
+    if (document.body) showError();
+    else document.addEventListener("DOMContentLoaded", showError, { once: true });
+    return;
   }
-  if (window.sessionStorage.getItem("workspace-config") === "staging") {
-    document.write('<script src="config.staging.local.js"><\/script>');
-  }
+
+  window.APP_CONFIG_BLOCKED = false;
+  const badge = document.createElement("div");
+  badge.textContent = "STAGING";
+  badge.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483647;padding:4px 8px;border-radius:4px;background:#263b76;color:#fff;font:600 11px/1.2 sans-serif;letter-spacing:.08em";
+  const showBadge = () => document.body.append(badge);
+  if (document.body) showBadge();
+  else document.addEventListener("DOMContentLoaded", showBadge, { once: true });
+};
+
+if (isLocalhost) {
+  // Localhost always selects staging and never inherits production config.
+  window.APP_CONFIG = {};
+  window.APP_CONFIG_BLOCKED = true;
+  document.write('<script src="config.staging.local.js"><\/script>');
+  document.write('<script>window.resolveWorkspaceConfig();<\/script>');
+} else {
+  window.APP_CONFIG = productionConfig;
+  window.APP_CONFIG_BLOCKED = false;
 }
 
 window.createEgressDebugFetch = function createEgressDebugFetch() {

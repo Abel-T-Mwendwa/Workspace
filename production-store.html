@@ -1,33 +1,34 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Production store | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/polish.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="application-name" content="Workspace"><title>Production store | Promo Kings Workspace</title><link rel="icon" href="images/promo-kings-logo.svg"><link rel="stylesheet" href="css/styles.css?v=20261203"><script src="shell.js" defer></script></head>
 <body>
   <header id="app-header" class="topbar"></header>
+  <div id="app-content">
   <main class="page">
     <div class="page-heading"><div><p class="eyebrow">DELIVERY WORKSPACE</p><h1>Production store</h1><p class="muted">Enter goods that are ready for delivery.</p></div></div>
     <section class="panel"><div class="section-heading"><h2>My activity</h2><label class="inline-label">Period<select id="delivery-period"><option value="day">Day</option><option value="week">Week</option><option value="month">Month</option></select></label></div><div id="delivery-tallies" class="stats-grid"></div></section>
     <section class="panel" id="delivery-request-panel">
-      <div class="section-heading"><h2>New delivery request</h2><button type="button" class="secondary" id="delivery-form-toggle">New request</button></div>
+      <div class="section-heading"><h2>New delivery request</h2><button type="button" class="secondary btn-secondary" id="delivery-form-toggle">New request</button></div>
       <form id="delivery-request-form" class="request-form form-grid hidden">
         <label id="delivery-salesperson-field">Salesperson<select name="salesperson_id" required><option value="">Choose salesperson</option></select></label>
         <label>Client name<input name="client_name" maxlength="160"></label>
         <label>Contact name<input name="contact_name" maxlength="160"></label>
         <label>Contact number<input name="contact_number" type="text" inputmode="text" maxlength="32" placeholder="+254 700 000 000"></label>
         <div class="wide item-lines-field"><span>Item details</span><button type="button" class="line-field-box" id="delivery-items-open" aria-haspopup="dialog">Click to add item details</button><input type="hidden" name="items" value="[]"></div>
-        <div class="branding-mode-field" data-branding-multiselect><span id="delivery-branding-label">Mode of branding</span><div class="branding-picker-control" data-branding-toggle tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="delivery-branding-label"><div class="branding-picker-chips" data-branding-chips><span class="branding-picker-placeholder">Select modes...</span></div><button type="button" class="branding-picker-clear" data-branding-clear aria-label="Clear all branding modes" hidden>×</button><span class="branding-picker-chevron" aria-hidden="true">▾</span></div><input type="hidden" name="branding_modes" value=""><div class="branding-picker-options" data-branding-options role="group" aria-labelledby="delivery-branding-label" hidden></div></div>
+        <div class="branding-mode-field" data-branding-multiselect><span id="delivery-branding-label">Mode of branding</span><div class="branding-picker-control" data-branding-toggle tabindex="0" aria-expanded="false" aria-haspopup="listbox" aria-labelledby="delivery-branding-label"><div class="branding-picker-chips" data-branding-chips><span class="branding-picker-placeholder">Select modes...</span></div><button type="button" class="branding-picker-clear btn-ghost" data-branding-clear aria-label="Clear all branding modes" hidden>×</button><span class="branding-picker-chevron" aria-hidden="true">▾</span></div><input type="hidden" name="branding_modes" value=""><div class="branding-picker-options" data-branding-options role="group" aria-labelledby="delivery-branding-label" hidden></div></div>
         <label>Delivery time<select name="delivery_time"><option value="">Choose hourly slot</option></select></label>
         <label>Delivery date<input name="delivery_date" type="date"></label>
         <label class="wide">Special instruction<textarea name="special_instruction" rows="2" maxlength="1000"></textarea></label>
-        <div class="form-actions wide"><button type="reset" class="quiet">Clear</button><button type="submit" class="primary">Request</button></div>
+        <div class="form-actions wide"><button type="reset" class="quiet btn-ghost">Clear</button><button type="submit" class="primary btn-primary">Request</button></div>
       </form>
     </section>
     <section class="panel">
       <div class="section-heading"><h2>Delivery requests</h2></div>
       <div class="production-store-filters">
-        <div class="production-store-filter-row"><input id="delivery-search" placeholder="Search salesperson, SO number or client"><select id="production-salesperson-filter" aria-label="Filter by salesperson"><option value="">All salespeople</option></select><button type="button" class="secondary" id="production-filter-reset">Reset</button></div>
+        <div class="production-store-filter-row"><input id="delivery-search" placeholder="Search salesperson, SO number or client"><select id="production-salesperson-filter" aria-label="Filter by salesperson"><option value="">All salespeople</option></select><button type="button" class="secondary btn-outline" id="production-filter-reset">Reset</button></div>
         <div id="production-goods-chips" class="production-goods-chips" role="group" aria-label="Filter by goods status"></div>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>SO number</th><th>Client name</th><th>Item</th><th data-sort="delivery_schedule" data-sort-label="Deliveries date" tabindex="0">Deliveries date</th><th>Goods status</th><th>Production</th><th>Dispatch</th><th>Actions</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th class="col-so">SO number</th><th class="col-client">Client name</th><th class="col-items">Item</th><th class="col-date" data-sort="delivery_schedule" data-sort-label="Deliveries date" tabindex="0">Deliveries date</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th></tr></thead><tbody id="delivery-rows"></tbody></table></div>
       <p id="delivery-empty" class="empty-state hidden">No matching deliveries</p>
     </section>
   </main>
@@ -39,17 +40,17 @@
   </dialog>
   <dialog id="delivery-items-dialog" class="line-editor-dialog delivery-items-dialog">
     <div class="line-dialog-content">
-      <div class="section-heading"><h2>Item details</h2><button type="button" class="icon-button" data-items-close aria-label="Close">×</button></div>
+      <div class="section-heading"><h2>Item details</h2><button type="button" class="icon-button btn-ghost" data-items-close aria-label="Close">×</button></div>
       <div id="delivery-item-lines" class="line-dialog-list"></div>
       <p id="delivery-items-message" class="form-message" role="alert"></p>
-      <div class="dialog-actions"><button type="button" class="secondary" id="delivery-item-add" data-shortcut-add>Add line</button><button type="button" class="quiet" id="delivery-item-discard">Discard</button><button type="button" class="primary" id="delivery-item-save" data-shortcut-save>Save changes</button></div>
+      <div class="dialog-actions"><button type="button" class="secondary btn-secondary" id="delivery-item-add" data-shortcut-add>Add line</button><button type="button" class="quiet btn-outline" id="delivery-item-discard">Discard</button><button type="button" class="primary btn-primary" id="delivery-item-save" data-shortcut-save>Save changes</button></div>
     </div>
   </dialog>
   <dialog id="delivery-items-view-dialog" class="line-editor-dialog delivery-items-dialog">
     <div class="line-dialog-content">
-      <div class="section-heading"><h2>Items</h2><button type="button" class="icon-button" data-items-view-close aria-label="Close">×</button></div>
+      <div class="section-heading"><h2>Items</h2><button type="button" class="icon-button btn-ghost" data-items-view-close aria-label="Close">×</button></div>
       <div id="delivery-items-view-content" class="table-wrap"></div>
-      <div class="dialog-actions"><button type="button" class="primary" data-items-view-close>Close</button></div>
+      <div class="dialog-actions"><button type="button" class="primary btn-outline" data-items-view-close>Close</button></div>
     </div>
   </dialog>
   <dialog id="partial-release-dialog" class="line-editor-dialog delivery-items-dialog">
@@ -69,8 +70,9 @@
       <div class="dialog-actions"><button type="button" class="primary" data-release-history-close>Close</button></div>
     </div>
   </dialog>
-  <dialog id="delivery-view-dialog"><div class="section-heading"><h2>Delivery details</h2><button type="button" class="icon-button" data-delivery-view-close aria-label="Close">×</button></div><div id="delivery-view-content"></div></dialog>
+  <dialog id="delivery-view-dialog"><div class="section-heading"><h2>Delivery details</h2><button type="button" class="icon-button btn-ghost" data-delivery-view-close aria-label="Close">×</button></div><div id="delivery-view-content"></div></dialog>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  </div>
   <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="js/app.js"></script>
 </body>
 </html>

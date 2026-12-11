@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button style guide | Promo Kings Workspace</title>
+  <link rel="stylesheet" href="../css/styles.css?v=20261128">
+  <style>
+    body { min-width: 320px; }
+    .guide { width: min(1440px, 100%); margin: 0 auto; padding: 28px 20px 56px; }
+    .guide-header { margin-bottom: 24px; }
+    .guide-header h1 { margin: 0 0 8px; }
+    .guide-header p { margin: 0; color: var(--muted-foreground); }
+    .guide-section { margin: 20px 0; }
+    .guide-section > h2 { margin: 0 0 12px; font-size: 18px; }
+    .guide-card { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
+    .guide-variant { padding: 14px 0; border-top: 1px solid var(--border); }
+    .guide-variant:first-child { border-top: 0; padding-top: 0; }
+    .guide-variant h3 { margin: 0 0 8px; font-size: 14px; }
+    .guide-size { margin: 10px 0; }
+    .guide-size-label { display: block; margin-bottom: 6px; color: var(--muted-foreground); font-size: 12px; }
+    .guide-states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .guide-state { min-width: 0; }
+    .guide-state-label { display: block; margin-bottom: 4px; color: var(--muted-foreground); font-size: 11px; }
+    .guide-state button { width: 100%; min-width: 0; white-space: normal; }
+    .guide-active:not(:disabled) { box-shadow: inset 0 0 0 1px currentColor; }
+    .guide-focus { outline: 2px solid var(--ring); outline-offset: 2px; box-shadow: none; }
+    .guide-hover.btn-primary:not(:disabled) { background: var(--success-strong); border-color: var(--success-strong); }
+    .guide-hover.btn-secondary:not(:disabled) { background: var(--border); border-color: var(--muted-foreground); }
+    .guide-hover.btn-outline:not(:disabled) { background: var(--muted-bg); border-color: var(--muted-foreground); }
+    .guide-hover.btn-ghost:not(:disabled) { background: var(--muted-bg); border-color: transparent; }
+    .guide-hover.btn-danger:not(:disabled) { background: var(--danger-strong); border-color: var(--danger-strong); }
+    .guide-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .guide-card .status-board-stage-tabs { min-width: 0; max-width: 100%; overflow-x: auto; }
+    .guide-table-wrap { overflow-x: auto; }
+    .guide-table { min-width: 620px; }
+    .guide-table .table-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .guide-table .table-actions button { min-width: 80px; }
+    .guide-dialog { display: block; position: static; width: 100%; max-width: none; margin: 0; opacity: 1; transform: none; }
+    .guide-dialog[open] { opacity: 1; transform: none; }
+    .guide-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .guide-input-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .guide-input-row input { flex: 1 1 220px; }
+    @media (max-width: 600px) {
+      .guide { padding: 20px 12px 40px; }
+      .guide-card { padding: 14px; }
+      .guide-states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-extras { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#"><span>PK</span><strong>Button style guide</strong></a>
+    <div class="top-actions">
+      <button type="button" class="btn btn-ghost">Open changes</button>
+      <button type="button" class="btn btn-ghost">Notifications</button>
+      <button type="button" class="btn btn-ghost">Log out</button>
+    </div>
+  </header>
+  <main class="guide">
+    <header class="guide-header">
+      <h1>Button inventory and state previews</h1>
+      <p>Five role variants with state previews, followed by examples used in the app’s toolbar, table rows, dialog footer, and topbar.</p>
+    </header>
+    <section class="guide-section">
+      <h2>Variants on white</h2>
+      <div class="guide-card" id="guide-current"></div>
+    </section>
+    <section class="guide-section">
+      <h2>Toolbar example</h2>
+      <div class="panel guide-toolbar">
+        <button type="button" class="btn btn-primary">New request</button>
+        <button type="button" class="btn btn-secondary">Filter</button>
+        <button type="button" class="btn btn-outline">Reset</button>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>Variants in a table row</h2>
+      <div class="table-wrap guide-table-wrap">
+        <table class="guide-table">
+          <thead><tr><th>Reference</th><th>Client</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody><tr><td>PK-2048</td><td>Example client</td><td><span class="badge requested">Requested</span></td>
+            <td><div class="table-actions"><button type="button" class="btn btn-outline btn-sm">View</button>
+              <button type="button" class="btn btn-outline btn-sm">Edit</button><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>Variants in a dialog footer</h2>
+      <dialog class="guide-dialog" open>
+        <div class="section-heading"><h3>Example dialog</h3></div>
+        <p class="muted">Dialog content and footer action examples.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-outline">Discard changes</button>
+          <button type="button" class="btn btn-secondary">Add line</button>
+          <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+      </dialog>
+    </section>
+    <section class="guide-section">
+      <h2>Badge and input reference</h2>
+      <div class="guide-extras">
+        <div class="guide-card">
+          <h3>Badges</h3>
+          <div class="guide-context-row">
+            <span class="badge">Requested</span><span class="badge progress">In progress</span>
+            <span class="badge done">Done</span><span class="badge change">Change requested</span>
+          </div>
+          <h3>Badge variants</h3>
+          <div class="guide-context-row">
+            <span class="badge badge-success">Success</span><span class="badge badge-warning">Warning</span>
+            <span class="badge badge-danger">Danger</span><span class="badge badge-info">Info</span>
+            <span class="badge badge-primary">Primary</span><span class="badge badge-neutral">Neutral</span>
+          </div>
+          <h3>Orange tokens</h3>
+          <div class="guide-context-row">
+            <span class="badge" style="border-color:var(--orange);background:var(--orange);color:#fff">--orange</span>
+            <span class="badge" style="border-color:var(--orange-soft);background:var(--orange-soft);color:var(--warning-strong)">--orange-soft</span>
+          </div>
+          <h3>Status board pills</h3>
+          <div class="guide-context-row">
+            <span class="status-board-status status-board-status-green">Ready</span>
+            <span class="status-board-status status-board-status-red">Declined</span>
+            <span class="status-board-status status-board-status-orange">Due today</span>
+            <span class="status-board-status status-board-status-purple">In progress</span>
+            <span class="status-board-status status-board-status-blue">Assigned</span>
+            <span class="status-board-status status-board-status-teal">Dispatched</span>
+            <span class="status-board-status status-board-status-grey">Pending</span>
+          </div>
+          <h3>Status board stage tabs</h3>
+          <div class="status-board-stage-tabs" role="tablist" aria-label="Example stage filters">
+            <button type="button" class="status-board-stage-tab" data-stage="production_store" role="tab" aria-selected="true"><span class="status-board-stage-dot"></span>Store <span class="status-board-stage-count">5</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="salesperson" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Sales <span class="status-board-stage-count">3</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="production" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Production <span class="status-board-stage-count">2</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="dispatch" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Dispatch <span class="status-board-stage-count">1</span></button>
+            <button type="button" class="status-board-stage-tab" data-stage="delivered" role="tab" aria-selected="false"><span class="status-board-stage-dot"></span>Delivered <span class="status-board-stage-count">8</span></button>
+          </div>
+        </div>
+        <div class="guide-card">
+          <h3>Input</h3>
+          <div class="guide-input-row"><label for="guide-input">Search</label><input id="guide-input" placeholder="Reference or client"><button class="btn btn-ghost" type="button">Clear</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="guide-section">
+      <h2>Navigation tabs</h2>
+      <div class="guide-card">
+        <h3>Desktop stacked tabs</h3>
+        <nav class="portal-tabs" aria-label="Desktop navigation preview">
+          <a class="portal-tab active" href="#"><span class="portal-tab-icon" data-icon="home" aria-hidden="true"></span><span class="portal-tab-label">Home</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="artworks" aria-hidden="true"></span><span class="portal-tab-label">Artworks</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="users" aria-hidden="true"></span><span class="portal-tab-label">Users</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="deliveries" aria-hidden="true"></span><span class="portal-tab-label">Deliveries</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="route" aria-hidden="true"></span><span class="portal-tab-label">Route admin</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="vehicles" aria-hidden="true"></span><span class="portal-tab-label">Vehicles</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="production-store" aria-hidden="true"></span><span class="portal-tab-label">Production store</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="riders" aria-hidden="true"></span><span class="portal-tab-label">Riders</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="statusboard" aria-hidden="true"></span><span class="portal-tab-label">Status board</span></a>
+        </nav>
+        <h3>Mobile menu rows</h3>
+        <nav class="portal-tabs" aria-label="Mobile navigation preview" style="display:flex;position:static;width:280px;margin:0;padding:8px;flex-direction:column;align-items:stretch;">
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="home" aria-hidden="true"></span><span class="portal-tab-label">Home</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="deliveries" aria-hidden="true"></span><span class="portal-tab-label">Deliveries</span></a>
+          <a class="portal-tab" href="#"><span class="portal-tab-icon" data-icon="route" aria-hidden="true"></span><span class="portal-tab-label">Route admin</span></a>
+        </nav>
+      </div>
+    </section>
+    <section class="guide-section fixture-password-states">
+      <h2>Password toggle — hidden and shown states</h2>
+      <div class="login-card">
+        <h1>Workspace</h1>
+        <p class="muted">Password visibility preview</p>
+        <form>
+          <label>Hidden password
+            <div class="password-toggle-field"><input type="password" value="example-password" readonly>
+              <button type="button" class="password-toggle btn-ghost" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a15.8 15.8 0 01-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 004.1-.8"/></svg></button>
+            </div>
+          </label>
+          <label>Shown password
+            <div class="password-toggle-field"><input type="text" value="example-password" readonly>
+              <button type="button" class="password-toggle btn-ghost" aria-label="Hide password"><svg viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0112 5c6.4 0 10 7 10 7a15.8 15.8 0 01-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 004.1-.8"/></svg></button>
+            </div>
+          </label>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script>
+    const variants = [
+      { name: ".btn-primary", className: "btn btn-primary", label: "Save" },
+      { name: ".btn-secondary", className: "btn btn-secondary", label: "Add line" },
+      { name: ".btn-outline", className: "btn btn-outline", label: "Edit" },
+      { name: ".btn-ghost", className: "btn btn-ghost", label: "Clear" },
+      { name: ".btn-danger", className: "btn btn-danger", label: "Delete" }
+    ];
+    const states = [
+      ["Default", ""], ["Hover", "guide-hover"], ["Focus-visible", "guide-focus"],
+      ["Active", "guide-active"], ["Disabled", "guide-disabled"]
+    ];
+
+    function makeButton(variant, stateClass, small) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = variant.label;
+      if (variant.className) button.className = variant.className;
+      if (stateClass) button.classList.add(stateClass);
+      if (stateClass === "guide-disabled") button.disabled = true;
+      if (small) button.classList.add("btn-sm");
+      return button;
+    }
+
+    function makeStateGrid(variant, small) {
+      const size = document.createElement("div");
+      size.className = "guide-size";
+      const sizeLabel = document.createElement("span");
+      sizeLabel.className = "guide-size-label";
+      sizeLabel.textContent = small ? "Small preview" : "Default size";
+      const grid = document.createElement("div");
+      grid.className = "guide-states";
+      for (const [label, stateClass] of states) {
+        const cell = document.createElement("div");
+        cell.className = "guide-state";
+        const caption = document.createElement("span");
+        caption.className = "guide-state-label";
+        caption.textContent = label;
+        cell.append(caption, makeButton(variant, stateClass, small));
+        grid.append(cell);
+      }
+      size.append(sizeLabel, grid);
+      return size;
+    }
+
+    for (const variant of variants) {
+      const section = document.createElement("section");
+      section.className = "guide-variant";
+      const heading = document.createElement("h3");
+      heading.textContent = variant.note ? `${variant.name} — ${variant.note}` : variant.name;
+      section.append(heading, makeStateGrid(variant, false), makeStateGrid(variant, true));
+      document.querySelector("#guide-current").append(section);
+
+    }
+  </script>
+</body>
+</html>

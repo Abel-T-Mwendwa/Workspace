@@ -1,5 +1,5 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
+import { uniqueChannelName, removeChannelSafely } from "../core/realtime-names.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { initializeScrollableTables } from "../ui/scrollable-table.js";
@@ -41,6 +41,44 @@ const ROUTE_RIDER_FILTERS_KEY = "routeRiderFilters";
 let activeRiderJobCount = 0;
 const RIDER_PAGE_SIZE = 20;
 let routeScrollSyncing = false;
+let riderJobsChannels = [];
+let riderJobsRefreshTimer = null;
+let riderJobsVisibilityHandler = null;
+let riderJobsActiveCleanup = null;
+
+function beginRiderJobsLifecycle() {
+  if (riderJobsActiveCleanup) riderJobsActiveCleanup();
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    if (riderJobsRefreshTimer !== null) window.clearInterval(riderJobsRefreshTimer);
+    riderJobsRefreshTimer = null;
+    if (riderJobsVisibilityHandler) document.removeEventListener("visibilitychange", riderJobsVisibilityHandler);
+    riderJobsVisibilityHandler = null;
+    window.removeEventListener("resize", refreshRouteStickyScrollbar);
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    riderJobsChannels.forEach((channel) => removeChannelSafely(client, channel));
+    riderJobsChannels = [];
+    document.querySelectorAll(".mission-overlay").forEach((overlay) => overlay.remove());
+    const dialog = document.querySelector("#delivery-activity-dialog");
+    if (dialog?.open) dialog.close();
+    if (riderJobsActiveCleanup === cleanup) riderJobsActiveCleanup = null;
+  };
+  riderJobsActiveCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
+  return () => active;
+}
+
+function startRiderJobsRefresh(refresh) {
+  const refreshIfVisible = () => {
+    if (!document.hidden && Date.now() - riderJobsLastLoadedAt >= 60000) void refresh();
+  };
+  riderJobsRefreshTimer = window.setInterval(refreshIfVisible, 60000);
+  riderJobsVisibilityHandler = refreshIfVisible;
+  document.addEventListener("visibilitychange", riderJobsVisibilityHandler);
+}
 
 export function setRouteActivityRows(rows) {
   routeActivityRows = rows;
@@ -341,8 +379,8 @@ function riderAssignmentControls(row) {
   return `<div class="rider-assignment-control"><select data-rider-choice="${escapeHtml(row.id)}"><option value="">Choose rider</option>${riderOptions}</select>
     <select data-rider-slot="${escapeHtml(row.id)}"><option value="">Choose hourly slot</option>${slots}</select>
     ${editing
-      ? `<button type="button" class="primary" data-rider-edit-save="${escapeHtml(row.id)}">Save</button>`
-      : `<button type="button" class="primary" data-rider-assign="${escapeHtml(row.id)}">Assign</button>`}</div>`;
+      ? `<button type="button" class="primary btn-primary btn-sm" data-rider-edit-save="${escapeHtml(row.id)}">Save</button>`
+      : `<button type="button" class="primary btn-primary btn-sm" data-rider-assign="${escapeHtml(row.id)}">Assign</button>`}</div>`;
 }
 
 function renderRouteRiderChips() {
@@ -412,7 +450,7 @@ function renderRouteActivityRows(rows) {
     const salesperson = requesterNames.get(row.created_by) || "Salesperson";
     const riderTime = `${escapeHtml(riderSlotText(row))}${multiDay && row.scheduled_date
       ? `<br><small>${escapeHtml(row.scheduled_date)}</small>` : ""}`;
-    return `<tr><td>${riderTime}</td><td>${escapeHtml(salesperson)}</td><td>${escapeHtml(row.client_name || "—")}<br><small>${escapeHtml(row.contact_name || "—")} · ${escapeHtml(row.contact_number || "—")}</small></td><td>${escapeHtml(row.address || "—")}<br><small>${escapeHtml(row.details || "")}</small></td><td>${escapeHtml(riderName(row))}</td><td>${escapeHtml(row.status)}</td></tr>`;
+    return `<tr><td class="col-time">${riderTime}</td><td class="col-salesperson">${escapeHtml(salesperson)}</td><td class="col-client">${escapeHtml(row.client_name || "—")}<br><small>${escapeHtml(row.contact_name || "—")} · ${escapeHtml(row.contact_number || "—")}</small></td><td class="col-address">${escapeHtml(row.address || "—")}<br><small>${escapeHtml(row.details || "")}</small></td><td class="col-rider">${escapeHtml(riderName(row))}</td><td class="col-status">${escapeHtml(row.status)}</td></tr>`;
   }).join("");
 }
 
@@ -473,21 +511,21 @@ function renderRiderJobs() {
   const markup = (rows, canAssign) => rows.map((row) => {
     const editing = canAssign && routeEditingJobId === row.id;
     return `<tr data-entry-id="${escapeHtml(row.id)}">${canAssign
-    ? `<td class="col-sr-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`
-    : `<td><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`}
-    ${canAssign ? `<td>${escapeHtml(requesterNames.get(row.created_by) || "Salesperson")}</td>` : ""}
-    <td>${escapeHtml(row.client_name)}<br><small>${escapeHtml(row.contact_name)} · ${escapeHtml(row.contact_number)}</small></td>
-    <td>${escapeHtml(row.address)}<br><small>${escapeHtml(row.details)}</small></td><td>${escapeHtml(row.job_type)}</td>
-    <td>${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</td>
-    ${canAssign ? `<td>${escapeHtml(localDateTime(row.created_at))}</td>` : ""}
-    <td>${canAssign ? riderAssignmentControls(row) : escapeHtml(row.assigned_rider ? riderUsers.find((user) => user.id === row.assigned_rider)?.full_name || "Assigned rider" : "Not assigned yet")}</td><td>${escapeHtml(riderSlotText(row))}</td>
-    <td>${escapeHtml(row.status)}${row.decline_reason ? `<br><small>${escapeHtml(localDateTime(row.declined_at))} · ${escapeHtml(row.decline_reason)}</small>` : ""}${row.started_at ? `<br><small>Started ${escapeHtml(localDateTime(row.started_at))}</small>` : ""}${row.finished_at ? `<br><small>Finished ${escapeHtml(localDateTime(row.finished_at))}</small>` : ""}</td>
-    ${canAssign ? `<td>${editing
-      ? `<div class="route-row-actions"><button type="button" class="quiet" data-rider-edit-cancel="${escapeHtml(row.id)}">Cancel</button></div><small data-rider-edit-error="${escapeHtml(row.id)}" role="alert">${escapeHtml(routeEditError)}</small>`
+    ? `<td class="col-ref col-sr-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`
+    : `<td class="col-ref"><strong>${escapeHtml(row.sr)} · ${escapeHtml(row.ref_no)}</strong></td>`}
+    ${canAssign ? `<td class="col-salesperson">${escapeHtml(requesterNames.get(row.created_by) || "Salesperson")}</td>` : ""}
+    <td class="col-client">${escapeHtml(row.client_name)}<br><small>${escapeHtml(row.contact_name)} · ${escapeHtml(row.contact_number)}</small></td>
+    <td class="col-address">${escapeHtml(row.address)}<br><small>${escapeHtml(row.details)}</small></td><td class="col-type">${escapeHtml(row.job_type)}</td>
+    <td class="col-expected">${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</td>
+    ${canAssign ? `<td class="col-requested">${escapeHtml(localDateTime(row.created_at))}</td>` : ""}
+    <td class="col-rider">${canAssign ? riderAssignmentControls(row) : escapeHtml(row.assigned_rider ? riderUsers.find((user) => user.id === row.assigned_rider)?.full_name || "Assigned rider" : "Not assigned yet")}</td><td class="col-time">${escapeHtml(riderSlotText(row))}</td>
+    <td class="col-status">${escapeHtml(row.status)}${row.decline_reason ? `<br><small>${escapeHtml(localDateTime(row.declined_at))} · ${escapeHtml(row.decline_reason)}</small>` : ""}${row.started_at ? `<br><small>Started ${escapeHtml(localDateTime(row.started_at))}</small>` : ""}${row.finished_at ? `<br><small>Finished ${escapeHtml(localDateTime(row.finished_at))}</small>` : ""}</td>
+    ${canAssign ? `<td class="col-actions">${editing
+      ? `<div class="route-row-actions"><button type="button" class="quiet btn-outline btn-sm" data-rider-edit-cancel="${escapeHtml(row.id)}">Cancel</button></div><small data-rider-edit-error="${escapeHtml(row.id)}" role="alert">${escapeHtml(routeEditError)}</small>`
       : !row.assigned_rider && row.status === "Not started"
-      ? `<div class="route-row-actions"><button type="button" class="danger" data-rider-decline="${escapeHtml(row.id)}">Decline</button></div>`
+      ? `<div class="route-row-actions"><button type="button" class="danger btn-danger btn-sm" data-rider-decline="${escapeHtml(row.id)}">Decline</button></div>`
       : row.assigned_rider && row.status !== "Deleted"
-        ? `<div class="route-row-actions">${["Started", "In progress"].includes(row.status) ? `<button type="button" class="secondary" data-rider-edit="${escapeHtml(row.id)}">Edit</button>` : ""}<button type="button" class="danger" data-rider-delete="${escapeHtml(row.id)}"${row.started_at || ["In progress", "Finished"].includes(row.status) ? ' disabled title="Rider has already started this entry"' : ""}>Delete</button></div>`
+        ? `<div class="route-row-actions">${["Started", "In progress"].includes(row.status) ? `<button type="button" class="secondary btn-outline btn-sm" data-rider-edit="${escapeHtml(row.id)}">Edit</button>` : ""}<button type="button" class="danger btn-danger btn-sm" data-rider-delete="${escapeHtml(row.id)}"${row.started_at || ["In progress", "Finished"].includes(row.status) ? ' disabled title="Rider has already started this entry"' : ""}>Delete</button></div>`
         : "—"}</td>` : ""}</tr>`;
   }).join("");
   if (routeView) {
@@ -525,7 +563,7 @@ function renderRiderJobs() {
         empty.append(document.createElement("br"), document.createTextNode(`${count} in ${statusAlternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           routeStatusChipFilter = statusAlternative.value;
@@ -539,7 +577,7 @@ function renderRiderJobs() {
         empty.append(document.createElement("br"), document.createTextNode(`${count} in ${riderAlternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           routeRiderChipFilter = riderAlternative.value;
@@ -828,6 +866,7 @@ async function updateRiderJob(id, values, button) {
 }
 
 export async function initRiders({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginRiderJobsLifecycle();
   profile = currentProfile;
   page = currentPage;
   const requestPanel = document.querySelector("#rider-request-panel");
@@ -837,12 +876,15 @@ export async function initRiders({ profile: currentProfile, page: currentPage })
   document.querySelector("#route-admin-panel").classList.toggle("hidden", !routeAdmin);
   document.querySelector("#riders-list-panel").classList.toggle("hidden", !canRequest || page === "route-admin.html");
   await loadRiderUsers();
+  if (!isActive()) return;
   if (routeAdmin) {
     initializeRouteStickyScrollbar();
     const { data: requesters, error: requestersError } = await client.from("profiles").select("id,full_name").eq("active", true);
+    if (!isActive()) return;
     if (requestersError) throw requestersError;
     requesterNames = new Map((requesters || []).map((user) => [user.id, user.full_name]));
     await initializeRouteRiderFilters();
+    if (!isActive()) return;
   }
   if (routeAdmin) {
     const tiles = document.querySelector("#route-tallies");
@@ -952,11 +994,12 @@ export async function initRiders({ profile: currentProfile, page: currentPage })
     document.querySelector("#sales-rider-filter").addEventListener("change", renderRiderJobs);
   }
   await loadRiderJobs(true);
+  if (!isActive()) return;
   document.querySelector("#sales-rider-more")?.addEventListener("click", () => { void loadRiderJobs(false); });
-  client.channel(`rider-jobs-${profile.id}`).on("postgres_changes", {
+  riderJobsChannels.push(client.channel(uniqueChannelName(`rider-jobs-${profile.id}`)).on("postgres_changes", {
     event: "*", schema: "public", table: "rider_jobs"
-  }, () => { void loadRiderJobs(true); if (routeAdmin) document.querySelector("#route-period").dispatchEvent(new Event("change")); }).subscribe();
-  startVisibleRefresh(async () => {
+  }, () => { void loadRiderJobs(true); if (routeAdmin) document.querySelector("#route-period").dispatchEvent(new Event("change")); }).subscribe());
+  startRiderJobsRefresh(async () => {
     if (routeAdmin) {
       await loadRiderUsers();
       const activeRiderIds = new Set(riderUsers.filter((rider) => rider.active).map((rider) => rider.id));
@@ -1009,8 +1052,8 @@ function renderMyJobs() {
       <div><dt>Address</dt><dd>${escapeHtml(row.address)}</dd></div><div><dt>Type / details</dt><dd>${escapeHtml(row.job_type)} · ${escapeHtml(row.details)}</dd></div>
       <div><dt>Expected</dt><dd>${escapeHtml(riderExpectedTime(row))} · ${escapeHtml(row.scheduled_date)}</dd></div>
       <div><dt>Rider time</dt><dd>${escapeHtml(riderSlotText(row))}</dd></div></dl>
-    <div class="table-actions">${profile.role === "rider" && row.status === "Started" ? `<button class="primary" data-rider-start="${escapeHtml(row.id)}" ${inProgress ? "disabled" : ""}>Start</button>` : ""}
-      ${profile.role === "rider" && row.status === "In progress" ? `<button class="primary" data-rider-finish="${escapeHtml(row.id)}">Finish</button>` : ""}</div></article>`).join("");
+    <div class="table-actions">${profile.role === "rider" && row.status === "Started" ? `<button class="primary btn-primary btn-sm" data-rider-start="${escapeHtml(row.id)}" ${inProgress ? "disabled" : ""}>Start</button>` : ""}
+      ${profile.role === "rider" && row.status === "In progress" ? `<button class="primary btn-primary btn-sm" data-rider-finish="${escapeHtml(row.id)}">Finish</button>` : ""}</div></article>`).join("");
   document.querySelector("#my-jobs-loading").classList.add("hidden");
   document.querySelector("#my-jobs-error").classList.add("hidden");
   document.querySelector("#my-jobs-empty").classList.toggle("hidden", filtered.length > 0);
@@ -1023,6 +1066,7 @@ function renderMyJobs() {
 }
 
 export async function initMyJobs({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginRiderJobsLifecycle();
   profile = currentProfile;
   page = currentPage;
   const tiles = document.querySelector("#jobs-tallies");
@@ -1163,18 +1207,15 @@ export async function initMyJobs({ profile: currentProfile, page: currentPage })
   filterInput.addEventListener("change", () => { void loadRiderJobs(true); });
   document.querySelector("#my-jobs-more").addEventListener("click", () => { void loadRiderJobs(false); });
   document.querySelector("#my-jobs-retry").addEventListener("click", () => { void loadRiderJobs(true); });
-  client.channel(`my-rider-jobs-${profile.id}`).on("postgres_changes", {
+  riderJobsChannels.push(client.channel(uniqueChannelName(`my-rider-jobs-${profile.id}`)).on("postgres_changes", {
     event: "*", schema: "public", table: "rider_jobs", filter: `assigned_rider=eq.${profile.id}`
   }, () => {
     void loadRiderJobs(true);
     periodSelect.dispatchEvent(new Event("change"));
-  }).subscribe();
+  }).subscribe());
   await loadRiderJobs(true);
-  startVisibleRefresh(() => loadRiderJobs(true), {
-    intervalMs: 60000,
-    visibilityMinAgeMs: 60000,
-    lastRefreshAt: () => riderJobsLastLoadedAt
-  });
+  if (!isActive()) return;
+  startRiderJobsRefresh(() => loadRiderJobs(true));
   const openId = new URLSearchParams(location.search).get("open");
   if (openId && !riderJobRows.some((row) => row.id === openId)) {
     const { data, error } = await client.from("rider_jobs").select("id,sr,ref_no,created_at,created_by,client_name,contact_name,contact_number,address,job_type,details,expected_time,scheduled_date,assigned_rider,rider_time,rider_time_end,status,decline_reason,declined_at,assigned_at,started_at,finished_at")

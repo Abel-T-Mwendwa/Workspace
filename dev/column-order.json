@@ -1,0 +1,611 @@
+{
+  "delivery_salesperson": [
+    {
+      "label": "SR",
+      "classes": [
+        "col-ref"
+      ]
+    },
+    {
+      "label": "Delivery date",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Client/contact",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Delivery address",
+      "classes": [
+        "col-address"
+      ]
+    },
+    {
+      "label": "SO number",
+      "classes": [
+        "col-so"
+      ]
+    },
+    {
+      "label": "Items",
+      "classes": [
+        "col-items"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Branding",
+      "classes": [
+        "col-branding"
+      ]
+    },
+    {
+      "label": "Goods status",
+      "classes": [
+        "col-goods-status"
+      ]
+    },
+    {
+      "label": "Production",
+      "classes": [
+        "col-production"
+      ]
+    },
+    {
+      "label": "Dispatch",
+      "classes": [
+        "col-dispatch"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "delivery_admin_dispatch": [
+    {
+      "label": "SR",
+      "classes": [
+        "col-ref"
+      ]
+    },
+    {
+      "label": "Delivery date",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Client/contact",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Delivery address",
+      "classes": [
+        "col-address"
+      ]
+    },
+    {
+      "label": "SO number",
+      "classes": [
+        "col-so"
+      ]
+    },
+    {
+      "label": "Items",
+      "classes": [
+        "col-items"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Goods status",
+      "classes": [
+        "col-goods-status"
+      ]
+    },
+    {
+      "label": "Production",
+      "classes": [
+        "col-production"
+      ]
+    },
+    {
+      "label": "Dispatch",
+      "classes": [
+        "col-dispatch"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "delivery_production_operational": [
+    {
+      "label": "Delivery date",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Client name",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Delivery address",
+      "classes": [
+        "col-address"
+      ]
+    },
+    {
+      "label": "SO number",
+      "classes": [
+        "col-so"
+      ]
+    },
+    {
+      "label": "Items",
+      "classes": [
+        "col-items"
+      ]
+    },
+    {
+      "label": "Branding",
+      "classes": [
+        "col-branding"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Goods status",
+      "classes": [
+        "col-goods-status"
+      ]
+    },
+    {
+      "label": "Production",
+      "classes": [
+        "col-production"
+      ]
+    },
+    {
+      "label": "Dispatch",
+      "classes": [
+        "col-dispatch"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "production_store": [
+    {
+      "label": "SO number",
+      "classes": [
+        "col-so"
+      ]
+    },
+    {
+      "label": "Client name",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Item",
+      "classes": [
+        "col-items"
+      ]
+    },
+    {
+      "label": "Deliveries date",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Goods status",
+      "classes": [
+        "col-goods-status"
+      ]
+    },
+    {
+      "label": "Production",
+      "classes": [
+        "col-production"
+      ]
+    },
+    {
+      "label": "Dispatch",
+      "classes": [
+        "col-dispatch"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "route_admin": [
+    {
+      "label": "SR / Ref",
+      "classes": [
+        "col-ref",
+        "col-sr-ref"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Client / contact",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Address / details",
+      "classes": [
+        "col-address"
+      ]
+    },
+    {
+      "label": "Type",
+      "classes": [
+        "col-type"
+      ]
+    },
+    {
+      "label": "Expected",
+      "classes": [
+        "col-expected"
+      ]
+    },
+    {
+      "label": "Requested",
+      "classes": [
+        "col-requested"
+      ]
+    },
+    {
+      "label": "Rider",
+      "classes": [
+        "col-rider"
+      ]
+    },
+    {
+      "label": "Rider time",
+      "classes": [
+        "col-time"
+      ]
+    },
+    {
+      "label": "Status",
+      "classes": [
+        "col-status"
+      ]
+    },
+    {
+      "label": "Action",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "delivery_activity": [
+    {
+      "label": "Delivery date",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "SO",
+      "classes": [
+        "col-so"
+      ]
+    },
+    {
+      "label": "Client",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Items",
+      "classes": [
+        "col-items"
+      ]
+    },
+    {
+      "label": "Production",
+      "classes": [
+        "col-production"
+      ]
+    },
+    {
+      "label": "Dispatch",
+      "classes": [
+        "col-dispatch"
+      ]
+    }
+  ],
+  "route_activity": [
+    {
+      "label": "Rider time",
+      "classes": [
+        "col-time"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Client / Contact",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Address",
+      "classes": [
+        "col-address"
+      ]
+    },
+    {
+      "label": "Rider",
+      "classes": [
+        "col-rider"
+      ]
+    },
+    {
+      "label": "Status",
+      "classes": [
+        "col-status"
+      ]
+    }
+  ],
+  "designer": [
+    {
+      "label": "Ref / client",
+      "classes": [
+        "col-ref"
+      ]
+    },
+    {
+      "label": "Reference",
+      "classes": [
+        "col-reference"
+      ]
+    },
+    {
+      "label": "Needed",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Request details",
+      "classes": [
+        "col-details"
+      ]
+    },
+    {
+      "label": "Status",
+      "classes": [
+        "col-status"
+      ]
+    },
+    {
+      "label": "Change requested",
+      "classes": [
+        "col-change-request"
+      ]
+    },
+    {
+      "label": "Work notes / final file",
+      "classes": [
+        "col-notes"
+      ]
+    },
+    {
+      "label": "Designer preferred",
+      "classes": [
+        "col-designer"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "artwork_admin": [
+    {
+      "label": "Ref no",
+      "classes": [
+        "col-ref"
+      ]
+    },
+    {
+      "label": "Client",
+      "classes": [
+        "col-client"
+      ]
+    },
+    {
+      "label": "Reference",
+      "classes": [
+        "col-reference"
+      ]
+    },
+    {
+      "label": "Salesperson",
+      "classes": [
+        "col-salesperson"
+      ]
+    },
+    {
+      "label": "Designer preferred",
+      "classes": [
+        "col-designer"
+      ]
+    },
+    {
+      "label": "Category",
+      "classes": [
+        "col-category"
+      ]
+    },
+    {
+      "label": "Product",
+      "classes": [
+        "col-product"
+      ]
+    },
+    {
+      "label": "Branding",
+      "classes": [
+        "col-branding"
+      ]
+    },
+    {
+      "label": "Created",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Needed",
+      "classes": [
+        "col-date"
+      ]
+    },
+    {
+      "label": "Status",
+      "classes": [
+        "col-status"
+      ]
+    },
+    {
+      "label": "Manage",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "label": "Name",
+      "classes": [
+        "col-name"
+      ]
+    },
+    {
+      "label": "Username",
+      "classes": [
+        "col-username"
+      ]
+    },
+    {
+      "label": "Role",
+      "classes": [
+        "col-role"
+      ]
+    },
+    {
+      "label": "Production access",
+      "classes": [
+        "col-access"
+      ]
+    },
+    {
+      "label": "Dispatch access",
+      "classes": [
+        "col-access"
+      ]
+    },
+    {
+      "label": "Route admin access",
+      "classes": [
+        "col-access"
+      ]
+    },
+    {
+      "label": "Production store access",
+      "classes": [
+        "col-access"
+      ]
+    },
+    {
+      "label": "Rider request access",
+      "classes": [
+        "col-access"
+      ]
+    },
+    {
+      "label": "Active",
+      "classes": [
+        "col-active"
+      ]
+    },
+    {
+      "label": "Actions",
+      "classes": [
+        "col-actions"
+      ]
+    }
+  ]
+}

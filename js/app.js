@@ -1,7 +1,7 @@
 import { client } from "./core/supabase-client.js";
 import { bindLogoutHandlers, loadAuthContext, watchSignedOut } from "./core/auth.js";
 import { monitorSessionExpiry } from "./core/session.js";
-import { initPortal } from "./portal.js";
+import { canNavigateToPage, initHomePage, initPortal, updatePortalNavigation } from "./portal.js";
 import { initShortcuts } from "./ui/shortcuts.js";
 import { configureScrollableTables, initializeScrollableTables } from "./ui/scrollable-table.js";
 import { initVehicles } from "./pages/vehicles.js";
@@ -15,9 +15,21 @@ import { requirePasswordChange } from "./features/password-change.js";
 import { initDeliveries, openDeliveryFromDeepLink, renderDeliveryRows, initializeDeliveryStickyScrollbar, getDeliveryActivityPeriod } from "./features/deliveries.js";
 import { configureTableSort } from "./ui/table-sort.js";
 
-const historyDialog = document.querySelector("#history-dialog");
-historyDialog?.querySelector("[data-close-dialog]")?.addEventListener("click", () => historyDialog.close());
-const page = location.pathname.split("/").pop();
+document.querySelector("#app-content")?.classList.add("is-loading");
+document.body.setAttribute("aria-busy", "true");
+let pageReady = false;
+let bootstrapped = false;
+
+function markPageReady() {
+  if (pageReady) return;
+  pageReady = true;
+  const content = document.querySelector("#app-content");
+  if (!content?.classList.contains("is-navigating")) content?.classList.remove("is-loading");
+  document.body.classList.add("app-ready");
+  document.body.removeAttribute("aria-busy");
+}
+
+let page = location.pathname.split("/").pop();
 
 let session;
 let profile;
@@ -36,8 +48,6 @@ configureActivityPanel({
   getDeliveryPeriod: getDeliveryActivityPeriod,
   setRouteRows: setRouteActivityRows
 });
-configureTableSort({ page, rerender: rerenderSortedPage });
-
 let sessionExpiryTimer = null;
 
 function rerenderSortedPage() {
@@ -50,26 +60,18 @@ function rerenderSortedPage() {
 
 watchSignedOut();
 
-async function bootstrap() {
-  initializeScrollableTables();
+export async function initPage() {
+  if (!bootstrapped) throw new Error("The app shell has not finished starting.");
+  page = location.pathname.split("/").pop();
+  pageReady = false;
+  document.body.setAttribute("aria-busy", "true");
   try {
-    const auth = await loadAuthContext(page);
-    if (!auth) return;
-    session = auth.session;
-    profile = auth.profile;
-    sessionExpiryTimer = monitorSessionExpiry({
-      getSession: () => session,
-      onError: (error) => toast(error.message || "Could not end the expired session.", "error")
-    });
-    window.addEventListener("pagehide", () => {
-      if (sessionExpiryTimer !== null) window.clearInterval(sessionExpiryTimer);
-      cancelArtworkRefresh();
-      void client.removeAllChannels();
-    }, { once: true });
-    await initPortal(client, profile, page, toast);
-    bindLogoutHandlers();
-    await requirePasswordChange({ session, profile,
-      onSessionRefreshed: (next) => { session = next; } });
+    const historyDialog = document.querySelector("#history-dialog");
+    historyDialog?.querySelector("[data-close-dialog]")?.addEventListener("click", () => historyDialog.close());
+    initializeScrollableTables();
+    configureTableSort({ page, rerender: rerenderSortedPage });
+
+    if (page === "home.html") await initHomePage(client, profile, toast);
     if (page === "sales.html") await initSales({ profile, page });
     if (page === "designer.html") await initDesigner({ profile, page });
     if (page === "admin.html") await initAdmin({ profile, page });
@@ -91,8 +93,51 @@ async function bootstrap() {
       }
     }
   } catch (error) {
+    console.error("[app] page init failed", page, error);
     toast(error.message || "Could not load this page.", "error");
+  } finally {
+    markPageReady();
   }
 }
 
-bootstrap();
+window.workspaceApp = {
+  initPage,
+  canNavigateTo: canNavigateToPage,
+  updateNavigation: updatePortalNavigation
+};
+
+async function bootstrap() {
+  if (bootstrapped) return;
+  try {
+    initializeScrollableTables();
+    const auth = await loadAuthContext(page);
+    if (!auth) return;
+    session = auth.session;
+    profile = auth.profile;
+    bootstrapped = true;
+    sessionExpiryTimer = monitorSessionExpiry({
+      getSession: () => session,
+      onError: (error) => toast(error.message || "Could not end the expired session.", "error")
+    });
+    window.addEventListener("pagehide", () => {
+      if (sessionExpiryTimer !== null) window.clearInterval(sessionExpiryTimer);
+      cancelArtworkRefresh();
+      void client.removeAllChannels();
+    }, { once: true });
+    await initPortal(client, profile, page, toast);
+    bindLogoutHandlers();
+    const passwordChangePromise = requirePasswordChange({ session, profile,
+      onSessionRefreshed: (next) => { session = next; } });
+    const passwordChangeRequired = profile.password_change_required === true
+      || session.user?.user_metadata?.password_change_required === true;
+    if (passwordChangeRequired) await passwordChangePromise;
+    else passwordChangePromise.catch((error) => toast(error.message || "Could not verify your session.", "error"));
+    await initPage();
+  } catch (error) {
+    toast(error.message || "Could not load this page.", "error");
+  } finally {
+    markPageReady();
+  }
+}
+
+void bootstrap();

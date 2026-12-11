@@ -1,5 +1,5 @@
 import { client } from "../core/supabase-client.js";
-import { startVisibleRefresh } from "../core/visible-refresh.js";
+import { uniqueChannelName, removeChannelSafely } from "../core/realtime-names.js";
 import { toast } from "../ui/toast.js";
 import { setBusy } from "../ui/busy.js";
 import { bindEditorKeyboard } from "../ui/dialog-keyboard.js";
@@ -74,11 +74,61 @@ let deliveryDuplicateReturnFocus = null;
 let deliveryDuplicateAcknowledge = [];
 let deliveryClientDefaults = { client: "", contacts: [], addresses: [] };
 let deliveryClientSuggestionsTimer = null;
+let deliveryChannels = [];
+let deliveryRefreshTimer = null;
+let deliveryVisibilityHandler = null;
+let deliveryPageController = null;
+let deliveryLifecycleCleanup = null;
 let deliveryAutofilledContactName = "";
 let deliveryAutofilledContactNumber = "";
 let deliveryAutofilledAddressLines = new WeakSet();
 
 let deliveryActivityPeriod = { type: "day", date: "", dates: [], month: "" };
+
+function beginDeliveryLifecycle() {
+  if (!deliveryPageController || deliveryPageController.signal.aborted) {
+    deliveryPageController = new AbortController();
+  }
+  const controller = deliveryPageController;
+  let active = true;
+  const cleanup = () => {
+    active = false;
+    controller.abort();
+    if (deliveryPageController === controller) deliveryPageController = null;
+    window.clearTimeout(deliveryRealtimeTimer);
+    deliveryRealtimeTimer = null;
+    deliveryRealtimeIds.clear();
+    window.clearTimeout(deliveryClientSuggestionsTimer);
+    deliveryClientSuggestionsTimer = null;
+    if (deliveryRefreshTimer !== null) window.clearInterval(deliveryRefreshTimer);
+    deliveryRefreshTimer = null;
+    if (deliveryVisibilityHandler) document.removeEventListener("visibilitychange", deliveryVisibilityHandler);
+    deliveryVisibilityHandler = null;
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    deliveryChannels.forEach((channel) => removeChannelSafely(client, channel));
+    deliveryChannels = [];
+    if (deliveryDuplicateDialog) {
+      if (deliveryDuplicateDialog.open) deliveryDuplicateDialog.close();
+      deliveryDuplicateDialog.remove();
+      deliveryDuplicateDialog = null;
+    }
+    document.querySelectorAll("#urgent-deliveries-dialog, #delivery-activity-dialog, #delivery-edit-dialog, #delivery-items-dialog, #delivery-items-view-dialog, #delivery-view-dialog")
+      .forEach((dialog) => { if (dialog.open) dialog.close(); });
+    if (deliveryLifecycleCleanup === cleanup) deliveryLifecycleCleanup = null;
+  };
+  deliveryLifecycleCleanup = cleanup;
+  window.addEventListener("page:leave", cleanup, { once: true });
+  return () => active;
+}
+
+function getPageSignal() {
+  if (!deliveryPageController || deliveryPageController.signal.aborted) {
+    deliveryPageController = new AbortController();
+  }
+  return deliveryPageController.signal;
+}
+
 async function deliveryActivityRows(period, card) {
   const rows = [];
   const columns = "id,created_by,salesperson_id,client_name,items,delivery_date,production_status,dispatch_status,ready_at,dispatched_at";
@@ -108,7 +158,7 @@ function renderDeliveryActivityRows(rows) {
   return rows.map((row) => {
     const salesperson = deliverySalespersonName(row);
     const salesOrders = deliverySoNumbers(row).join(", ") || "-";
-    return `<tr><td>${escapeHtml(localDate(row.delivery_date) === "—" ? "-" : localDate(row.delivery_date))}</td><td>${escapeHtml(salesperson)}</td><td>${escapeHtml(salesOrders)}</td><td>${escapeHtml(row.client_name || "-")}</td><td>${escapeHtml(deliveryActivityItemText(row.items))}</td><td>${deliveryProductionStatusMarkup(row, "-")}</td><td>${deliveryDispatchStatusMarkup(row, "-")}</td></tr>`;
+    return `<tr><td class="col-date">${escapeHtml(localDate(row.delivery_date) === "—" ? "-" : localDate(row.delivery_date))}</td><td class="col-salesperson">${escapeHtml(salesperson)}</td><td class="col-so">${escapeHtml(salesOrders)}</td><td class="col-client">${escapeHtml(row.client_name || "-")}</td><td class="col-items">${escapeHtml(deliveryActivityItemText(row.items))}</td><td class="col-production">${deliveryProductionStatusMarkup(row, "-")}</td><td class="col-dispatch">${deliveryDispatchStatusMarkup(row, "-")}</td></tr>`;
   }).join("");
 }
 
@@ -172,7 +222,7 @@ function renderDeliveryPeriodCalendar(body, draft, viewMonth) {
   header.className = "delivery-period-calendar-heading";
   const previous = document.createElement("button");
   previous.type = "button";
-  previous.className = "quiet";
+  previous.className = "quiet btn-ghost";
   previous.dataset.calendarNav = "-1";
   previous.setAttribute("aria-label", "Previous month");
   previous.textContent = "‹";
@@ -182,7 +232,7 @@ function renderDeliveryPeriodCalendar(body, draft, viewMonth) {
   }).format(first);
   const next = document.createElement("button");
   next.type = "button";
-  next.className = "quiet";
+  next.className = "quiet btn-ghost";
   next.dataset.calendarNav = "1";
   next.setAttribute("aria-label", "Next month");
   next.textContent = "›";
@@ -339,13 +389,13 @@ function setupDeliveryPeriodPicker(onApply) {
   control.querySelector("#delivery-period-apply").addEventListener("click", apply);
   document.addEventListener("pointerdown", (event) => {
     if (!popover.hidden && !control.contains(event.target)) setOpen(false);
-  });
+  }, { signal: getPageSignal() });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !popover.hidden) {
       event.stopPropagation();
       setOpen(false);
     }
-  });
+  }, { signal: getPageSignal() });
 }
 
 
@@ -620,8 +670,8 @@ export function initializeDeliveryStickyScrollbar() {
       if (wrapper.scrollLeft !== scrollbar.scrollLeft) wrapper.scrollLeft = scrollbar.scrollLeft;
     }, { passive: true });
     wrapper.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true, signal: getPageSignal() });
+    window.addEventListener("scroll", update, { passive: true, signal: getPageSignal() });
   }
   update();
 }
@@ -708,7 +758,7 @@ function setDeliveryBrandingSelection(form, modes) {
     chip.textContent = mode;
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "branding-picker-chip-remove";
+    remove.className = "branding-picker-chip-remove btn-ghost";
     remove.setAttribute("aria-label", `Remove ${mode}`);
     remove.textContent = "×";
     remove.addEventListener("click", () => {
@@ -785,7 +835,7 @@ function setupDeliveryBrandingPicker(form) {
   });
   document.addEventListener("pointerdown", (event) => {
     if (!root.contains(event.target)) close();
-  });
+  }, { signal: getPageSignal() });
   setDeliveryBrandingSelection(form, []);
 }
 
@@ -936,7 +986,7 @@ function renderItemLineEditor() {
     row.append(issue);
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "danger";
+    remove.className = "danger btn-danger";
     remove.dataset.shortcutRemove = "";
     remove.textContent = "Remove";
     remove.disabled = Boolean(productionEditId && !productionEditCanChangeTotal);
@@ -994,7 +1044,7 @@ function renderDeliveryLineIssue(entries, note) {
     if (entry.can_view) {
       const more = document.createElement("button");
       more.type = "button";
-      more.className = "delivery-conflict-more";
+      more.className = "delivery-conflict-more btn-outline";
       more.textContent = "See more";
       more.addEventListener("click", () => showDeliveryConflictDialog([entry]));
       issue.append(more);
@@ -1020,7 +1070,7 @@ function ensureDeliveryDuplicateDialog() {
   actions.className = "dialog-actions";
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "primary";
+  close.className = "primary btn-outline";
   close.textContent = "Close";
   close.addEventListener("click", () => dialog.close());
   actions.append(close);
@@ -1144,7 +1194,7 @@ function showDeliveryConflictDialog(conflicts, focusTarget = null, returnFocus =
     if (conflict.can_view && conflict.delivery_id) {
       const more = document.createElement("button");
       more.type = "button";
-      more.className = "secondary";
+      more.className = "secondary btn-outline";
       more.textContent = "See more";
       more.addEventListener("click", () => {
         deliveryDuplicateReturnFocus = null;
@@ -1889,16 +1939,40 @@ async function initializeDeliveryFilters() {
 }
 
 async function fetchAllDeliveryRows() {
-  const rows = [];
   const select = profile.role === "salesperson" && !hasProductionAccess(profile) && !hasDispatchAccess(profile)
     ? `${deliverySelect},goods_status_updated_at` : deliverySelect;
-  for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await client.from(deliveryReadTable()).select(select)
-      .order("sr", { ascending: false }).range(offset, offset + 999);
-    if (error) throw error;
-    rows.push(...(data || []));
-    if ((data || []).length < 1000) return rows;
+  const { data, error, count } = await client.from(deliveryReadTable()).select(select, { count: "exact" })
+    .order("sr", { ascending: false }).range(0, 999);
+  if (error) throw error;
+  const firstPageRows = data || [];
+  if (firstPageRows.length < 1000 || count === null
+    || (count !== undefined && !Number.isFinite(count))
+    || (typeof count === "number" && count <= 1000)) return firstPageRows;
+
+  if (count === undefined) {
+    const rows = [...firstPageRows];
+    for (let offset = 1000; ; offset += 1000) {
+      const { data: nextPage, error: nextError } = await client.from(deliveryReadTable()).select(select)
+        .order("sr", { ascending: false }).range(offset, offset + 999);
+      if (nextError) throw nextError;
+      rows.push(...(nextPage || []));
+      if ((nextPage || []).length < 1000) return rows;
+    }
   }
+
+  const offsets = [];
+  for (let offset = 1000; offset < count; offset += 1000) offsets.push(offset);
+  const rows = [...firstPageRows];
+  for (let index = 0; index < offsets.length; index += 5) {
+    const pages = await Promise.all(offsets.slice(index, index + 5).map((offset) =>
+      client.from(deliveryReadTable()).select(select)
+        .order("sr", { ascending: false }).range(offset, offset + 999)));
+    for (const { data: nextPage, error: nextError } of pages) {
+      if (nextError) throw nextError;
+      rows.push(...(nextPage || []));
+    }
+  }
+  return rows;
 }
 
 async function loadDeliveries() {
@@ -2089,6 +2163,27 @@ function deliveryActions(row) {
     actions.push(`<button type="button" class="primary" data-dispatch-pack="${escapeHtml(row.id)}">Pack</button>`);
     actions.push(`<button type="button" class="secondary" data-dispatch-deliver="${escapeHtml(row.id)}"${hasOpenTrip ? "" : " disabled"}>Delivered</button>`);
   }
+  if (productionAccess && row.production_status !== "Ready" && !isAssignedSalesperson) {
+    const goodsReady = ["ready", "partial"].includes(deliveryGoodsStatus(row));
+    actions.push(`<button class="primary btn-primary btn-sm" data-delivery-ready="${escapeHtml(row.id)}"${goodsReady ? "" : " disabled"}>Ready</button>`);
+  }
+  if (dispatchAccess && row.production_status === "Ready") {
+    if (!row.dispatched_at && !isAssignedSalesperson) {
+      actions.push(`<button class="primary btn-primary btn-sm" data-delivery-dispatch="${escapeHtml(row.id)}">Packed</button>`);
+    } else if (row.dispatched_at) {
+      const vehicleOptions = vehicleRows.map((vehicle) =>
+        `<option value="${escapeHtml(vehicle.id)}"${row.vehicle_id === vehicle.id ? " selected" : ""}>${escapeHtml(vehicle.registration_number)} · ${escapeHtml(vehicle.description)}</option>`
+      ).join("");
+      const canDeliver = Boolean(row.transport && (row.transport !== "Company" || row.vehicle_id));
+      actions.push(`<div class="dispatch-controls">
+        <select data-transport="${escapeHtml(row.id)}" aria-label="Transport"><option value="">Choose transport</option><option${row.transport === "Client" ? " selected" : ""}>Client</option><option${row.transport === "Company" ? " selected" : ""}>Company</option></select>
+        <select data-vehicle="${escapeHtml(row.id)}" aria-label="Vehicle" class="${row.transport === "Company" ? "" : "hidden"}"><option value="">Choose vehicle…</option>${vehicleOptions}</select>
+        ${hasDispatchAccess(profile)
+          ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}"${canDeliver ? "" : ' disabled title="Choose transport and an active vehicle when using Company transport."'}>Delivered</button>`
+          : row.transport && (row.transport !== "Company" || row.vehicle_id) ? `<button class="secondary btn-primary btn-sm" data-delivery-delivered="${escapeHtml(row.id)}">Delivered</button>` : ""}
+      </div>`);
+    }
+  }
   return actions.join("");
 }
 
@@ -2198,9 +2293,9 @@ function deliveryBrandingPills(rows) {
 function configureDeliveryTableHeaders() {
   const header = document.querySelector("#delivery-table-head");
   if (deliveryOperationalRole() === "production") {
-    header.innerHTML = '<th data-sort="delivery_schedule">Delivery date</th><th>Client name</th><th>Delivery address</th><th>SO number</th><th>Items</th><th>Branding</th><th>Salesperson</th><th>Goods status</th><th>Production</th><th>Dispatch</th><th>Actions</th>';
+    header.innerHTML = '<th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client name</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-branding">Branding</th><th class="col-salesperson">Salesperson</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th>';
   } else if (profile.role === "salesperson" && !isDeliveryRoleChipMode()) {
-    header.innerHTML = '<th data-sort="sr">SR</th><th data-sort="delivery_schedule">Delivery date</th><th>Client/contact</th><th>Delivery address</th><th>SO number</th><th>Items</th><th>Salesperson</th><th>Branding</th><th>Goods status</th><th>Production</th><th>Dispatch</th><th>Actions</th>';
+    header.innerHTML = '<th class="col-ref" data-sort="sr">SR</th><th class="col-date" data-sort="delivery_schedule">Delivery date</th><th class="col-client">Client/contact</th><th class="col-address">Delivery address</th><th class="col-so">SO number</th><th class="col-items">Items</th><th class="col-salesperson">Salesperson</th><th class="col-branding">Branding</th><th class="col-goods-status">Goods status</th><th class="col-production">Production</th><th class="col-dispatch">Dispatch</th><th class="col-actions">Actions</th>';
   }
 }
 
@@ -2267,11 +2362,11 @@ function deliveryRowMarkup(row) {
   const clientContact = `${escapeHtml(row.client_name || "—")}${hasProductionAccess(profile) || hasDispatchAccess(profile) ? "" : `<br><span class="muted">${profile.role === "salesperson"
     ? salespersonContact
     : contactDetails}</span>`}`;
-  const itemsCell = `<td class="delivery-items-cell" data-delivery-items="${escapeHtml(row.id)}" role="button" tabindex="0" aria-label="View all items and SO numbers">${deliveryItemSummary(row.items)}</td>`;
-  const brandingCell = `<td>${escapeHtml(deliveryBrandingModes(row).join(", ") || "—")}</td>`;
-  const addressCell = `<td><span class="delivery-address-cell" title="${escapeHtml(deliveryAddress(row))}">${escapeHtml(deliveryAddress(row) || "—")}</span></td>`;
-  const soNumberCell = `<td>${deliverySoNumberCell(row)}</td>`;
-  const deliveryDateCell = `<td>${escapeHtml(row.delivery_date || "—")}${row.delivery_date ? `<br>${escapeHtml(row.delivery_time_any || !row.delivery_time ? "Any time" : deliverySlotLabel(row.delivery_time))}` : ""}</td>`;
+  const itemsCell = `<td class="col-items delivery-items-cell" data-delivery-items="${escapeHtml(row.id)}" role="button" tabindex="0" aria-label="View all items and SO numbers">${deliveryItemSummary(row.items)}</td>`;
+  const brandingCell = `<td class="col-branding">${escapeHtml(deliveryBrandingModes(row).join(", ") || "—")}</td>`;
+  const addressCell = `<td class="col-address"><span class="delivery-address-cell" title="${escapeHtml(deliveryAddress(row))}">${escapeHtml(deliveryAddress(row) || "—")}</span></td>`;
+  const soNumberCell = `<td class="col-so">${deliverySoNumberCell(row)}</td>`;
+  const deliveryDateCell = `<td class="col-date">${escapeHtml(row.delivery_date || "—")}${row.delivery_date ? `<br>${escapeHtml(row.delivery_time_any || !row.delivery_time ? "Any time" : deliverySlotLabel(row.delivery_time))}` : ""}</td>`;
   const groupedDeliveryDate = `<small class="delivery-secondary"><span class="delivery-date-value">${escapeHtml(row.delivery_date || "—")}</span>${row.delivery_date ? `<br><span class="delivery-time-value">${escapeHtml(row.delivery_time_any || !row.delivery_time ? "Any time" : deliverySlotLabel(row.delivery_time))}</span>` : ""}</small>`;
   const groupedClientContact = `${clientContact}<br><small class="delivery-secondary">${escapeHtml(deliveryAddress(row) || "—")}</small><br><small class="delivery-secondary">${escapeHtml(deliverySoNumbers(row).join(", ") || "—")}</small>`;
   const deliveryColumns = page === "production-store.html"
@@ -2279,15 +2374,15 @@ function deliveryRowMarkup(row) {
       ? `<span class="delivery-status-${currentDeliveryGoodsStatus(row) === "ready" ? "green" : currentDeliveryGoodsStatus(row) === "partial" ? "orange" : "red"}">${currentDeliveryGoodsStatus(row) === "partial" ? "Partially ready" : deliveryGoodsStatusLabel(currentDeliveryGoodsStatus(row))}</span>`
       : "—"}</td>`
     : page === "deliveries.html" && deliveryOperationalRole() === "production"
-    ? `${deliveryDateCell}<td>${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}${brandingCell}<td>${escapeHtml(deliverySalespersonName(row))}</td><td>${deliveryGoodsStatus(row)
+    ? `${deliveryDateCell}<td class="col-client">${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}${brandingCell}<td class="col-salesperson">${escapeHtml(deliverySalespersonName(row))}</td><td class="col-goods-status">${deliveryGoodsStatus(row)
       ? `<span class="delivery-status-${deliveryGoodsStatus(row) === "ready" ? "green" : deliveryGoodsStatus(row) === "partial" ? "orange" : "red"}">${deliveryGoodsStatusLabel(deliveryGoodsStatus(row))}</span>`
       : "—"}</td>`
     : page === "deliveries.html" && profile.role === "salesperson" && !isDeliveryRoleChipMode()
-    ? `<td>${escapeHtml(row.sr)}${groupedDeliveryDate}</td>${deliveryDateCell}<td>${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}<td>${escapeHtml(deliverySalespersonName(row))}</td>${brandingCell}<td>${deliveryGoodsStatus(row)
+    ? `<td class="col-ref">${escapeHtml(row.sr)}${groupedDeliveryDate}</td>${deliveryDateCell}<td class="col-client">${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}<td class="col-salesperson">${escapeHtml(deliverySalespersonName(row))}</td>${brandingCell}<td class="col-goods-status">${deliveryGoodsStatus(row)
       ? `<span class="goods-status-pill delivery-status-${deliveryGoodsStatus(row) === "ready" ? "green" : deliveryGoodsStatus(row) === "partial" ? "orange" : "red"}">${deliveryGoodsStatus(row) === "partial" ? "Partially ready" : deliveryGoodsStatusLabel(deliveryGoodsStatus(row))}</span>${row.goods_status_updated_at ? `<br><small>${escapeHtml(localDateTime(row.goods_status_updated_at))}</small>` : ""}`
       : "—"}</td>`
     : page === "deliveries.html"
-    ? `<td>${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}<td>${escapeHtml(deliverySalespersonName(row))}</td><td>${deliveryGoodsStatus(row)
+    ? `<td class="col-client">${groupedClientContact}</td>${addressCell}${soNumberCell}${itemsCell}<td class="col-salesperson">${escapeHtml(deliverySalespersonName(row))}</td><td class="col-goods-status">${deliveryGoodsStatus(row)
       ? `<span class="delivery-status-${deliveryGoodsStatus(row) === "ready" ? "green" : deliveryGoodsStatus(row) === "partial" ? "orange" : "red"}">${deliveryGoodsStatusLabel(deliveryGoodsStatus(row))}</span>`
       : "—"}</td>`
     : `<td><strong>${escapeHtml(row.ref_no)}</strong></td><td>${escapeHtml(localDateTime(row.created_at))}</td><td>${clientContact}</td>${itemsCell}`;
@@ -2300,7 +2395,7 @@ function deliveryRowMarkup(row) {
   const productionNumbers = requestProgress
     ? `<br><small class="muted">Released ${escapeHtml(requestProgress.released)}/${escapeHtml(requestProgress.job_card_total)} · In production ${escapeHtml(requestProgress.in_production)}</small>`
     : "";
-  const productionCell = `<td>${productionStatusMarkup}${productionNumbers}</td>`;
+  const productionCell = `<td class="col-production">${productionStatusMarkup}${productionNumbers}</td>`;
   const urgent = deliveryAddressUrgent(row);
   const missingAddressMarker = profile.role === "salesperson" && urgent
       ? '<br><small class="delivery-address-urgent">URGENT: address missing</small>'
@@ -2313,21 +2408,21 @@ function deliveryRowMarkup(row) {
     : requestProgress
       ? deliveryDispatchStatusMarkup({ ...row, dispatch_status: requestProgress.dispatch_state })
       : "—";
-  const dispatchCell = `<td>${dispatchStatusMarkup}${deliveredSuffix}${missingAddressMarker}</td>`;
+  const dispatchCell = `<td class="col-dispatch">${dispatchStatusMarkup}${deliveredSuffix}${missingAddressMarker}</td>`;
   const rowLabel = deliverySoNumbers(row).join(", ") || row.ref_no || row.sr;
   const canView = ["admin", "production", "dispatch", "salesperson"].includes(profile.role)
     || hasProductionAccess(profile) || hasDispatchAccess(profile) || isProductionStoreMode();
-  const viewButton = canView ? `<button type="button" class="secondary" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
+  const viewButton = canView ? `<button type="button" class="secondary btn-outline btn-sm" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
   const canEditProductionEntry = isProductionStoreMode() && canManageProductionReleases()
     && (profile.role === "admin" || row.created_by === profile.id || row.created_by === row.salesperson_id);
   const productionRowEditAttributes = canEditProductionEntry
     ? ` data-production-entry-edit tabindex="0" aria-haspopup="dialog" aria-keyshortcuts="Enter Space" aria-label="${escapeHtml(`Edit production entry ${rowLabel}`)}"`
     : "";
-  const actionsCell = `<td><div class="delivery-table-actions">${viewButton}${!isProductionStoreMode() && canSalespersonEditDelivery(row) ? `<button type="button" class="primary" data-delivery-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${canEditProductionEntry ? `<button type="button" class="primary" data-production-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${isProductionStoreMode() && canManageProductionReleases() ? `<button type="button" class="secondary" data-release-history="${escapeHtml(row.id)}">Release history</button>` : ""}${!isProductionStoreMode() && profile.role === "admin" ? `<button type="button" class="danger" data-delivery-delete="${escapeHtml(row.id)}">Delete</button>` : ""}${deliveryActions(row)}</div></td>`;
+  const actionsCell = `<td class="col-actions"><div class="delivery-table-actions">${viewButton}${!isProductionStoreMode() && canSalespersonEditDelivery(row) ? `<button type="button" class="primary" data-delivery-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${canEditProductionEntry ? `<button type="button" class="primary" data-production-edit="${escapeHtml(row.id)}">Edit</button>` : ""}${isProductionStoreMode() && canManageProductionReleases() ? `<button type="button" class="secondary" data-release-history="${escapeHtml(row.id)}">Release history</button>` : ""}${!isProductionStoreMode() && profile.role === "admin" ? `<button type="button" class="danger" data-delivery-delete="${escapeHtml(row.id)}">Delete</button>` : ""}${deliveryActions(row)}</div></td>`;
   const rowDataCells = page === "production-store.html" || page === "deliveries.html"
     && (deliveryOperationalRole() === "production" || profile.role === "salesperson" && !isDeliveryRoleChipMode())
     ? deliveryColumns
-    : `<td>${escapeHtml(row.sr)}</td>${deliveryDateCell}${deliveryColumns}`;
+     : `<td class="col-ref">${escapeHtml(row.sr)}</td>${deliveryDateCell}${deliveryColumns}`;
   const rowViewAttributes = page === "deliveries.html" && canView
     ? ` data-row-view tabindex="0" role="button" aria-label="${escapeHtml(`View delivery ${rowLabel}`)}"` : "";
   const rowClasses = [
@@ -2508,7 +2603,7 @@ export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set
         emptyState.append(document.createElement("br"), document.createTextNode(`${count} in ${alternative.label}, `));
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "quiet production-ready-link";
+        button.className = "quiet btn-ghost production-ready-link";
         button.textContent = "view them";
         button.addEventListener("click", () => {
           deliveryRoleStatusFilter = alternative.value;
@@ -2535,7 +2630,7 @@ export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set
         emptyState.append(document.createElement("br"), document.createTextNode(`${readyCount} are ready, `));
         const viewReady = document.createElement("button");
         viewReady.type = "button";
-        viewReady.className = "quiet production-ready-link";
+        viewReady.className = "quiet btn-ghost production-ready-link";
         viewReady.textContent = "view them";
         viewReady.addEventListener("click", () => {
           productionGoodsFilter = "ready";
@@ -3165,7 +3260,7 @@ async function refreshUrgentDeliveryAlerts() {
     const list = document.querySelector("#urgent-deliveries-list");
     list.innerHTML = visibleRows.map((row) => `<article class="urgent-delivery-item"${isUrgent(row) ? ' data-urgent="true"' : ""}>
       <div><strong>${isUrgent(row) ? "URGENT · " : ""}${escapeHtml(row.client_name || "—")}</strong><span>SO ${escapeHtml(deliverySoNumbers(row).join(", ") || "—")}</span><span>Delivery ${escapeHtml(row.delivery_date || "—")}</span><span>Waiting ${escapeHtml(deliveryWaitDuration(row.created_at))}</span></div>
-      <button type="button" class="primary" data-fill-urgent-delivery="${escapeHtml(row.id)}">Fill now</button>
+      <button type="button" class="primary btn-primary" data-fill-urgent-delivery="${escapeHtml(row.id)}">Fill now</button>
     </article>`).join("");
     if (!urgentDeliveryRows.length) {
       if (dialog.open) dialog.close();
@@ -3240,6 +3335,7 @@ function openFirstAssignedPendingDelivery() {
 }
 
 export async function initDeliveries({ profile: currentProfile, page: currentPage }) {
+  const isActive = beginDeliveryLifecycle();
   profile = currentProfile;
   page = currentPage;
   const requestPanel = document.querySelector("#delivery-request-panel");
@@ -3404,8 +3500,11 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
   }
   if (isDispatchScreen()) {
     bindDispatchDialog();
-    await loadActiveVehicles();
   }
+  const vehiclesPromise = (hasDispatchAccess(profile) || profile.role === "admin")
+    ? loadActiveVehicles() : Promise.resolve(vehicleRows);
+  let vehiclesLoaded = false;
+  vehiclesPromise.then(() => { vehiclesLoaded = true; }, () => {});
   const searchInput = document.querySelector("#delivery-search");
   searchInput.addEventListener("input", debounce(renderDeliveryRows, 200));
   if (page === "production-store.html") {
@@ -3590,9 +3689,16 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
     }
   });
   await loadDeliveries();
+  if (!isActive()) return;
+  document.dispatchEvent(new CustomEvent("page:first-render"));
+  if (vehiclesLoaded) await vehiclesPromise;
+  else { await vehiclesPromise; renderDeliveryRows(); }
+  if (!isActive()) return;
   await refreshAssignedPendingDeliveries();
+  if (!isActive()) return;
   await refreshUrgentDeliveryAlerts();
-  client.channel(`deliveries-${profile.id}`).on("postgres_changes", {
+  if (!isActive()) return;
+  deliveryChannels.push(client.channel(uniqueChannelName(`deliveries-${profile.id}`)).on("postgres_changes", {
     event: "*", schema: "public", table: "deliveries"
   }, (event) => {
     if (document.hidden) return;
@@ -3607,26 +3713,26 @@ export async function initDeliveries({ profile: currentProfile, page: currentPag
       void patchDeliveryRowsById(ids).catch((error) =>
         toast(error.message || "Could not apply delivery updates.", "error"));
     }, 250);
-  }).subscribe();
+  }).subscribe());
   if (hasDispatchAccess(profile) || profile.role === "admin") {
-    client.channel(`delivery-vehicles-${profile.id}`).on("postgres_changes", {
+    deliveryChannels.push(client.channel(uniqueChannelName(`delivery-vehicles-${profile.id}`)).on("postgres_changes", {
       event: "*", schema: "public", table: "vehicles"
     }, async () => {
       await loadActiveVehicles(true);
       renderDeliveryRows();
-    }).subscribe();
+    }).subscribe());
   }
-  startVisibleRefresh(async () => {
+  const refreshIfStale = async () => {
+    if (document.hidden || Date.now() - deliveryLastFullRefreshAt < 60000) return;
     await refreshDeliveryRows();
     if (hasDispatchAccess(profile) || profile.role === "admin") {
       await loadActiveVehicles();
       renderDeliveryRows();
     }
-  }, {
-    intervalMs: 5 * 60 * 1000,
-    visibilityMinAgeMs: 60 * 1000,
-    lastRefreshAt: () => deliveryLastFullRefreshAt
-  });
+  };
+  deliveryRefreshTimer = window.setInterval(() => { void refreshIfStale(); }, 5 * 60 * 1000);
+  deliveryVisibilityHandler = () => { void refreshIfStale(); };
+  document.addEventListener("visibilitychange", deliveryVisibilityHandler);
 }
 
 

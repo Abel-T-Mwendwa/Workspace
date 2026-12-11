@@ -1,9 +1,10 @@
 import { toast } from "../ui/toast.js";
 
 let visibleRefreshTimer = null;
+let visibleRefreshStop = null;
 
 export function startVisibleRefresh(callback, options = {}) {
-  if (visibleRefreshTimer !== null) return visibleRefreshTimer;
+  if (visibleRefreshStop) return visibleRefreshStop;
   const intervalMs = options.intervalMs ?? 30000;
   const visibilityMinAgeMs = options.visibilityMinAgeMs ?? 0;
   let lastRefreshCompletedAt = Date.now();
@@ -28,11 +29,15 @@ export function startVisibleRefresh(callback, options = {}) {
   const onVisibilityChange = () => {
     if (!document.hidden) refresh(true);
   };
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", () => {
-    window.clearInterval(timer);
+  const stop = () => {
     if (visibleRefreshTimer === timer) visibleRefreshTimer = null;
+    window.clearInterval(timer);
     document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, { once: true });
-  return timer;
+    window.removeEventListener("pagehide", stop);
+    if (visibleRefreshStop === stop) visibleRefreshStop = null;
+  };
+  visibleRefreshStop = stop;
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("pagehide", stop, { once: true });
+  return stop;
 }

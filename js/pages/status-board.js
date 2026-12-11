@@ -1,4 +1,5 @@
 import { client } from "../core/supabase-client.js";
+import { uniqueChannelName, removeChannelSafely } from "../core/realtime-names.js";
 import { toast } from "../ui/toast.js";
 import { escapeHtml } from "../utils/escape-html.js";
 import { debounce } from "../utils/debounce.js";
@@ -58,6 +59,7 @@ let statusBoardLiveChannels = [];
 let statusBoardChannelStates = new Map();
 let statusBoardRealtimeTimer = null;
 let statusBoardRefreshQueued = false;
+let statusBoardGeneration = 0;
 let statusBoardProfilesLoadedAt = 0;
 let statusBoardLastRefreshAt = 0;
 let statusBoardReportedQueryErrors = new Set();
@@ -315,7 +317,7 @@ function statusBoardRenderStageTabs(stages) {
     }
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "status-board-stage-tab";
+    button.className = "status-board-stage-tab btn btn-ghost";
     button.dataset.stage = key;
     button.setAttribute("aria-controls", "status-board-table-dialog");
     button.setAttribute("aria-haspopup", "dialog");
@@ -495,7 +497,7 @@ function statusBoardRenderTableDialog() {
   filterRoot.replaceChildren(...counts.map(([value, label, count]) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "status-board-stage-tab status-board-table-filter";
+    button.className = "status-board-stage-tab status-board-table-filter btn btn-ghost";
     button.textContent = `${label} ${count}`;
     button.setAttribute("aria-pressed", String(statusBoardTableFilter === value));
     button.addEventListener("click", () => {
@@ -545,7 +547,8 @@ function statusBoardRender() {
   console.assert(total === baseView.visibleRows.length, "Status board stage counts must equal visible records.");
   STATUS_BOARD_STAGES.forEach(([stage]) => {
     const statusTotal = [...statusCounts[stage].values()].reduce((sum, count) => sum + count, 0);
-    console.assert(statusTotal === stages[stage].length, `Status board ${stage} status counts must match its records.`);
+    const countableTotal = stages[stage].filter((row) => statusBoardDisplayStatus(row, stage) !== "—").length;
+    console.assert(statusTotal === countableTotal, `Status board ${stage} status counts must match its records.`);
   });
   console.assert(new Set(visibleRows.map((row) => row.id)).size === visibleRows.length, "A delivery must not appear in multiple stages.");
   statusBoardRenderSummary(baseView.stages);
@@ -657,7 +660,7 @@ function statusBoardBuildWorkflowUi() {
           <label>${escapeHtml(config.personLabel)}<select data-board-person><option value="">All ${escapeHtml(config.personLabel.toLowerCase())}s</option></select></label>
           <label>Closed date range<select data-board-date>${dateOptions.map(([value, label]) =>
             `<option value="${value}">${label}</option>`).join("")}</select></label>
-          <button type="button" class="secondary" data-board-reset>Reset</button>
+          <button type="button" class="secondary btn btn-secondary" data-board-reset>Reset</button>
         </div>
       </section>
       <div class="status-board-kanban" data-board-kanban data-cols="${config.columns.length}"
@@ -832,6 +835,7 @@ function statusBoardUpdatedText() {
 }
 
 function statusBoardScheduleRefresh() {
+  if (!document.querySelector("#status-board-kanban")) return;
   window.clearTimeout(statusBoardRealtimeTimer);
   statusBoardRealtimeTimer = window.setTimeout(() => {
     if (!document.hidden) void statusBoardRefresh();
@@ -879,6 +883,7 @@ function statusBoardRestoreScroll(scroll) {
 }
 
 async function statusBoardRefresh() {
+  const generation = statusBoardGeneration;
   if (statusBoardLoading) {
     statusBoardRefreshQueued = true;
     return;
@@ -900,6 +905,11 @@ async function statusBoardRefresh() {
       client.from("rider_jobs")
         .select("id,sr,ref_no,created_at,client_name,address,job_type,details,expected_time,scheduled_date,assigned_rider,status,decline_reason,declined_at,started_at,finished_at")
     ]);
+    if (generation !== statusBoardGeneration) {
+      statusBoardLoading = false;
+      statusBoardRefreshQueued = false;
+      return;
+    }
     const [deliveryResult, profilesResult, artworksResult, ridersResult] = results.map((result) =>
       result.status === "fulfilled" ? result.value : { error: result.reason });
     let deliveryProgressLoaded = false;
@@ -1007,10 +1017,12 @@ async function statusBoardRefresh() {
       statusBoardLastRefreshAt = Date.now();
     }
   } catch (error) {
-    statusBoardReportRefreshError("status-board", error, "Could not load the status board.");
+    if (generation === statusBoardGeneration) {
+      statusBoardReportRefreshError("status-board", error, "Could not load the status board.");
+    }
   } finally {
     statusBoardLoading = false;
-    if (statusBoardRefreshQueued) {
+    if (generation === statusBoardGeneration && statusBoardRefreshQueued) {
       statusBoardRefreshQueued = false;
       void statusBoardRefresh();
     }
@@ -1031,11 +1043,37 @@ function statusBoardSelectTab(tabName, focus = false) {
 }
 
 export async function initStatusBoard({ profile: currentProfile, page: currentPage }) {
+  statusBoardGeneration += 1;
   profile = currentProfile;
   if (!canSeeStatusBoard(profile)) {
     location.replace(`./${homePageForRole()}`);
     return;
   }
+  let active = true;
+  let onResize = null;
+  let onVisibilityChange = null;
+  const cleanup = () => {
+    statusBoardGeneration += 1;
+    active = false;
+    window.clearInterval(statusBoardRefreshTimer);
+    window.clearTimeout(statusBoardRealtimeTimer);
+    statusBoardRefreshTimer = null;
+    statusBoardRealtimeTimer = null;
+    if (onResize) window.removeEventListener("resize", onResize);
+    if (onVisibilityChange) document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+    statusBoardLiveChannels.forEach((channel) => removeChannelSafely(client, channel));
+    statusBoardLiveChannels.length = 0;
+    statusBoardChannelStates.clear();
+    statusBoardMovedTimers.forEach((timer) => window.clearTimeout(timer));
+    statusBoardMovedTimers.clear();
+    document.querySelectorAll("#status-board-dialog, #status-board-table-dialog").forEach((dialog) => {
+      if (dialog.open) dialog.close();
+    });
+  };
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
   const todayDate = statusBoardDate(new Date());
   statusBoardBuildWorkflowUi();
   document.querySelector("#status-board-date-from").value = todayDate;
@@ -1044,10 +1082,11 @@ export async function initStatusBoard({ profile: currentProfile, page: currentPa
   document.querySelector("#status-board-salesperson").addEventListener("change", statusBoardRender);
   document.querySelector("#status-board-date-from").addEventListener("change", statusBoardRender);
   document.querySelector("#status-board-date-to").addEventListener("change", statusBoardRender);
-  window.addEventListener("resize", debounce(() => {
+  onResize = debounce(() => {
     statusBoardRender();
     statusBoardMeasureTop();
-  }, 100));
+  }, 100);
+  window.addEventListener("resize", onResize);
   document.querySelector("#status-board-refresh").addEventListener("click", () => {
     void statusBoardRefresh();
   });
@@ -1065,7 +1104,7 @@ export async function initStatusBoard({ profile: currentProfile, page: currentPa
     statusBoardRender();
   });
   const liveTables = ["deliveries", "artwork_requests", "rider_jobs"];
-  statusBoardLiveChannels = liveTables.map((table) => client.channel(`status-board-${table}`)
+  statusBoardLiveChannels = liveTables.map((table) => client.channel(uniqueChannelName(`status-board-${table}`))
     .on("postgres_changes", { event: "*", schema: "public", table }, statusBoardScheduleRefresh)
     .subscribe((state) => {
       statusBoardChannelStates.set(table, state);
@@ -1113,19 +1152,12 @@ export async function initStatusBoard({ profile: currentProfile, page: currentPa
     if (event.target === event.currentTarget) event.currentTarget.close();
   });
   await statusBoardRefresh();
+  if (!active) return;
   statusBoardRefreshTimer = window.setInterval(() => {
     if (!document.hidden) void statusBoardRefresh();
   }, STATUS_BOARD_REFRESH_MS);
-  const onVisibilityChange = () => {
+  onVisibilityChange = () => {
     if (!document.hidden && Date.now() - statusBoardLastRefreshAt >= 60000) void statusBoardRefresh();
   };
   document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", () => {
-    if (statusBoardRefreshTimer !== null) window.clearInterval(statusBoardRefreshTimer);
-    window.clearTimeout(statusBoardRealtimeTimer);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    statusBoardLiveChannels.forEach((channel) => { void client.removeChannel(channel); });
-    statusBoardMovedTimers.forEach((timer) => window.clearTimeout(timer));
-    statusBoardMovedTimers.clear();
-  }, { once: true });
 }

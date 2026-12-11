@@ -1,3 +1,4 @@
+import { uniqueChannelName, removeChannelSafely } from "./core/realtime-names.js";
 const NAV = {
   salesperson: [
     ["Home", "home.html"], ["Artworks", "sales.html"], ["Deliveries", "deliveries.html"], ["Riders", "riders.html"]
@@ -14,6 +15,8 @@ const NAV = {
     ["Deliveries", "deliveries.html"], ["Route admin", "route-admin.html"], ["Vehicles", "vehicles.html"]
   ]
 };
+
+let portalProfile = null;
 
 const HOME_CATEGORIES = {
   salesperson: ["Artworks", "Deliveries", "Riders"],
@@ -38,6 +41,34 @@ function escape(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+
+export function canNavigateToPage(url) {
+  if (!portalProfile) return false;
+  const target = new URL(url, location.href);
+  const allowed = [...document.querySelectorAll("#app-header a.portal-tab")]
+    .some((tab) => new URL(tab.href, location.href).pathname === target.pathname);
+  if (!allowed) {
+    const fallback = document.querySelector("#app-header a.portal-tab");
+    if (fallback) location.href = fallback.href;
+  }
+  return allowed;
+}
+
+export function updatePortalNavigation(url) {
+  const target = new URL(url, location.href);
+  let matched = false;
+  document.querySelectorAll("#app-header a.portal-tab").forEach((tab) => {
+    const active = new URL(tab.href, location.href).pathname === target.pathname;
+    tab.classList.toggle("active", active);
+    if (active) {
+      tab.setAttribute("aria-current", "page");
+      matched = true;
+    } else {
+      tab.removeAttribute("aria-current");
+    }
+  });
+  return matched;
 }
 
 function formatTime(value) {
@@ -104,7 +135,27 @@ export function homePageForRole() {
   return "home.html";
 }
 
+function portalTabIconKey(label) {
+  const keys = {
+    Home: "home",
+    Artworks: "artworks",
+    Design: "artworks",
+    Designer: "artworks",
+    Users: "users",
+    Deliveries: "deliveries",
+    Riders: "riders",
+    "My jobs": "riders",
+    "Status board": "statusboard",
+    "Production store": "production-store",
+    "Route admin": "route",
+    Vehicles: "vehicles",
+    Sales: "list"
+  };
+  return keys[label] || "list";
+}
+
 export async function initPortal(client, profile, page, toast) {
+  portalProfile = profile;
   const header = document.querySelector("#app-header");
   if (!header) return;
 
@@ -136,26 +187,53 @@ export async function initPortal(client, profile, page, toast) {
   }
   if (canSeeStatusBoard(profile)) tabs.push(["Status board", "status-board.html"]);
   header.innerHTML = `<a class="portal-logo" href="home.html" aria-label="Promo Kings home"><img src="images/promo-kings-logo.svg" alt="Promo Kings logo"></a>
-    <button class="mobile-menu-button" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs"><span aria-hidden="true">☰</span><span class="menu-button-label">Menu</span></button>
+    <button class="mobile-menu-button btn-ghost" type="button" data-menu-toggle aria-expanded="false" aria-controls="portal-tabs" aria-label="Menu" title="Menu"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only topbar-label menu-button-label">Menu</span></button>
     <nav class="portal-tabs" aria-label="Main navigation">${tabs.map(([label, href]) =>
-      `<a class="portal-tab${href === page ? " active" : ""}" href="${href}"${href === page ? ' aria-current="page"' : ""}>${escape(label)}</a>`
+      `<a class="portal-tab${href === page ? " active" : ""}" href="${href}"${href === page ? ' aria-current="page"' : ""}><span class="portal-tab-icon" data-icon="${portalTabIconKey(label)}" aria-hidden="true"></span><span class="portal-tab-label">${escape(label)}</span></a>`
     ).join("")}</nav>
-    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet" aria-label="Open change requests" title="Artworks with open change requests">Open changes <b id="change-count">0</b></button><button id="assignment-bell" class="quiet" aria-label="Open new assignments">New assignments <b id="assignment-count">0</b></button>' : ""}
-      <button type="button" id="portal-notification-button" class="quiet" aria-label="Notifications"><span class="notification-label">Notifications</span><b id="portal-notification-count">0</b></button>
-      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet" data-logout aria-label="Log out">Log out</button></div>`;
-  header.insertAdjacentHTML("afterend", '<div id="temporary-password-banner" class="notice hidden">Please change your temporary password <button type="button" class="quiet" data-password-change-now>Change now</button></div>');
+    <div class="top-actions"><details class="shortcut-help"><summary aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="sr-only topbar-label">Keyboard shortcuts</span></summary><div><strong>Keyboard shortcuts</strong><span><kbd>Enter</kbd> Save the open form or editor</span><span><kbd>+</kbd> Add a line or request</span><span><kbd>−</kbd> Remove the focused line or item</span><span><kbd>Esc</kbd> Close a popup</span></div></details>${profile.role === "designer" ? '<button id="change-bell" class="quiet btn-ghost" aria-label="Open change requests" title="Artworks with open change requests"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 17.4 5.4L20 12M18.4 15A7 7 0 0 1 6.6 18.6L4 12"/></svg><span class="sr-only topbar-label">Open changes</span><b id="change-count">0</b></button><button id="assignment-bell" class="quiet btn-ghost" aria-label="Open new assignments" title="Open new assignments"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="sr-only topbar-label">New assignments</span><b id="assignment-count">0</b></button>' : ""}
+      <span id="current-user">${escape(profile.full_name)}</span><button type="button" class="quiet btn-ghost" data-logout aria-label="Log out" title="Log out"><svg class="topbar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="sr-only topbar-label">Log out</span></button></div>`;
+  header.insertAdjacentHTML("afterend", '<div id="temporary-password-banner" class="notice hidden">Please change your temporary password <button type="button" class="quiet btn-secondary" data-password-change-now>Change now</button></div>');
   ensurePortalDialogs();
 
   const toggle = header.querySelector("[data-menu-toggle]");
+  const tabsNav = header.querySelector(".portal-tabs");
+  const topActions = header.querySelector(".top-actions");
+  const shortcutHelp = header.querySelector(".shortcut-help");
+  const currentUser = header.querySelector("#current-user");
+  const compactMenu = window.matchMedia("(max-width: 479px)");
+  const placeCompactMenuItems = () => {
+    if (compactMenu.matches) {
+      tabsNav.append(shortcutHelp, currentUser);
+    } else {
+      topActions.insertBefore(shortcutHelp, topActions.firstElementChild);
+      topActions.insertBefore(currentUser, header.querySelector("[data-logout]"));
+    }
+  };
+  placeCompactMenuItems();
+  compactMenu.addEventListener("change", () => {
+    if (header.querySelector(".top-actions") !== topActions) return;
+    placeCompactMenuItems();
+    toggle.setAttribute("aria-expanded", "false");
+    header.classList.remove("menu-open");
+  });
   toggle?.addEventListener("click", () => {
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
     header.classList.toggle("menu-open", !expanded);
   });
 
-  if (page === "home.html") await renderHome(client, profile, toast);
-  if (page === "home.html") setupHomeLive(client, profile, toast);
-  await setupNotifications(client, profile, toast);
+  // Do not block page load on the notifications query.
+  const startNotifications = () => {
+    setupNotifications(client, profile, toast).catch((error) => console.warn("Notifications could not start.", error));
+  };
+  if (document.prerendering) document.addEventListener("prerenderingchange", startNotifications, { once: true });
+  else startNotifications();
+}
+
+export async function initHomePage(client, profile, toast) {
+  await renderHome(client, profile, toast);
+  setupHomeLive(client, profile, toast);
 }
 
 function setupHomeLive(client, profile, toast) {
@@ -207,7 +285,7 @@ function setupHomeLive(client, profile, toast) {
       if (!refreshing) void refresh();
     }, 1500);
   };
-  const channels = tables.map((table) => client.channel(`home-${profile.id}-${table}`)
+  const channels = tables.map((table) => client.channel(uniqueChannelName(`home-${profile.id}-${table}`))
     .on("postgres_changes", { event: "*", schema: "public", table }, scheduleRealtimeRefresh)
     .subscribe());
   const refreshIfStale = () => {
@@ -216,26 +294,24 @@ function setupHomeLive(client, profile, toast) {
   const timer = window.setInterval(refreshIfStale, 60000);
   const onVisibilityChange = refreshIfStale;
   document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("pagehide", () => {
+  const cleanup = () => {
     window.clearInterval(timer);
     if (realtimeTimer !== null) window.clearTimeout(realtimeTimer);
     document.removeEventListener("visibilitychange", onVisibilityChange);
-    channels.forEach((channel) => { void client.removeChannel(channel); });
-  }, { once: true });
+    channels.forEach((channel) => removeChannelSafely(client, channel));
+    window.removeEventListener("page:leave", cleanup);
+    window.removeEventListener("pagehide", cleanup);
+  };
+  window.addEventListener("page:leave", cleanup, { once: true });
+  window.addEventListener("pagehide", cleanup, { once: true });
 }
 
 function ensurePortalDialogs() {
-  if (!document.querySelector("#portal-notifications-dialog")) {
-    const dialog = document.createElement("dialog");
-    dialog.id = "portal-notifications-dialog";
-    dialog.innerHTML = `<div class="section-heading"><h2>Notifications</h2><button type="button" class="icon-button" data-close-notifications aria-label="Close">×</button></div><div id="portal-notification-list"></div>`;
-    document.body.append(dialog);
-  }
   if (!document.querySelector("#rider-assignment-dialog")) {
     const dialog = document.createElement("dialog");
     dialog.id = "rider-assignment-dialog";
     dialog.className = "rider-assignment-dialog";
-    dialog.innerHTML = `<div class="section-heading"><h2>New job request</h2><button type="button" class="icon-button" data-assignment-close aria-label="Close">×</button></div><p></p><div class="dialog-actions"><button type="button" class="primary" data-assignment-ok>OK</button></div>`;
+    dialog.innerHTML = `<div class="section-heading"><h2>New job request</h2><button type="button" class="icon-button btn-ghost" data-assignment-close aria-label="Close">×</button></div><p></p><div class="dialog-actions"><button type="button" class="primary btn-primary" data-assignment-ok>OK</button></div>`;
     dialog.addEventListener("cancel", (event) => event.preventDefault());
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog && dialog.dataset.blocking === "true") event.preventDefault();
@@ -361,11 +437,7 @@ function homeCategoriesForProfile(profile) {
 let notificationsSetupStarted = false;
 
 async function setupNotifications(client, profile, toast) {
-  const button = document.querySelector("#portal-notification-button");
-  const dialog = document.querySelector("#portal-notifications-dialog");
-  const count = document.querySelector("#portal-notification-count");
-  const list = document.querySelector("#portal-notification-list");
-  if (!button || !dialog || !count || !list || notificationsSetupStarted) return;
+  if (notificationsSetupStarted) return;
   notificationsSetupStarted = true;
   let notifications = [];
   let unreadCount = 0;
@@ -377,28 +449,27 @@ async function setupNotifications(client, profile, toast) {
   let assignmentTimer = null;
   let refreshPromise = null;
   let lastRefreshAt = 0;
+  let lastRealtimeEventAt = 0;
+  let lastFallbackRefreshAt = 0;
+  let channelStatus = null;
   const pendingAssignments = new Map();
   const shownAssignments = new Set();
 
   async function refresh() {
     if (refreshPromise) return refreshPromise;
     refreshPromise = (async () => {
-      const [notificationsResult, countResult] = await Promise.all([
-        client.from("portal_notifications")
-          .select("id,notification_type,related_id,created_at,read_at")
-          .order("created_at", { ascending: false }).limit(50),
-        client.from("portal_notifications").select("id", { count: "exact", head: true }).is("read_at", null)
-      ]);
-      if (notificationsResult.error || countResult.error) {
-        const error = notificationsResult.error || countResult.error;
+      const notificationsResult = await client.from("portal_notifications")
+        .select("id,notification_type,related_id,created_at,read_at")
+        .order("created_at", { ascending: false }).limit(50);
+      if (notificationsResult.error) {
+        const error = notificationsResult.error;
         toast(error.message || "Could not load notifications.", "error");
         return false;
       }
       const previousIds = new Set(notifications.map((item) => item.id));
       notifications = notificationsResult.data || [];
       const unread = notifications.filter((item) => !item.read_at);
-      unreadCount = countResult.count || 0;
-      count.textContent = String(unreadCount);
+      unreadCount = unread.length;
       if (!firstRefresh && profile.role !== "rider") {
         unread.filter((item) => !previousIds.has(item.id)).forEach((item) => {
           const label = notificationLabel(item.notification_type);
@@ -424,7 +495,6 @@ async function setupNotifications(client, profile, toast) {
         }
       }
       document.dispatchEvent(new CustomEvent("portal:notifications", { detail: notifications }));
-      if (dialog.open) renderNotifications();
       lastRefreshAt = Date.now();
       return true;
     })();
@@ -442,7 +512,6 @@ async function setupNotifications(client, profile, toast) {
     if (error) throw error;
     notification.read_at = new Date().toISOString();
     unreadCount = Math.max(0, unreadCount - 1);
-    count.textContent = String(unreadCount);
   }
 
   async function markRelatedRead(relatedId) {
@@ -451,15 +520,11 @@ async function setupNotifications(client, profile, toast) {
     const readAt = new Date().toISOString();
     matching.forEach((item) => { item.read_at = readAt; });
     unreadCount = Math.max(0, unreadCount - matching.length);
-    count.textContent = String(unreadCount);
-    if (dialog.open) renderNotifications();
     const { error } = await client.from("portal_notifications").update({ read_at: readAt })
       .in("id", matching.map((item) => item.id)).is("read_at", null);
     if (error) {
       matching.forEach((item) => { item.read_at = null; });
       unreadCount += matching.length;
-      count.textContent = String(unreadCount);
-      if (dialog.open) renderNotifications();
       toast(error.message || "Could not update notification status.", "error");
       return;
     }
@@ -506,28 +571,8 @@ async function setupNotifications(client, profile, toast) {
     await refresh();
   }
 
-  function renderNotifications() {
-    list.innerHTML = notifications.length ? notifications.map((item) => {
-      const label = notificationLabel(item.notification_type);
-      const destination = notificationDestination(item, profile);
-      return `<article class="portal-notification${item.read_at ? " read" : ""}"><div><strong>${escape(label)}</strong><small>${escape(formatTime(item.created_at))}</small></div>
-        <a href="${escape(destination)}" data-open-notification="${escape(item.related_id)}">Open</a></article>`;
-    }).join("") : '<p class="empty-state">No notifications.</p>';
-    list.querySelectorAll("[data-open-notification]").forEach((link) => link.addEventListener("click", (event) => {
-      event.preventDefault();
-      void markRelatedRead(link.dataset.openNotification).finally(() => { location.href = link.href; });
-    }));
-  }
-
-  button.addEventListener("click", async () => {
-    dialog.showModal();
-    renderNotifications();
-    await markNotificationsRead();
-    await refresh();
-    await markNotificationsRead();
-  });
-  document.querySelectorAll("[data-close-notifications]").forEach((close) => close.addEventListener("click", () => dialog.close()));
   const scheduleRealtimeRefresh = () => {
+    lastRealtimeEventAt = Date.now();
     if (realtimeTimer !== null) window.clearTimeout(realtimeTimer);
     realtimeTimer = window.setTimeout(() => {
       realtimeTimer = null;
@@ -538,11 +583,23 @@ async function setupNotifications(client, profile, toast) {
     .on("postgres_changes", {
       event: "*", schema: "public", table: "portal_notifications", filter: `recipient_id=eq.${profile.id}`
     }, scheduleRealtimeRefresh)
-    .subscribe();
+    .subscribe((status) => {
+      channelStatus = status;
+      if (status === "SUBSCRIBED") lastRealtimeEventAt = Date.now();
+    });
   const refreshIfStale = () => {
     if (!document.hidden && Date.now() - lastRefreshAt >= 60000) void refresh();
   };
-  timer = window.setInterval(refreshIfStale, 60000);
+  const refreshIfRealtimeStale = () => {
+    if (document.visibilityState !== "visible") return;
+    if (!(channelStatus !== "SUBSCRIBED"
+      || Date.now() - Math.max(lastRealtimeEventAt, lastFallbackRefreshAt) > 10 * 60 * 1000)) return;
+    if (Date.now() - lastRefreshAt >= 60000) {
+      lastFallbackRefreshAt = Date.now();
+      void refresh();
+    }
+  };
+  timer = window.setInterval(refreshIfRealtimeStale, 60000);
   const onVisibilityChange = () => {
     refreshIfStale();
   };
@@ -555,29 +612,9 @@ async function setupNotifications(client, profile, toast) {
     if (assignmentTimer !== null) window.clearTimeout(assignmentTimer);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     document.removeEventListener("portal:mark-entry-read", onRelatedEntry);
-    if (channel) void client.removeChannel(channel);
+    if (channel) removeChannelSafely(client, channel);
   }, { once: true });
   await refresh();
-  renderNotifications();
-
-  async function markNotificationsRead() {
-    const unread = notifications.filter((item) => !item.read_at);
-    if (!unread.length) return;
-    const readAt = new Date().toISOString();
-    unread.forEach((item) => { item.read_at = readAt; });
-    unreadCount = Math.max(0, unreadCount - unread.length);
-    count.textContent = String(unreadCount);
-    renderNotifications();
-    const { error } = await client.from("portal_notifications").update({ read_at: readAt })
-      .in("id", unread.map((item) => item.id)).is("read_at", null);
-    if (error) {
-      unread.forEach((item) => { item.read_at = null; });
-      unreadCount += unread.length;
-      count.textContent = String(unreadCount);
-      renderNotifications();
-      toast(error.message || "Could not mark notifications read.", "error");
-    }
-  }
 }
 
 function notificationDestination(item, profile) {

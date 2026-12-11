@@ -49,6 +49,7 @@ if (new URLSearchParams(location.search).get("session") === "expired") {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (window.APP_CONFIG_BLOCKED) return;
   const button = form.querySelector("button");
   button.disabled = true;
   message.textContent = "";
