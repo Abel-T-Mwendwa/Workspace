@@ -469,7 +469,7 @@ function dispatchProgressSignature(deliveryId) {
 async function loadDispatchProgress(deliveryIds, replaceAll = false) {
   if (page !== "deliveries.html") return new Set();
   const dispatchScreen = isDispatchScreen();
-  const loadTrips = dispatchScreen || profile.role === "salesperson";
+  const loadTrips = dispatchScreen || showsDeliveryUrgentPill() || isDeliveryRoleChipMode();
   const ids = [...new Set(deliveryIds)];
   const previous = new Map(ids.map((id) => [id, dispatchProgressSignature(id)]));
   if (replaceAll) {
@@ -507,6 +507,9 @@ async function loadDispatchProgress(deliveryIds, replaceAll = false) {
     ]);
     for (const result of [itemResult, requestResult, tripResult, tripItemResult]) {
       if (result.error) throw result.error;
+    }
+    if (loadTrips) {
+      for (const id of batch) dispatchTripsByDelivery.set(id, []);
     }
     for (const item of itemResult.data || []) {
       const lines = dispatchItemProgressByDelivery.get(item.delivery_id) || [];
@@ -663,14 +666,18 @@ function deliveryDetailsNeeded(row) {
 }
 
 function deliveryPackedAddressUrgent(row) {
-  if (dispatchRequestProgress(row.id)?.dispatch_state === "Delivered") return false;
   const items = new Map((Array.isArray(row.items) ? row.items : [])
     .map((item) => [item.item_key, item]));
   return (dispatchTripsByDelivery.get(row.id) || []).some((trip) =>
     !trip.voided_at && ["Packed", "Out for delivery"].includes(trip.status)
       && !String(trip.delivery_address || "").trim()
       && (dispatchTripItemsByTripId.get(trip.id) || []).some((tripItem) =>
-        tripItem.qty_packed > 0 && !String(items.get(tripItem.item_key)?.address || "").trim()));
+        Number(tripItem.qty_packed) > Number(tripItem.qty_delivered || 0)
+          && !String(items.get(tripItem.item_key)?.address || "").trim()));
+}
+
+function deliveryRowIsUrgent(row) {
+  return deliveryAddressUrgent(row, deliveryPackedAddressUrgent(row));
 }
 
 function deliverySalespersonName(row) {
@@ -2134,7 +2141,7 @@ function deliveryOperationalRole() {
 
 function deliveryRoleStatusMatches(row, value) {
   if (value === "all") return true;
-  if (value === "urgent") return deliveryAddressUrgent(row);
+  if (value === "urgent") return deliveryRowIsUrgent(row);
   if (!hasDispatchAccess(profile)) {
     const productionState = dispatchRequestProgress(row.id)?.production_state;
     if (value === "pending") return Boolean(productionState) && productionState !== "Fully received";
@@ -2153,7 +2160,7 @@ function deliveryRoleStatusLabels() {
 function deliveryRoleStatusPills(rows) {
   const labels = deliveryRoleStatusLabels();
   const chips = labels.map((chip) =>
-    chip.value === "urgent" && !rows.some(deliveryAddressUrgent)
+    chip.value === "urgent" && !rows.some(deliveryRowIsUrgent)
       ? { ...chip, style: "grey" }
       : chip);
   const counts = new Map(chips.map(({ value }) => [
@@ -2240,8 +2247,9 @@ function deliveryMatchesBaseFilters(row) {
     const production = document.querySelector("#delivery-production-filter").value;
     const dispatch = document.querySelector("#delivery-dispatch-filter").value;
     if (production) {
-      const productionState = page === "deliveries.html"
-        ? dispatchRequestProgress(row.id)?.production_state
+      const requestProgress = page === "deliveries.html" ? dispatchRequestProgress(row.id) : null;
+      const productionState = requestProgress
+        ? Number(requestProgress.released) === 0 ? "Not ready" : requestProgress.production_state
         : null;
       const matchesProduction = page !== "deliveries.html"
         ? row.production_status === production
@@ -2292,16 +2300,19 @@ function deliveryRowMarkup(row) {
       : "—"}</td>`
     : `<td><strong>${escapeHtml(row.ref_no)}</strong></td><td>${escapeHtml(localDateTime(row.created_at))}</td><td>${clientContact}</td>${itemsCell}`;
   const requestProgress = page === "deliveries.html" ? dispatchRequestProgress(row.id) : null;
+  const displayedProductionState = requestProgress && Number(requestProgress.released) === 0
+    ? "Not ready"
+    : requestProgress?.production_state;
   const productionStatusMarkup = page !== "deliveries.html"
     ? deliveryProductionStatusMarkup(row)
     : requestProgress
-      ? deliveryProductionStatusMarkup({ ...row, production_status: requestProgress.production_state, ready_at: null })
+      ? deliveryProductionStatusMarkup({ ...row, production_status: displayedProductionState, ready_at: null })
       : "—";
   const productionNumbers = requestProgress
     ? `<br><small class="muted">Released ${escapeHtml(requestProgress.released)}/${escapeHtml(requestProgress.job_card_total)} · In production ${escapeHtml(requestProgress.in_production)}</small>`
     : "";
   const productionCell = `<td>${productionStatusMarkup}${productionNumbers}</td>`;
-  const urgent = deliveryAddressUrgent(row);
+  const urgent = profile.role === "salesperson" && deliveryRowIsUrgent(row);
   const missingAddressMarker = profile.role === "salesperson" && urgent
       ? '<br><small class="delivery-address-urgent">URGENT: address missing</small>'
       : "";
@@ -2404,9 +2415,30 @@ async function animateProductionStoreReadyExit(row) {
   renderDeliveryRows();
 }
 
+let urgencyProgressLoadPending = false;
+
 export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set()) {
   const tbody = document.querySelector("#delivery-rows");
   const matchingRows = deliveryRows.filter(deliveryMatchesBaseFilters);
+  if ((showsDeliveryUrgentPill() || isDeliveryRoleChipMode())
+    && deliveryRows.some((row) => !dispatchTripsByDelivery.has(row.id))) {
+    if (!urgencyProgressLoadPending) {
+      urgencyProgressLoadPending = true;
+      const deliveryIds = deliveryRows
+        .filter((row) => !dispatchTripsByDelivery.has(row.id))
+        .map((row) => row.id);
+      loadDispatchProgress(deliveryIds)
+        .then(() => {
+          urgencyProgressLoadPending = false;
+          renderDeliveryRows();
+        })
+        .catch((error) => {
+          urgencyProgressLoadPending = false;
+          toast(error.message || "Could not load urgent delivery data.", "error");
+        });
+    }
+    return;
+  }
   if (page === "production-store.html") renderProductionGoodsChips(matchingRows);
   const visibleRows = isDeliveryRoleChipMode()
     ? matchingRows.filter((row) => deliveryRoleStatusMatches(row, deliveryRoleStatusFilter))
@@ -2418,7 +2450,7 @@ export function renderDeliveryRows(changedIds = null, statusChangedIds = new Set
       return status === productionGoodsFilter;
     })
     : showsDeliveryUrgentPill() && deliveryUrgentFilter
-    ? matchingRows.filter(deliveryAddressUrgent)
+    ? matchingRows.filter(deliveryRowIsUrgent)
     : matchingRows;
   const brandingFilterRow = document.querySelector("#delivery-branding-filter-row");
   const showBrandingFilter = page === "deliveries.html" && hasProductionAccess(profile);

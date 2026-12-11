@@ -15,11 +15,8 @@ export function deliveryMissingAddress(row) {
   return !deliveryAddress(row);
 }
 
-export function deliveryAddressUrgent(row) {
-  return deliveryMissingAddress(row)
-    && row.goods_status === "ready"
-    && row.production_status === "Ready"
-    && row.dispatch_status === "Not delivered";
+export function deliveryAddressUrgent(row, packedAddressUrgent = false) {
+  return deliveryMissingAddress(row) || packedAddressUrgent;
 }
 
 export function deliveryGoodsStatusLabel(status) {
