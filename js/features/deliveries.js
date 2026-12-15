@@ -1793,15 +1793,45 @@ async function loadDeliveryProfiles(ids, salespersonOnly = false) {
   return uniqueIds.map((id) => deliveryProfileCache.get(id)?.profile || null);
 }
 
+function deliveryFilterControl(id) {
+  return document.getElementById(id) || null;
+}
+
+function clearSavedDeliveryFilters() {
+  try {
+    sessionStorage.removeItem(DELIVERY_FILTERS_KEY);
+  } catch (error) {
+    console.error("Could not remove saved delivery filters.", error);
+  }
+}
+
+function resetDeliveryFilterControls() {
+  ["delivery-date-from", "delivery-date-to", "delivery-salesperson", "delivery-search"].forEach((id) => {
+    const control = deliveryFilterControl(id);
+    if (control) control.value = "";
+  });
+  const roleChipMode = isDeliveryRoleChipMode();
+  const productionFilter = deliveryFilterControl("delivery-production-filter");
+  const dispatchFilter = deliveryFilterControl("delivery-dispatch-filter");
+  if (productionFilter) productionFilter.value = roleChipMode || isDispatchScreen() ? "" : "Not ready";
+  if (dispatchFilter) dispatchFilter.value = roleChipMode || isDispatchScreen() ? "" : "Not delivered";
+  if (roleChipMode) deliveryRoleStatusFilter = hasDispatchAccess(profile) ? "all" : "pending";
+}
+
 function saveDeliveryFilters() {
   try {
-    sessionStorage.setItem(DELIVERY_FILTERS_KEY, JSON.stringify({
-      from: document.querySelector("#delivery-date-from").value,
-      to: document.querySelector("#delivery-date-to").value,
-      salesperson: document.querySelector("#delivery-salesperson").value,
-      production: document.querySelector("#delivery-production-filter").value,
-      dispatch: document.querySelector("#delivery-dispatch-filter").value
-    }));
+    const saved = {};
+    [
+      ["from", "delivery-date-from"],
+      ["to", "delivery-date-to"],
+      ["salesperson", "delivery-salesperson"],
+      ["production", "delivery-production-filter"],
+      ["dispatch", "delivery-dispatch-filter"]
+    ].forEach(([key, id]) => {
+      const control = deliveryFilterControl(id);
+      if (control) saved[key] = control.value;
+    });
+    sessionStorage.setItem(DELIVERY_FILTERS_KEY, JSON.stringify(saved));
   } catch (error) {
     console.error("Could not save delivery filters for this session.", error);
     toast("Could not save delivery filters for this session.", "error");
@@ -1809,37 +1839,48 @@ function saveDeliveryFilters() {
 }
 
 function restoreDeliveryFilters() {
-  let saved;
   try {
-    saved = JSON.parse(sessionStorage.getItem(DELIVERY_FILTERS_KEY) || "null");
+    const saved = JSON.parse(sessionStorage.getItem(DELIVERY_FILTERS_KEY) || "null");
+    if (!saved || typeof saved !== "object") return false;
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    const dateFrom = deliveryFilterControl("delivery-date-from");
+    const dateTo = deliveryFilterControl("delivery-date-to");
+    const salesperson = deliveryFilterControl("delivery-salesperson");
+    const production = deliveryFilterControl("delivery-production-filter");
+    const dispatch = deliveryFilterControl("delivery-dispatch-filter");
+    if (dateFrom && datePattern.test(saved.from || "")) dateFrom.value = saved.from;
+    if (dateTo && datePattern.test(saved.to || "")) dateTo.value = saved.to;
+    if (production && ["", "Not ready", "Ready"].includes(saved.production)) {
+      production.value = saved.production;
+    }
+    if (dispatch && ["", "not-packed", "packed", "Not delivered", "Delivered"].includes(saved.dispatch)) {
+      dispatch.value = saved.dispatch;
+    }
+    if (salesperson && typeof saved.salesperson === "string") {
+      salesperson.dataset.savedValue = saved.salesperson;
+    }
+    return true;
   } catch (error) {
     console.error("Could not read delivery filters for this session.", error);
+    clearSavedDeliveryFilters();
+    try {
+      resetDeliveryFilterControls();
+    } catch (resetError) {
+      console.error("Could not reset delivery filters to their defaults.", resetError);
+    }
     return false;
   }
-  if (!saved || typeof saved !== "object") return false;
-  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  if (datePattern.test(saved.from || "")) document.querySelector("#delivery-date-from").value = saved.from;
-  if (datePattern.test(saved.to || "")) document.querySelector("#delivery-date-to").value = saved.to;
-  if (["", "Not ready", "Ready"].includes(saved.production)) {
-    document.querySelector("#delivery-production-filter").value = saved.production;
-  }
-  if (["", "not-packed", "packed", "Not delivered", "Delivered"].includes(saved.dispatch)) {
-    document.querySelector("#delivery-dispatch-filter").value = saved.dispatch;
-  }
-  if (typeof saved.salesperson === "string") {
-    document.querySelector("#delivery-salesperson").dataset.savedValue = saved.salesperson;
-  }
-  return true;
 }
 
 async function loadDeliveryFilterSalespeople() {
-  const select = document.querySelector("#delivery-salesperson");
+  const select = deliveryFilterControl("delivery-salesperson");
   deliverySalespersonNames = new Map();
   if (profile.role === "salesperson") {
     deliverySalespersonNames.set(profile.id, profile.full_name);
-    document.querySelector("#delivery-salesperson-filter").classList.add("hidden");
+    document.querySelector("#delivery-salesperson-filter")?.classList.add("hidden");
     return;
   }
+  if (!select) return;
   const salespersonIds = new Set(deliveryRows.map((row) => row.salesperson_id || row.created_by).filter(Boolean));
   if (!salespersonIds.size) {
     select.innerHTML = '<option value="">All salespeople</option>';
@@ -1880,64 +1921,68 @@ async function initializeDeliveryFilters() {
   const hasSavedFilters = restoreDeliveryFilters();
   await loadDeliveryFilterSalespeople();
   const roleChipMode = isDeliveryRoleChipMode();
-  document.querySelector("#delivery-role-status-chips").classList.toggle("hidden", !roleChipMode && !showsDeliveryUrgentPill());
+  document.querySelector("#delivery-role-status-chips")?.classList.toggle("hidden", !roleChipMode && !showsDeliveryUrgentPill());
+  const productionFilter = deliveryFilterControl("delivery-production-filter");
+  const dispatchFilter = deliveryFilterControl("delivery-dispatch-filter");
   if (roleChipMode) {
-    document.querySelector("#delivery-production-filter").closest("label").classList.add("hidden");
-    document.querySelector("#delivery-dispatch-filter").closest("label").classList.add("hidden");
-    document.querySelector("#delivery-production-filter").value = "";
-    document.querySelector("#delivery-dispatch-filter").value = "";
+    productionFilter?.closest("label")?.classList.add("hidden");
+    dispatchFilter?.closest("label")?.classList.add("hidden");
+    if (productionFilter) productionFilter.value = "";
+    if (dispatchFilter) dispatchFilter.value = "";
     deliveryRoleStatusFilter = hasDispatchAccess(profile) ? "all" : "pending";
   } else if (isDispatchScreen()) {
-    const productionFilter = document.querySelector("#delivery-production-filter");
-    const dispatchFilter = document.querySelector("#delivery-dispatch-filter");
-    productionFilter.querySelectorAll("option").forEach((option) => {
+    productionFilter?.querySelectorAll("option").forEach((option) => {
       if (option.value === "Not ready") option.textContent = "Not fully received";
       else if (option.value === "Ready") option.textContent = "Fully received";
     });
-    if (!hasSavedFilters || (productionFilter.value === "Not ready" && dispatchFilter.value === "Not delivered")) {
+    if (productionFilter && dispatchFilter
+      && (!hasSavedFilters || (productionFilter.value === "Not ready" && dispatchFilter.value === "Not delivered"))) {
       productionFilter.value = "";
       dispatchFilter.value = "";
     }
   }
-  const filterSelectors = [
-    "#delivery-date-from",
-    "#delivery-date-to",
-    "#delivery-salesperson",
-    ...roleChipMode ? [] : ["#delivery-production-filter", "#delivery-dispatch-filter"]
+  const filterIds = [
+    "delivery-date-from",
+    "delivery-date-to",
+    "delivery-salesperson",
+    ...roleChipMode ? [] : ["delivery-production-filter", "delivery-dispatch-filter"]
   ];
-  filterSelectors.forEach((selector) => {
-    document.querySelector(selector).addEventListener("change", () => {
+  filterIds.forEach((id) => {
+    deliveryFilterControl(id)?.addEventListener("change", () => {
       saveDeliveryFilters();
       renderDeliveryRows();
     });
   });
-  document.querySelector("#delivery-clear-filters").addEventListener("click", () => {
-    document.querySelector("#delivery-date-from").value = "";
-    document.querySelector("#delivery-date-to").value = "";
-    document.querySelector("#delivery-salesperson").value = "";
-    document.querySelector("#delivery-production-filter").value = "";
-    document.querySelector("#delivery-dispatch-filter").value = "";
+  document.querySelector("#delivery-clear-filters")?.addEventListener("click", () => {
+    ["delivery-date-from", "delivery-date-to", "delivery-salesperson",
+      "delivery-production-filter", "delivery-dispatch-filter"].forEach((id) => {
+      const control = deliveryFilterControl(id);
+      if (control) control.value = "";
+    });
     deliveryBrandingFilter = "all";
     deliveryUrgentFilter = false;
     if (roleChipMode) {
       deliveryRoleStatusFilter = hasDispatchAccess(profile) ? "all" : "pending";
-      document.querySelector("#delivery-search").value = "";
+      const search = deliveryFilterControl("delivery-search");
+      if (search) search.value = "";
     }
     saveDeliveryFilters();
     renderDeliveryRows();
   });
-  document.querySelector("#delivery-reset-filters").addEventListener("click", () => {
-    document.querySelector("#delivery-date-from").value = "";
-    document.querySelector("#delivery-date-to").value = "";
-    document.querySelector("#delivery-salesperson").value = "";
+  document.querySelector("#delivery-reset-filters")?.addEventListener("click", () => {
+    ["delivery-date-from", "delivery-date-to", "delivery-salesperson"].forEach((id) => {
+      const control = deliveryFilterControl(id);
+      if (control) control.value = "";
+    });
     deliveryBrandingFilter = "all";
     deliveryUrgentFilter = false;
     if (roleChipMode) {
       deliveryRoleStatusFilter = hasDispatchAccess(profile) ? "all" : "pending";
-      document.querySelector("#delivery-search").value = "";
+      const search = deliveryFilterControl("delivery-search");
+      if (search) search.value = "";
     } else {
-      document.querySelector("#delivery-production-filter").value = isDispatchScreen() ? "" : "Not ready";
-      document.querySelector("#delivery-dispatch-filter").value = isDispatchScreen() ? "" : "Not delivered";
+      if (productionFilter) productionFilter.value = isDispatchScreen() ? "" : "Not ready";
+      if (dispatchFilter) dispatchFilter.value = isDispatchScreen() ? "" : "Not delivered";
     }
     saveDeliveryFilters();
     renderDeliveryRows();
@@ -1992,7 +2037,15 @@ async function loadDeliveries() {
     await loadProductionStoreProgress(rows.map((row) => row.id), true);
     await loadDispatchProgress(rows.map((row) => row.id), true);
     if (page === "production-store.html") await loadProductionStoreSalespeople();
-    if (page === "deliveries.html") await initializeDeliveryFilters();
+    if (page === "deliveries.html") {
+      try {
+        await initializeDeliveryFilters();
+      } catch (error) {
+        console.error("Could not initialize delivery filters; using defaults.", error);
+        clearSavedDeliveryFilters();
+        resetDeliveryFilterControls();
+      }
+    }
     if (token !== deliveryQueryToken) return;
     renderDeliveryRows();
   } catch (error) {
