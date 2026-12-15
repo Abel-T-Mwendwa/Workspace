@@ -11,6 +11,7 @@ supabase
 supabase/*
 !supabase/partial_logic.sql
 !supabase/cutover.sql
+!supabase/staging_partial_run_legacy_backfill.sql
 !supabase/staging_seed.sql
 !supabase/tests/
 supabase/tests/*

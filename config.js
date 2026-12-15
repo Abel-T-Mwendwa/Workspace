@@ -3,53 +3,103 @@ const productionConfig = {
   supabaseAnonKey: "sb_publishable_nU01uqUoxhqzInoPxxhXxw_Z-tGodto"
 };
 
-const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const localHosts = ["localhost", "127.0.0.1"];
+const githubPagesHost = "abel-t-mwendwa.github.io";
+const stagingProjectRef = "smbwekjmqpmmgppitjpy";
+const localEnvironmentKey = "workspace-config";
+const hostname = window.location.hostname.toLowerCase();
+
+function showConfigMessage(message, color) {
+  const show = () => {
+    const notice = document.createElement("div");
+    notice.textContent = message;
+    notice.style.cssText = `position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#fff;color:${color};font:600 16px/1.5 sans-serif;text-align:center`;
+    document.body.append(notice);
+  };
+  if (document.body) show();
+  else document.addEventListener("DOMContentLoaded", show, { once: true });
+}
+
+function blockWorkspaceConfig(message) {
+  window.APP_CONFIG = {};
+  window.APP_CONFIG_BLOCKED = true;
+  showConfigMessage(message, "#8b1e1e");
+}
+
+function showEnvironmentBadge(label, background) {
+  const badge = document.createElement("div");
+  badge.textContent = label;
+  badge.style.cssText = `position:fixed;top:8px;right:8px;z-index:2147483647;padding:4px 8px;border-radius:4px;background:${background};color:#fff;font:600 11px/1.2 sans-serif;letter-spacing:.08em`;
+  const show = () => document.body.append(badge);
+  if (document.body) show();
+  else document.addEventListener("DOMContentLoaded", show, { once: true });
+}
 
 window.resolveWorkspaceConfig = function resolveWorkspaceConfig() {
   const config = window.APP_CONFIG;
-  const missingConfig = !config
-    || typeof config.supabaseUrl !== "string"
-    || !config.supabaseUrl.trim()
-    || typeof config.supabaseAnonKey !== "string"
-    || !config.supabaseAnonKey.trim();
-  const errorMessage = missingConfig
-    ? "Staging config missing. Refusing to use production on localhost."
-    : config.supabaseUrl.includes("khfuyuybzcoujdksssrh")
-      ? "Localhost is pointed at production. Blocked."
-      : "";
+  let configUrl;
+  try {
+    configUrl = new URL(config?.supabaseUrl);
+  } catch {
+    configUrl = null;
+  }
+  const validStagingConfig = config
+    && typeof config.supabaseUrl === "string"
+    && config.supabaseUrl.trim()
+    && typeof config.supabaseAnonKey === "string"
+    && config.supabaseAnonKey.trim()
+    && configUrl?.origin === `https://${stagingProjectRef}.supabase.co`
+    && configUrl.pathname === "/"
+    && !configUrl.search
+    && !configUrl.hash;
 
-  if (errorMessage) {
-    window.APP_CONFIG = {};
-    window.APP_CONFIG_BLOCKED = true;
-    const showError = () => {
-      const error = document.createElement("div");
-      error.textContent = errorMessage;
-      error.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:#fff;color:#8b1e1e;font:600 16px/1.5 sans-serif;text-align:center";
-      document.body.append(error);
-    };
-    if (document.body) showError();
-    else document.addEventListener("DOMContentLoaded", showError, { once: true });
+  if (!validStagingConfig) {
+    blockWorkspaceConfig("Staging config missing or invalid. Refusing to connect.");
     return;
   }
 
   window.APP_CONFIG_BLOCKED = false;
-  const badge = document.createElement("div");
-  badge.textContent = "STAGING";
-  badge.style.cssText = "position:fixed;top:8px;right:8px;z-index:2147483647;padding:4px 8px;border-radius:4px;background:#263b76;color:#fff;font:600 11px/1.2 sans-serif;letter-spacing:.08em";
-  const showBadge = () => document.body.append(badge);
-  if (document.body) showBadge();
-  else document.addEventListener("DOMContentLoaded", showBadge, { once: true });
+  showEnvironmentBadge("STAGING", "#263b76");
 };
 
-if (isLocalhost) {
-  // Localhost always selects staging and never inherits production config.
+function loadStagingConfig() {
   window.APP_CONFIG = {};
   window.APP_CONFIG_BLOCKED = true;
   document.write('<script src="config.staging.local.js"><\/script>');
   document.write('<script>window.resolveWorkspaceConfig();<\/script>');
-} else {
+}
+
+if (localHosts.includes(hostname)) {
+  let useStaging = window.location.port !== "8082";
+  if (!useStaging) {
+    try {
+      const requestedConfig = new URLSearchParams(window.location.search).get(localEnvironmentKey);
+      if (requestedConfig === "staging") {
+        window.sessionStorage.setItem(localEnvironmentKey, "staging");
+      } else if (requestedConfig === "production") {
+        window.sessionStorage.removeItem(localEnvironmentKey);
+      }
+      useStaging = window.sessionStorage.getItem(localEnvironmentKey) === "staging";
+    } catch (error) {
+      console.error("Could not read the localhost environment selection.", error);
+      blockWorkspaceConfig("Could not read the localhost environment selection. Refusing to connect.");
+    }
+  }
+
+  if (!window.APP_CONFIG_BLOCKED) {
+    if (useStaging) {
+      loadStagingConfig();
+    } else {
+      window.APP_CONFIG = productionConfig;
+      window.APP_CONFIG_BLOCKED = false;
+      showEnvironmentBadge("LIVE DATA", "#b42318");
+    }
+  }
+} else if (hostname === githubPagesHost && window.location.protocol === "https:") {
   window.APP_CONFIG = productionConfig;
   window.APP_CONFIG_BLOCKED = false;
+} else {
+  blockWorkspaceConfig("Unrecognized host. Refusing to connect to production.");
 }
 
 window.createEgressDebugFetch = function createEgressDebugFetch() {

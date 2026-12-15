@@ -1996,6 +1996,7 @@ async function loadDeliveries() {
     if (token !== deliveryQueryToken) return;
     renderDeliveryRows();
   } catch (error) {
+    console.error(error);
     toast(error.message || "Could not load deliveries.", "error");
   }
 }
@@ -2161,23 +2162,15 @@ async function loadDeliveryVehicleName(id) {
 
 function deliveryActions(row) {
   if (isProductionStoreMode()) return "";
-  const role = profile.role;
-  const dispatchAccess = role === "admin" || hasDispatchAccess(profile);
+  const dispatchAccess = profile.role === "admin" || hasDispatchAccess(profile);
   const actions = [];
   if (dispatchAccess) {
+    const requestProgress = dispatchRequestProgress(row.id);
+    const hasPackableQuantity = Number(requestProgress?.released ?? 0) > Number(requestProgress?.packed ?? 0);
     const hasOpenTrip = (dispatchTripsByDelivery.get(row.id) || [])
       .some((trip) => !trip.voided_at && ["Packed", "Out for delivery"].includes(trip.status));
-    actions.push(`<button type="button" class="primary" data-dispatch-pack="${escapeHtml(row.id)}">Pack</button>`);
+    actions.push(`<button type="button" class="primary" data-dispatch-pack="${escapeHtml(row.id)}"${hasPackableQuantity ? "" : " disabled"}>Pack</button>`);
     actions.push(`<button type="button" class="secondary" data-dispatch-deliver="${escapeHtml(row.id)}"${hasOpenTrip ? "" : " disabled"}>Delivered</button>`);
-  }
-  if (productionAccess && row.production_status !== "Ready" && !isAssignedSalesperson) {
-    const goodsReady = ["ready", "partial"].includes(deliveryGoodsStatus(row));
-    actions.push(`<button class="primary btn-primary btn-sm" data-delivery-ready="${escapeHtml(row.id)}"${goodsReady ? "" : " disabled"}>Ready</button>`);
-  }
-  if (dispatchAccess && row.production_status === "Ready") {
-    if (!row.dispatched_at && !isAssignedSalesperson) {
-      actions.push(`<button class="primary btn-primary btn-sm" data-delivery-dispatch="${escapeHtml(row.id)}">Packed</button>`);
-    }
   }
   return actions.join("");
 }
@@ -2400,18 +2393,18 @@ function deliveryRowMarkup(row) {
       ? '<br><small class="delivery-address-urgent">URGENT: address missing</small>'
       : "";
   const deliveredSuffix = requestProgress?.delivered > 0
-    ? ` <small class="muted">Delivered ${escapeHtml(requestProgress.delivered)}/${escapeHtml(requestProgress.job_card_total)}</small>`
+    ? ` <small class="muted">${requestProgress.dispatch_state === "Delivered" ? "" : "Delivered "}${escapeHtml(requestProgress.delivered)}/${escapeHtml(requestProgress.job_card_total)}</small>`
     : "";
   const dispatchStatusMarkup = page !== "deliveries.html"
     ? deliveryDispatchStatusMarkup(row)
     : requestProgress
-      ? deliveryDispatchStatusMarkup({ ...row, dispatch_status: requestProgress.dispatch_state })
+      ? deliveryDispatchStatusMarkup({ ...row, dispatch_state: requestProgress.dispatch_state })
       : "—";
   const dispatchCell = `<td class="col-dispatch">${dispatchStatusMarkup}${deliveredSuffix}${missingAddressMarker}</td>`;
   const rowLabel = deliverySoNumbers(row).join(", ") || row.ref_no || row.sr;
   const canView = ["admin", "production", "dispatch", "salesperson"].includes(profile.role)
     || hasProductionAccess(profile) || hasDispatchAccess(profile) || isProductionStoreMode();
-  const viewButton = canView ? `<button type="button" class="secondary btn-outline btn-sm" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
+  const viewButton = canView ? `<button type="button" class="secondary" data-delivery-view="${escapeHtml(row.id)}">View</button>` : "";
   const canEditProductionEntry = isProductionStoreMode() && canManageProductionReleases()
     && (profile.role === "admin" || row.created_by === profile.id || row.created_by === row.salesperson_id);
   const productionRowEditAttributes = canEditProductionEntry
@@ -2723,8 +2716,11 @@ function renderDispatchPackDialog(row) {
     const released = progress?.released ?? 0;
     const packed = progress?.packed ?? 0;
     const available = released - packed;
+    if (available <= 0) return "";
+    const itemName = progress?.item_name || item.item_name || "Item";
+    const soNumber = progress?.so_number || item.so_number || "SO unavailable";
     return `<div class="dispatch-pack-line">
-      <label>How many packed?<input type="number" min="0" value="${available > 0 ? escapeHtml(available) : ""}" data-pack-qty="${escapeHtml(item.item_key)}"></label>
+      <label>${escapeHtml(itemName)} · ${escapeHtml(soNumber)} (max ${escapeHtml(available)})<input type="number" min="0" value="${escapeHtml(available)}" data-pack-qty="${escapeHtml(item.item_key)}"></label>
     </div>`;
   }).join("")}</div>
   <label>Vehicle<select data-pack-vehicle required><option value="">Vehicle</option>${vehicleOptions}</select></label>

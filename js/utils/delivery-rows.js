@@ -35,6 +35,11 @@ export function deliveryProductionStatusMarkup(row, emptyValue = "—", includeT
 }
 
 export function deliveryDispatchStatusMarkup(row, emptyValue = "—", includeTimestamp = true) {
+  if (row.dispatch_state) {
+    const colour = row.dispatch_state === "Delivered" ? "green"
+      : row.dispatch_state === "Partially delivered" ? "orange" : "blue";
+    return `<span class="delivery-status-${colour}">${escapeHtml(row.dispatch_state)}</span>`;
+  }
   const status = row.dispatch_status === "Delivered" ? "Delivered"
     : row.dispatched_at ? "Not delivered" : "Not packed";
   const colour = status === "Delivered" ? "green" : status === "Not delivered" ? "blue" : "orange";

@@ -29,6 +29,7 @@ DECLARE
   ready_at_mismatches bigint;
   dispatched_at_mismatches bigint;
   delivered_at_mismatches bigint;
+  goods_status_changes text;
   sample_details text;
 BEGIN
   SELECT
@@ -47,6 +48,30 @@ BEGIN
     delivered_at_mismatches
   FROM pre_cutover AS before_state
   FULL OUTER JOIN public.deliveries AS after_state USING (id);
+
+  SELECT string_agg(
+    format('%s -> %s: %s',
+      changes.old_goods_status,
+      changes.new_goods_status,
+      changes.change_count
+    ),
+    '; ' ORDER BY changes.old_goods_status, changes.new_goods_status
+  )
+  INTO goods_status_changes
+  FROM (
+    SELECT
+      COALESCE(before_state.goods_status::text, 'NULL') AS old_goods_status,
+      COALESCE(after_state.goods_status::text, 'NULL') AS new_goods_status,
+      count(*) AS change_count
+    FROM pre_cutover AS before_state
+    FULL OUTER JOIN public.deliveries AS after_state USING (id)
+    WHERE before_state.id IS NULL
+      OR after_state.id IS NULL
+      OR after_state.goods_status IS DISTINCT FROM before_state.goods_status
+    GROUP BY
+      COALESCE(before_state.goods_status::text, 'NULL'),
+      COALESCE(after_state.goods_status::text, 'NULL')
+  ) AS changes;
 
   SELECT string_agg(
     format(
@@ -81,8 +106,9 @@ BEGIN
   ) AS mismatches;
 
   RAISE EXCEPTION
-    'DRY RUN RESULT: goods_status=%, production_status=%, dispatch_status=%, ready_at=%, dispatched_at=%, delivered_at=%, samples=%',
+    'DRY RUN RESULT: goods_status=%, goods_status_changes=%, production_status=%, dispatch_status=%, ready_at=%, dispatched_at=%, delivered_at=%, samples=%',
     goods_status_mismatches,
+    COALESCE(goods_status_changes, 'none'),
     production_status_mismatches,
     dispatch_status_mismatches,
     ready_at_mismatches,

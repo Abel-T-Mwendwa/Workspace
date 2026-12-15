@@ -1870,6 +1870,7 @@ button.branding-picker-clear {
   min-width: 0;
 }
 
+.delivery-table-actions button,
 .delivery-table-actions select {
   min-width: 84px;
   height: 40px;
@@ -4351,10 +4352,6 @@ tbody tr.delivery-address-urgent-row:hover {
   min-width: 0;
 }
 
-.delivery-page-table .delivery-table-actions button {
-  min-width: 0;
-}
-
 .delivery-page-table .delivery-table-actions .dispatch-controls {
   width: auto;
   min-width: 0;
@@ -4560,7 +4557,7 @@ body:has(.deliveries-page) .topbar .top-actions {
 
 @media (max-width: 767px) {
   .delivery-page-table tbody td {
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
   }
 
   .delivery-page-table .delivery-status-red,
@@ -5891,27 +5888,27 @@ button:disabled {
   .delivery-page-table th,
   .delivery-page-table td {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
   .delivery-page-table .col-ref { width: 1%; min-width: 48px; white-space: nowrap; }
   .delivery-page-table .col-date { width: 1%; min-width: 88px; white-space: nowrap; }
-  .delivery-page-table .col-so { width: 1%; min-width: 72px; white-space: normal; overflow-wrap: anywhere; }
+  .delivery-page-table .col-so { width: 1%; min-width: 72px; white-space: normal; }
   .delivery-page-table .col-goods-status { width: 1%; min-width: 84px; white-space: normal; }
   .delivery-page-table .col-production,
   .delivery-page-table .col-dispatch { width: 1%; min-width: 84px; white-space: nowrap; }
   .delivery-page-table .col-client,
-  .delivery-page-table .col-address { width: auto; min-width: 100px; white-space: normal; overflow-wrap: anywhere; }
-  .delivery-page-table .col-items { width: auto; min-width: 108px; white-space: normal; overflow-wrap: anywhere; }
-  .delivery-page-table .col-salesperson { width: auto; min-width: 100px; white-space: normal; overflow-wrap: anywhere; }
-  .delivery-page-table .col-branding { width: auto; min-width: 82px; white-space: normal; overflow-wrap: anywhere; }
+  .delivery-page-table .col-address { width: auto; min-width: 100px; white-space: normal; }
+  .delivery-page-table .col-items { width: auto; min-width: 108px; white-space: normal; }
+  .delivery-page-table .col-salesperson { width: auto; min-width: 100px; white-space: normal; }
+  .delivery-page-table .col-branding { width: auto; min-width: 82px; white-space: normal; }
   .delivery-page-table .col-actions { width: 1%; min-width: 100px; white-space: normal; }
 
   .delivery-page-table .col-goods-status .goods-status-pill,
   .delivery-page-table .col-goods-status .badge {
     max-width: 100%;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
   }
 
   .delivery-page-table .delivery-table-actions {

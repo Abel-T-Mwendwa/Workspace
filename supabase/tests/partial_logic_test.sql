@@ -234,6 +234,7 @@ declare
   invalid_id uuid;
   invalid_key text;
   ready_id uuid;
+  dispatched_id uuid;
   delivered_id uuid;
   pending_id uuid;
   fixture_tag text := replace(gen_random_uuid()::text, '-', '');
@@ -417,6 +418,21 @@ begin
   insert into public.deliveries
     (created_by, salesperson_id, handoff_status, client_name, items)
   values
+    (store_id, sales_id, 'pending_details', 'Dispatched backfill test',
+      pg_catalog.jsonb_build_array(
+        pg_catalog.jsonb_build_object(
+          'so_number', 'SO-PARTIAL-' || fixture_tag || '-DISPATCHED',
+          'item_name', 'Dispatched legacy item',
+          'address', 'Dispatched address',
+          'quantity', '25',
+          'goods_status', 'ready'
+        )
+      )
+    )
+  returning id into dispatched_id;
+  insert into public.deliveries
+    (created_by, salesperson_id, handoff_status, client_name, items)
+  values
     (store_id, sales_id, 'pending_details', 'Delivered backfill test',
       pg_catalog.jsonb_build_array(
         pg_catalog.jsonb_build_object(
@@ -452,6 +468,7 @@ begin
     ('removal', removal_id, removal_key_one, removal_key_two),
     ('invalid', invalid_id, invalid_key, null),
     ('legacy_ready', ready_id, (select item_key from public.delivery_items_expanded where delivery_id = ready_id), null),
+    ('legacy_dispatched', dispatched_id, (select item_key from public.delivery_items_expanded where delivery_id = dispatched_id), null),
     ('legacy_delivered', delivered_id, (select item_key from public.delivery_items_expanded where delivery_id = delivered_id), null),
     ('legacy_pending', pending_id, (select item_key from public.delivery_items_expanded where delivery_id = pending_id), null);
 end
@@ -1144,6 +1161,7 @@ declare
   v_main_id uuid := (select delivery_id from partial_test_deliveries where name = 'main');
   v_main_key text := (select item_key from partial_test_deliveries where name = 'main');
   v_ready_id uuid := (select delivery_id from partial_test_deliveries where name = 'legacy_ready');
+  v_dispatched_id uuid := (select delivery_id from partial_test_deliveries where name = 'legacy_dispatched');
   v_delivered_id uuid := (select delivery_id from partial_test_deliveries where name = 'legacy_delivered');
   v_pending_id uuid := (select delivery_id from partial_test_deliveries where name = 'legacy_pending');
   first_snapshot jsonb;
@@ -1155,6 +1173,10 @@ begin
   update public.deliveries
   set production_status = 'Ready', dispatch_status = 'Not delivered', ready_at = now()
   where id = v_ready_id;
+  update public.deliveries
+  set production_status = 'Ready', dispatch_status = 'Not delivered',
+      ready_at = now(), dispatched_at = now()
+  where id = v_dispatched_id;
   update public.deliveries
   set production_status = 'Ready', dispatch_status = 'Delivered',
       handoff_status = 'requested',
@@ -1173,6 +1195,9 @@ begin
   perform public.partial_run_legacy_backfill(v_ready_id);
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform public.partial_run_legacy_backfill(v_dispatched_id);
+  perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
+  perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_run_legacy_backfill(v_delivered_id);
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
@@ -1180,6 +1205,9 @@ begin
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_sync_delivery_status(v_ready_id);
+  perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
+  perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform public.partial_sync_delivery_status(v_dispatched_id);
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_sync_delivery_status(v_delivered_id);
@@ -1216,11 +1244,57 @@ begin
   if (select p.released from public.delivery_request_progress p
       where p.delivery_id = v_ready_id) <> 20
     or (select p.received from public.delivery_request_progress p
+      where p.delivery_id = v_ready_id) <> 20
+    or (select p.packed from public.delivery_request_progress p
+      where p.delivery_id = v_ready_id) <> 0
+    or (select p.available_to_pack from public.delivery_item_progress p
       where p.delivery_id = v_ready_id) <> 20 then
-    raise exception 'Ready request backfill did not populate its passed stages.';
+    raise exception 'Ready request backfill did not leave its fully received quantity available to pack.';
   end if;
-  if (select p.delivered from public.delivery_request_progress p
-      where p.delivery_id = v_delivered_id) <> 30 then
+  if exists (select 1 from public.dispatch_trips t where t.delivery_id = v_ready_id) then
+    raise exception 'Ready-only request backfill unexpectedly created a trip.';
+  end if;
+  if (select d.production_status from public.deliveries d where d.id = v_dispatched_id)
+       is distinct from 'Ready'::text
+    or (select d.dispatched_at from public.deliveries d where d.id = v_dispatched_id) is null
+    or (select d.delivered_at from public.deliveries d where d.id = v_dispatched_id) is not null
+    or (select p.released from public.delivery_request_progress p
+      where p.delivery_id = v_dispatched_id) <> 25
+    or (select p.received from public.delivery_request_progress p
+      where p.delivery_id = v_dispatched_id) <> 25
+    or (select p.packed from public.delivery_request_progress p
+      where p.delivery_id = v_dispatched_id) <> 25
+    or (select p.available_to_pack from public.delivery_item_progress p
+      where p.delivery_id = v_dispatched_id) <> 0 then
+    raise exception 'Dispatched legacy request was not fully released, received, and packed.';
+  end if;
+  if not exists (
+    select 1
+    from public.dispatch_trips t
+    join public.dispatch_trip_items ti on ti.trip_id = t.id
+    where t.delivery_id = v_dispatched_id
+      and t.status = 'Packed'
+      and t.delivered_on is null
+      and ti.qty_packed = 25
+      and ti.qty_delivered = 0
+  ) then
+    raise exception 'Dispatched request backfill did not create a fully packed, undelivered trip.';
+  end if;
+  if (select p.released from public.delivery_request_progress p
+      where p.delivery_id = v_delivered_id) <> 30
+    or (select p.received from public.delivery_request_progress p
+      where p.delivery_id = v_delivered_id) <> 30
+    or (select p.delivered from public.delivery_request_progress p
+      where p.delivery_id = v_delivered_id) <> 30
+    or not exists (
+      select 1
+      from public.dispatch_trips t
+      join public.dispatch_trip_items ti on ti.trip_id = t.id
+      where t.delivery_id = v_delivered_id
+        and t.status = 'Delivered'
+        and ti.qty_packed = 30
+        and ti.qty_delivered = 30
+    ) then
     raise exception 'Delivered request backfill did not create its delivered trip.';
   end if;
   if (select p.released from public.delivery_request_progress p
@@ -1230,6 +1304,8 @@ begin
 
   if (select p.board_stage from public.delivery_request_progress p
       where p.delivery_id = v_ready_id) <> 'Dispatch'
+    or (select p.board_stage from public.delivery_request_progress p
+      where p.delivery_id = v_dispatched_id) <> 'Dispatch'
     or (select p.board_stage from public.delivery_request_progress p
       where p.delivery_id = v_delivered_id) <> 'Delivered'
     or (select p.board_stage from public.delivery_request_progress p
@@ -1252,10 +1328,13 @@ begin
     (select count(*) from public.dispatch_trip_items ti where ti.delivery_id = d.id)
   ) order by d.id)
   into first_snapshot
-  from public.deliveries d where d.id in (v_ready_id, v_delivered_id, v_pending_id);
+  from public.deliveries d where d.id in (v_ready_id, v_dispatched_id, v_delivered_id, v_pending_id);
 
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_run_legacy_backfill(v_ready_id);
+  perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
+  perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform public.partial_run_legacy_backfill(v_dispatched_id);
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_run_legacy_backfill(v_delivered_id);
@@ -1265,6 +1344,9 @@ begin
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_sync_delivery_status(v_ready_id);
+  perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
+  perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform public.partial_sync_delivery_status(v_dispatched_id);
   perform pg_catalog.set_config('request.jwt.claim.sub', '', true);
   perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
   perform public.partial_sync_delivery_status(v_delivered_id);
@@ -1288,7 +1370,7 @@ begin
     (select count(*) from public.dispatch_trip_items ti where ti.delivery_id = d.id)
   ) order by d.id)
   into second_snapshot
-  from public.deliveries d where d.id in (v_ready_id, v_delivered_id, v_pending_id);
+  from public.deliveries d where d.id in (v_ready_id, v_dispatched_id, v_delivered_id, v_pending_id);
   if first_snapshot is distinct from second_snapshot then
     raise exception 'Running cutover backfill and status sync twice changed fixture results.';
   end if;
@@ -1303,7 +1385,7 @@ begin
   end if;
   if exists (
     select 1 from public.delivery_request_progress p
-    where p.delivery_id in (v_main_id, v_ready_id, v_delivered_id, v_pending_id)
+    where p.delivery_id in (v_main_id, v_ready_id, v_dispatched_id, v_delivered_id, v_pending_id)
       and p.board_stage is distinct from case
         when p.balance = 0 or p.closed_short then 'Delivered'
         when p.received > p.delivered then 'Dispatch'
@@ -1321,6 +1403,120 @@ begin
   from public.delivery_request_progress p where p.delivery_id = v_main_id;
   if v_stage <> 'Delivered' then
     raise exception 'close_with_balance did not move the request to Delivered.';
+  end if;
+end
+$block$;
+
+do $block$
+declare
+  store_id uuid := (select user_id from partial_test_users where kind = 'store');
+  salesperson_id uuid := (select user_id from partial_test_users where kind = 'salesperson');
+  admin_id uuid := (select user_id from partial_test_users where kind = 'admin');
+  release_delivery_id uuid;
+  receipt_delivery_id uuid;
+  trip_delivery_id uuid;
+  release_item_key text;
+  receipt_item_key text;
+  first_snapshot jsonb;
+  second_snapshot jsonb;
+  fixture_tag text := replace(gen_random_uuid()::text, '-', '');
+begin
+  perform pg_catalog.set_config('request.jwt.claim.sub', store_id::text, true);
+  insert into public.deliveries (created_by, salesperson_id, handoff_status, client_name, items)
+  values (store_id, salesperson_id, 'pending_details', 'Voided release backfill guard',
+    pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+      'so_number', 'SO-PARTIAL-GUARD-' || fixture_tag || '-RELEASE',
+      'item_name', 'Voided release guard item',
+      'address', 'Guard address',
+      'quantity', '10',
+      'goods_status', 'ready'
+    )))
+  returning id into release_delivery_id;
+  insert into public.deliveries (created_by, salesperson_id, handoff_status, client_name, items)
+  values (store_id, salesperson_id, 'pending_details', 'Voided receipt backfill guard',
+    pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+      'so_number', 'SO-PARTIAL-GUARD-' || fixture_tag || '-RECEIPT',
+      'item_name', 'Voided receipt guard item',
+      'address', 'Guard address',
+      'quantity', '10',
+      'goods_status', 'ready'
+    )))
+  returning id into receipt_delivery_id;
+  insert into public.deliveries (created_by, salesperson_id, handoff_status, client_name, items)
+  values (store_id, salesperson_id, 'pending_details', 'Voided trip backfill guard',
+    pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+      'so_number', 'SO-PARTIAL-GUARD-' || fixture_tag || '-TRIP',
+      'item_name', 'Voided trip guard item',
+      'address', 'Guard address',
+      'quantity', '10',
+      'goods_status', 'ready'
+    )))
+  returning id into trip_delivery_id;
+  select item_key into release_item_key from public.delivery_items_expanded
+  where delivery_id = release_delivery_id;
+  select item_key into receipt_item_key from public.delivery_items_expanded
+  where delivery_id = receipt_delivery_id;
+  perform pg_catalog.set_config('request.jwt.claim.sub', admin_id::text, true);
+  perform pg_catalog.set_config('workspace.partial_cutover', 'on', true);
+  update public.deliveries
+  set production_status = 'Ready', ready_at = now()
+  where id in (release_delivery_id, receipt_delivery_id, trip_delivery_id);
+  insert into public.store_release_logs
+    (delivery_id, item_key, qty, user_id, voided_at, voided_by, void_reason)
+  values (release_delivery_id, release_item_key, 1, admin_id, now(), admin_id, 'Already voided');
+  insert into public.dispatch_receipt_logs
+    (delivery_id, item_key, qty, user_id, voided_at, voided_by, void_reason)
+  values (receipt_delivery_id, receipt_item_key, 1, admin_id, now(), admin_id, 'Already voided');
+  insert into public.dispatch_trips
+    (delivery_id, vehicle, status, voided_at, voided_by, void_reason)
+  values (trip_delivery_id, 'Guard fixture', 'Packed', now(), admin_id, 'Already voided');
+  perform pg_catalog.set_config('workspace.partial_cutover', '', true);
+
+  perform public.partial_run_legacy_backfill(release_delivery_id);
+  perform public.partial_run_legacy_backfill(receipt_delivery_id);
+  perform public.partial_run_legacy_backfill(trip_delivery_id);
+
+  select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_array(
+    d.id,
+    (select count(*) from public.store_release_logs r where r.delivery_id = d.id),
+    (select count(*) from public.dispatch_receipt_logs r where r.delivery_id = d.id),
+    (select count(*) from public.dispatch_trips t where t.delivery_id = d.id),
+    (select count(*) from public.dispatch_trip_items ti where ti.delivery_id = d.id)
+  ) order by d.id)
+  into first_snapshot
+  from public.deliveries d
+  where d.id in (release_delivery_id, receipt_delivery_id, trip_delivery_id);
+
+  perform public.partial_run_legacy_backfill(release_delivery_id);
+  perform public.partial_run_legacy_backfill(receipt_delivery_id);
+  perform public.partial_run_legacy_backfill(trip_delivery_id);
+
+  select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_array(
+    d.id,
+    (select count(*) from public.store_release_logs r where r.delivery_id = d.id),
+    (select count(*) from public.dispatch_receipt_logs r where r.delivery_id = d.id),
+    (select count(*) from public.dispatch_trips t where t.delivery_id = d.id),
+    (select count(*) from public.dispatch_trip_items ti where ti.delivery_id = d.id)
+  ) order by d.id)
+  into second_snapshot
+  from public.deliveries d
+  where d.id in (release_delivery_id, receipt_delivery_id, trip_delivery_id);
+
+  if first_snapshot is distinct from second_snapshot then
+    raise exception 'Backfill changed results on its second run for deliveries with existing voided rows.';
+  end if;
+  if (select count(*) from public.store_release_logs r where r.delivery_id = release_delivery_id) <> 1
+    or (select count(*) from public.dispatch_receipt_logs r where r.delivery_id = release_delivery_id) <> 0
+    or (select count(*) from public.dispatch_trips t where t.delivery_id = release_delivery_id) <> 0
+    or (select count(*) from public.store_release_logs r where r.delivery_id = receipt_delivery_id) <> 0
+    or (select count(*) from public.dispatch_receipt_logs r where r.delivery_id = receipt_delivery_id) <> 1
+    or (select count(*) from public.dispatch_trips t where t.delivery_id = receipt_delivery_id) <> 0
+    or (select count(*) from public.store_release_logs r where r.delivery_id = trip_delivery_id) <> 0
+    or (select count(*) from public.dispatch_receipt_logs r where r.delivery_id = trip_delivery_id) <> 0
+    or (select count(*) from public.dispatch_trips t where t.delivery_id = trip_delivery_id) <> 1
+    or (select count(*) from public.dispatch_trip_items ti
+        where ti.delivery_id in (release_delivery_id, receipt_delivery_id, trip_delivery_id)) <> 0 then
+    raise exception 'Backfill added ledger rows despite a pre-existing voided release, receipt, or trip.';
   end if;
 end
 $block$;

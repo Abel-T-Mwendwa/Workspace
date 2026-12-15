@@ -390,8 +390,23 @@ set search_path to ''
 as $function$
 declare
   previous_cutover_setting text := current_setting('workspace.partial_cutover', true);
+  eligible_delivery_ids uuid[];
 begin
   perform pg_catalog.set_config('workspace.partial_cutover', 'on', true);
+
+  select coalesce(pg_catalog.array_agg(d.id), '{}'::uuid[])
+  into eligible_delivery_ids
+  from public.deliveries d
+  where (target_delivery_id is null or d.id = target_delivery_id)
+    and not exists (
+      select 1 from public.store_release_logs r where r.delivery_id = d.id
+    )
+    and not exists (
+      select 1 from public.dispatch_receipt_logs r where r.delivery_id = d.id
+    )
+    and not exists (
+      select 1 from public.dispatch_trips t where t.delivery_id = d.id
+    );
 
   insert into public.store_release_logs
     (id, delivery_id, item_key, qty, done_on, user_id, note)
@@ -410,7 +425,7 @@ begin
     where r.delivery_id = item.delivery_id and r.item_key = item.item_key
       and r.voided_at is null
   ) active on true
-  where (target_delivery_id is null or d.id = target_delivery_id)
+  where item.delivery_id = any(eligible_delivery_ids)
     and item.job_card_total > coalesce(active.qty, 0)
     and (
       d.production_status = 'Ready'
@@ -443,7 +458,7 @@ begin
     where r.delivery_id = item.delivery_id and r.item_key = item.item_key
       and r.voided_at is null
   ) active on true
-  where (target_delivery_id is null or d.id = target_delivery_id)
+  where item.delivery_id = any(eligible_delivery_ids)
     and item.job_card_total > coalesce(active.qty, 0)
     and (
       d.production_status = 'Ready'
@@ -471,8 +486,9 @@ begin
     select string_agg(distinct nullif(btrim(line.item ->> 'address'), ''), ' · ') as address
     from pg_catalog.jsonb_array_elements(d.items) as line(item)
   ) addresses on true
-  where (target_delivery_id is null or d.id = target_delivery_id)
-    and (d.dispatched_at is not null or d.dispatch_status = 'Delivered' or d.delivered_at is not null)
+  where d.id = any(eligible_delivery_ids)
+    and (d.dispatched_at is not null
+      or d.dispatch_status = 'Delivered' or d.delivered_at is not null)
     and exists (
       select 1 from public.delivery_item_progress p
       where p.delivery_id = d.id
@@ -505,8 +521,9 @@ begin
   join public.deliveries d on d.id = item.delivery_id
   join public.dispatch_trips t
     on t.id = public.partial_legacy_item_key(item.delivery_id, 0)::uuid
-  where (target_delivery_id is null or d.id = target_delivery_id)
-    and (d.dispatched_at is not null or d.dispatch_status = 'Delivered' or d.delivered_at is not null)
+  where d.id = any(eligible_delivery_ids)
+    and (d.dispatched_at is not null
+      or d.dispatch_status = 'Delivered' or d.delivered_at is not null)
     and greatest(
       item.job_card_total - coalesce(item.packed, 0),
       case when d.dispatch_status = 'Delivered' or d.delivered_at is not null
